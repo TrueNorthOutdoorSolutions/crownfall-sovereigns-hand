@@ -826,6 +826,39 @@
    "text": "+2 Guard. Block: Scorch 2 the attacker.",
    "flavour": ""
   },
+  "relic-twin_aegis": {
+   "no": 76,
+   "rarity": "common",
+   "cost": "2",
+   "might": "",
+   "guard": "+2",
+   "keywords": "Bulwark",
+   "ability": "",
+   "text": "+2 Guard. Bulwark.",
+   "flavour": ""
+  },
+  "relic-bastion_heart": {
+   "no": 77,
+   "rarity": "common",
+   "cost": "3",
+   "might": "",
+   "guard": "+4",
+   "keywords": "",
+   "ability": "",
+   "text": "+4 Guard.",
+   "flavour": ""
+  },
+  "relic-watchward": {
+   "no": 78,
+   "rarity": "common",
+   "cost": "2",
+   "might": "",
+   "guard": "+2",
+   "keywords": "Reach",
+   "ability": "",
+   "text": "+2 Guard. Reach.",
+   "flavour": ""
+  },
   "bolt@2-2": {
    "no": 96,
    "rarity": "uncommon",
