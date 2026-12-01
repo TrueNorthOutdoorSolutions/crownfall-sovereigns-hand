@@ -727,6 +727,39 @@
    "text": "+2 Guard. +2 Might while blocking.",
    "flavour": ""
   },
+  "relic-phase_mantle": {
+   "no": 67,
+   "rarity": "common",
+   "cost": "2",
+   "might": "",
+   "guard": "+1",
+   "keywords": "Flight",
+   "ability": "",
+   "text": "+1 Guard. Flight.",
+   "flavour": ""
+  },
+  "relic-quickened_heart": {
+   "no": 68,
+   "rarity": "common",
+   "cost": "2",
+   "might": "+1",
+   "guard": "+2",
+   "keywords": "",
+   "ability": "",
+   "text": "+1 Might and +2 Guard.",
+   "flavour": ""
+  },
+  "relic-falconeye": {
+   "no": 69,
+   "rarity": "common",
+   "cost": "2",
+   "might": "",
+   "guard": "",
+   "keywords": "Reach",
+   "ability": "",
+   "text": "Reach. Attack: Scorch 2 a rival champion.",
+   "flavour": ""
+  },
   "bolt@2-2": {
    "no": 96,
    "rarity": "uncommon",
