@@ -793,6 +793,39 @@
    "text": "+2 Might. Attack: Scorch 1 the defender.",
    "flavour": ""
   },
+  "relic-phoenix_crown": {
+   "no": 73,
+   "rarity": "common",
+   "cost": "2",
+   "might": "",
+   "guard": "",
+   "keywords": "",
+   "ability": "",
+   "text": "When the holder is defeated, return a ★ champion from your Fallen pile to your hand.",
+   "flavour": ""
+  },
+  "relic-fatebinder": {
+   "no": 74,
+   "rarity": "common",
+   "cost": "2",
+   "might": "+2",
+   "guard": "",
+   "keywords": "",
+   "ability": "",
+   "text": "+2 Might. Attack: The defender gets −2 Might this turn.",
+   "flavour": ""
+  },
+  "relic-thornward": {
+   "no": 75,
+   "rarity": "common",
+   "cost": "2",
+   "might": "",
+   "guard": "+2",
+   "keywords": "",
+   "ability": "",
+   "text": "+2 Guard. Block: Scorch 2 the attacker.",
+   "flavour": ""
+  },
   "bolt@2-2": {
    "no": 96,
    "rarity": "uncommon",
