@@ -760,6 +760,39 @@
    "text": "Reach. Attack: Scorch 2 a rival champion.",
    "flavour": ""
   },
+  "relic-astral_diadem": {
+   "no": 70,
+   "rarity": "common",
+   "cost": "3",
+   "might": "+2",
+   "guard": "",
+   "keywords": "Flight",
+   "ability": "",
+   "text": "+2 Might. Flight.",
+   "flavour": ""
+  },
+  "relic-hexflame_orb": {
+   "no": 71,
+   "rarity": "common",
+   "cost": "2",
+   "might": "",
+   "guard": "",
+   "keywords": "",
+   "ability": "",
+   "text": "Attack: Scorch 2 the defender. The defender gets −1 Might this turn.",
+   "flavour": ""
+  },
+  "relic-seers_prism": {
+   "no": 72,
+   "rarity": "common",
+   "cost": "2",
+   "might": "+2",
+   "guard": "",
+   "keywords": "",
+   "ability": "",
+   "text": "+2 Might. Attack: Scorch 1 the defender.",
+   "flavour": ""
+  },
   "bolt@2-2": {
    "no": 96,
    "rarity": "uncommon",
