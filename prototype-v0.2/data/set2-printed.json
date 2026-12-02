@@ -925,6 +925,39 @@
    "text": "+1 Might. The holder is also Hollow.",
    "flavour": ""
   },
+  "relic-gearbound_emblem": {
+   "no": 85,
+   "rarity": "common",
+   "cost": "1",
+   "might": "+1",
+   "guard": "",
+   "keywords": "",
+   "ability": "",
+   "text": "+1 Might. The holder is also Gearbound.",
+   "flavour": ""
+  },
+  "relic-umbral_emblem": {
+   "no": 86,
+   "rarity": "common",
+   "cost": "1",
+   "might": "+1",
+   "guard": "",
+   "keywords": "",
+   "ability": "",
+   "text": "+1 Might. The holder is also Umbral.",
+   "flavour": ""
+  },
+  "relic-verdant_emblem": {
+   "no": 87,
+   "rarity": "common",
+   "cost": "1",
+   "might": "+1",
+   "guard": "",
+   "keywords": "",
+   "ability": "",
+   "text": "+1 Might. The holder is also Verdant.",
+   "flavour": ""
+  },
   "bolt@2-2": {
    "no": 96,
    "rarity": "uncommon",
