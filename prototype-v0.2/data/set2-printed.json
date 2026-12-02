@@ -859,6 +859,39 @@
    "text": "+2 Guard. Reach.",
    "flavour": ""
   },
+  "relic-starveil": {
+   "no": 79,
+   "rarity": "common",
+   "cost": "2",
+   "might": "",
+   "guard": "+2",
+   "keywords": "Flight",
+   "ability": "",
+   "text": "+2 Guard. Flight.",
+   "flavour": ""
+  },
+  "relic-nullifier": {
+   "no": 80,
+   "rarity": "common",
+   "cost": "2",
+   "might": "",
+   "guard": "",
+   "keywords": "",
+   "ability": "",
+   "text": "Attack: The defender gets −3 Might this turn.",
+   "flavour": ""
+  },
+  "relic-kingdom_emblem": {
+   "no": 81,
+   "rarity": "common",
+   "cost": "1",
+   "might": "+1",
+   "guard": "",
+   "keywords": "",
+   "ability": "",
+   "text": "+1 Might. The holder is also Kingdom.",
+   "flavour": ""
+  },
   "bolt@2-2": {
    "no": 96,
    "rarity": "uncommon",
