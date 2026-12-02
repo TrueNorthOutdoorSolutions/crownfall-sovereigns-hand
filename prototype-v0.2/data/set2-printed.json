@@ -958,6 +958,17 @@
    "text": "+1 Might. The holder is also Verdant.",
    "flavour": ""
   },
+  "relic-riftborn_emblem": {
+   "no": 88,
+   "rarity": "common",
+   "cost": "1",
+   "might": "+1",
+   "guard": "",
+   "keywords": "",
+   "ability": "",
+   "text": "+1 Might. The holder is also Riftborn.",
+   "flavour": ""
+  },
   "bolt@2-2": {
    "no": 96,
    "rarity": "uncommon",
