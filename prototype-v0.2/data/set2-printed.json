@@ -991,6 +991,39 @@
    "text": "Rival champions attacking your Crown get −1 Might. When Grimm is defeated, Summon two Risen Soldiers.",
    "flavour": "Still on watch. Always on watch."
   },
+  "pip@2-3": {
+   "no": 91,
+   "rarity": "uncommon",
+   "cost": "↑1",
+   "might": "8",
+   "guard": "7",
+   "keywords": "",
+   "ability": "Tunnel Charge",
+   "text": "Ascend: Scorch 2 each rival champion. Break a rival champion’s Relic.",
+   "flavour": "Bigger tunnel! You’re welcome!"
+  },
+  "solara@2-2": {
+   "no": 92,
+   "rarity": "uncommon",
+   "cost": "↑1",
+   "might": "3",
+   "guard": "6",
+   "keywords": "",
+   "ability": "Lamplight",
+   "text": "Ascend: Mend 1.",
+   "flavour": "Hold on. The light’s coming."
+  },
+  "torren@2-3": {
+   "no": 93,
+   "rarity": "uncommon",
+   "cost": "↑1",
+   "might": "6",
+   "guard": "11",
+   "keywords": "Bulwark",
+   "ability": "Vault Ward",
+   "text": "Rival champions attacking your Crown get −2 Might.",
+   "flavour": "Knock all you like."
+  },
   "bolt@2-2": {
    "no": 96,
    "rarity": "uncommon",
