@@ -969,6 +969,28 @@
    "text": "+1 Might. The holder is also Riftborn.",
    "flavour": ""
   },
+  "kira@2-2": {
+   "no": 89,
+   "rarity": "uncommon",
+   "cost": "↑0",
+   "might": "4",
+   "guard": "3",
+   "keywords": "",
+   "ability": "Railshot",
+   "text": "Attack: Scorch 2 a rival champion.",
+   "flavour": "Hold still. Thank you."
+  },
+  "grimm@2-3": {
+   "no": 90,
+   "rarity": "uncommon",
+   "cost": "↑1",
+   "might": "7",
+   "guard": "10",
+   "keywords": "Bulwark",
+   "ability": "Last Watch",
+   "text": "Rival champions attacking your Crown get −1 Might. When Grimm is defeated, Summon two Risen Soldiers.",
+   "flavour": "Still on watch. Always on watch."
+  },
   "bolt@2-2": {
    "no": 96,
    "rarity": "uncommon",
