@@ -892,6 +892,39 @@
    "text": "+1 Might. The holder is also Kingdom.",
    "flavour": ""
   },
+  "relic-wildkin_emblem": {
+   "no": 82,
+   "rarity": "common",
+   "cost": "1",
+   "might": "+1",
+   "guard": "",
+   "keywords": "",
+   "ability": "",
+   "text": "+1 Might. The holder is also Wildkin.",
+   "flavour": ""
+  },
+  "relic-astral_emblem": {
+   "no": 83,
+   "rarity": "common",
+   "cost": "1",
+   "might": "+1",
+   "guard": "",
+   "keywords": "",
+   "ability": "",
+   "text": "+1 Might. The holder is also Astral.",
+   "flavour": ""
+  },
+  "relic-hollow_emblem": {
+   "no": 84,
+   "rarity": "common",
+   "cost": "1",
+   "might": "+1",
+   "guard": "",
+   "keywords": "",
+   "ability": "",
+   "text": "+1 Might. The holder is also Hollow.",
+   "flavour": ""
+  },
   "bolt@2-2": {
    "no": 96,
    "rarity": "uncommon",
