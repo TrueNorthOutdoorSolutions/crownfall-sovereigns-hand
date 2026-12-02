@@ -1024,6 +1024,28 @@
    "text": "Rival champions attacking your Crown get −2 Might.",
    "flavour": "Knock all you like."
   },
+  "emberling@2": {
+   "no": 94,
+   "rarity": "uncommon",
+   "cost": "1",
+   "might": "1",
+   "guard": "2",
+   "keywords": "",
+   "ability": "Ember Echo",
+   "text": "Whenever you cast a Tactic, Scorch 1 a rival champion.",
+   "flavour": "Can I burn something?"
+  },
+  "emberling@2-2": {
+   "no": 95,
+   "rarity": "uncommon",
+   "cost": "↑0",
+   "might": "4",
+   "guard": "4",
+   "keywords": "",
+   "ability": "Ember Echo",
+   "text": "Whenever you cast a Tactic, Scorch 1 a rival champion.",
+   "flavour": "More! Read me more!"
+  },
   "bolt@2-2": {
    "no": 96,
    "rarity": "uncommon",
