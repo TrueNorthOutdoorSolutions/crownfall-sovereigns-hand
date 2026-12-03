@@ -1079,6 +1079,17 @@
    "text": "Ascend: Draw a card. Shield each champion you control.",
    "flavour": "Where I walk, the dark ends."
   },
+  "grizz@2-3": {
+   "no": 101,
+   "rarity": "uncommon",
+   "cost": "↑2",
+   "might": "10",
+   "guard": "8",
+   "keywords": "",
+   "ability": "Beastbreaker",
+   "text": "+3 Might while fighting a Monster, a Guardian or a ★★/★★★ champion. When Grizz defeats a champion on your turn, Shield Grizz.",
+   "flavour": "Monsters wrestle. I win."
+  },
   "bolt@2-2": {
    "no": 96,
    "rarity": "uncommon",
