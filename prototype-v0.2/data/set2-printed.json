@@ -1046,6 +1046,39 @@
    "text": "Whenever you cast a Tactic, Scorch 1 a rival champion.",
    "flavour": "More! Read me more!"
   },
+  "bolt@2-3": {
+   "no": 97,
+   "rarity": "uncommon",
+   "cost": "↑1",
+   "might": "6",
+   "guard": "9",
+   "keywords": "Bulwark",
+   "ability": "Scrapforge",
+   "text": "Ascend: Attach a Relic costing 3 or less from your hand to Bolt for free. +2 Guard while Bolt holds a Relic.",
+   "flavour": "Spare parts? I’m all spare parts."
+  },
+  "kael@2-3": {
+   "no": 98,
+   "rarity": "uncommon",
+   "cost": "↑1",
+   "might": "8",
+   "guard": "7",
+   "keywords": "",
+   "ability": "Delve",
+   "text": "Ascend: Draw 2 cards.",
+   "flavour": "Whatever’s down there, I find it first."
+  },
+  "solenne@2-3": {
+   "no": 99,
+   "rarity": "uncommon",
+   "cost": "↑2",
+   "might": "9",
+   "guard": "8",
+   "keywords": "Charge",
+   "ability": "Lantern Path",
+   "text": "Ascend: Draw a card. Shield each champion you control.",
+   "flavour": "Where I walk, the dark ends."
+  },
   "bolt@2-2": {
    "no": 96,
    "rarity": "uncommon",
