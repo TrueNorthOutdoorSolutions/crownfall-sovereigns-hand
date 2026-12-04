@@ -1090,6 +1090,39 @@
    "text": "+3 Might while fighting a Monster, a Guardian or a ★★/★★★ champion. When Grizz defeats a champion on your turn, Shield Grizz.",
    "flavour": "Monsters wrestle. I win."
   },
+  "gearwick@2-2": {
+   "no": 103,
+   "rarity": "uncommon",
+   "cost": "↑1",
+   "might": "5",
+   "guard": "5",
+   "keywords": "Reach",
+   "ability": "Relic Rig",
+   "text": "Your Relics cost 1 less. +2 Might while Gearwick-9 holds a Relic.",
+   "flavour": "Upgrade installed."
+  },
+  "shade@2-2": {
+   "no": 104,
+   "rarity": "uncommon",
+   "cost": "↑1",
+   "might": "6",
+   "guard": "4",
+   "keywords": "Ambush",
+   "ability": "Masked Theft",
+   "text": "When Shade defeats a champion on your turn, your rival discards a card at random.",
+   "flavour": "Lose something?"
+  },
+  "borin@2-3": {
+   "no": 105,
+   "rarity": "uncommon",
+   "cost": "↑2",
+   "might": "9",
+   "guard": "10",
+   "keywords": "Bulwark",
+   "ability": "Deep Forge",
+   "text": "+2 Might and +2 Guard while Borin Ironbelly holds a Relic.",
+   "flavour": "The deep forge never cools."
+  },
   "bolt@2-2": {
    "no": 96,
    "rarity": "uncommon",
