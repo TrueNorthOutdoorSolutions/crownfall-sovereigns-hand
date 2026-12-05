@@ -1167,6 +1167,28 @@
    "text": "+2 Might while attacking a champion. When Rask defeats a champion on your turn, Shield Rask.",
    "flavour": "The sand wants another one."
   },
+  "hex3@2-2": {
+   "no": 112,
+   "rarity": "uncommon",
+   "cost": "↑1",
+   "might": "5",
+   "guard": "6",
+   "keywords": "",
+   "ability": "Core Surge",
+   "text": "Whenever you cast a Tactic, Shield HEX-3.",
+   "flavour": "Power accepted."
+  },
+  "dreadmouth@2-2": {
+   "no": 114,
+   "rarity": "uncommon",
+   "cost": "↑1",
+   "might": "8",
+   "guard": "6",
+   "keywords": "Ambush",
+   "ability": "Guardian Feast",
+   "text": "+2 Might while fighting a Monster, a Guardian or a ★★/★★★ champion.",
+   "flavour": "The water is hungry."
+  },
   "bolt@2-2": {
    "no": 96,
    "rarity": "uncommon",
