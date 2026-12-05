@@ -1145,6 +1145,28 @@
    "text": "Ascend: Break a rival champion’s Relic. If you can’t, Scorch 1 a rival champion. Block: Scorch 2 the attacker.",
    "flavour": "Your walls are already rotting."
   },
+  "elara@2-2": {
+   "no": 109,
+   "rarity": "uncommon",
+   "cost": "↑1",
+   "might": "3",
+   "guard": "7",
+   "keywords": "",
+   "ability": "Field Mending",
+   "text": "Ascend: Mend 1.",
+   "flavour": "Breathe. I’ve got you."
+  },
+  "rask@2-2": {
+   "no": 110,
+   "rarity": "uncommon",
+   "cost": "↑1",
+   "might": "6",
+   "guard": "5",
+   "keywords": "Charge",
+   "ability": "Pit Fighter",
+   "text": "+2 Might while attacking a champion. When Rask defeats a champion on your turn, Shield Rask.",
+   "flavour": "The sand wants another one."
+  },
   "bolt@2-2": {
    "no": 96,
    "rarity": "uncommon",
