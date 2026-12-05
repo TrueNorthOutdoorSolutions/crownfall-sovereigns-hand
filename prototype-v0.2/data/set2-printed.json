@@ -1123,6 +1123,28 @@
    "text": "+2 Might and +2 Guard while Borin Ironbelly holds a Relic.",
    "flavour": "The deep forge never cools."
   },
+  "seren@2-2": {
+   "no": 106,
+   "rarity": "uncommon",
+   "cost": "↑1",
+   "might": "4",
+   "guard": "6",
+   "keywords": "Flight",
+   "ability": "Starlit Path",
+   "text": "Ascend: Draw 2 cards, then put a card from your hand on the bottom of your deck.",
+   "flavour": "Follow the stars, even down here."
+  },
+  "thorn@2-2": {
+   "no": 107,
+   "rarity": "uncommon",
+   "cost": "↑1",
+   "might": "5",
+   "guard": "5",
+   "keywords": "",
+   "ability": "Creeping Rot",
+   "text": "Ascend: Break a rival champion’s Relic. If you can’t, Scorch 1 a rival champion. Block: Scorch 2 the attacker.",
+   "flavour": "Your walls are already rotting."
+  },
   "bolt@2-2": {
    "no": 96,
    "rarity": "uncommon",
