@@ -1233,6 +1233,28 @@
    "text": "+2 Might while attacking a champion. Once per turn, when Ronin Zero defeats a champion on your turn, ready Ronin Zero.",
    "flavour": "Again."
   },
+  "morrow@2": {
+   "no": 122,
+   "rarity": "uncommon",
+   "cost": "3",
+   "might": "2",
+   "guard": "3",
+   "keywords": "",
+   "ability": "Call of the Buried",
+   "text": "Arrival: Summon a Risen Soldier. Your tokens have +1 Might.",
+   "flavour": "Death is a waste of soldiers."
+  },
+  "aurelia@2": {
+   "no": 123,
+   "rarity": "uncommon",
+   "cost": "4",
+   "might": "3",
+   "guard": "5",
+   "keywords": "",
+   "ability": "Banner of the Descent",
+   "text": "Arrival: Draw a card. Your other Kingdom champions have +1 Might.",
+   "flavour": "Rally to me!"
+  },
   "bolt@2-2": {
    "no": 96,
    "rarity": "uncommon",
