@@ -1211,6 +1211,28 @@
    "text": "Attack: Scorch 1 a rival champion. Scorch 2 each rival champion with Flight.",
    "flavour": "The stars have marked you."
   },
+  "maeve@2-2": {
+   "no": 118,
+   "rarity": "uncommon",
+   "cost": "↑1",
+   "might": "5",
+   "guard": "7",
+   "keywords": "",
+   "ability": "Sleight of Thorns",
+   "text": "Ascend: Your rival discards a card at random. Draw a card.",
+   "flavour": "A fair trade. For me."
+  },
+  "ronin@2-2": {
+   "no": 119,
+   "rarity": "uncommon",
+   "cost": "↑1",
+   "might": "7",
+   "guard": "6",
+   "keywords": "Charge",
+   "ability": "Arena Draw",
+   "text": "+2 Might while attacking a champion. Once per turn, when Ronin Zero defeats a champion on your turn, ready Ronin Zero.",
+   "flavour": "Again."
+  },
   "bolt@2-2": {
    "no": 96,
    "rarity": "uncommon",
