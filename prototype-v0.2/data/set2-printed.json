@@ -1255,6 +1255,28 @@
    "text": "Arrival: Draw a card. Your other Kingdom champions have +1 Might.",
    "flavour": "Rally to me!"
   },
+  "aurelia@2-2": {
+   "no": 124,
+   "rarity": "uncommon",
+   "cost": "↑1",
+   "might": "6",
+   "guard": "7",
+   "keywords": "",
+   "ability": "Banner of the Descent",
+   "text": "Ascend: Draw 2 cards.",
+   "flavour": "Down we go. Together."
+  },
+  "knuckle@2-2": {
+   "no": 125,
+   "rarity": "uncommon",
+   "cost": "↑1",
+   "might": "8",
+   "guard": "7",
+   "keywords": "",
+   "ability": "Pit King’s Right",
+   "text": "+2 Might while attacking a champion.",
+   "flavour": "Who’s next?"
+  },
   "bolt@2-2": {
    "no": 96,
    "rarity": "uncommon",
