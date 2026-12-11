@@ -1277,6 +1277,39 @@
    "text": "+2 Might while attacking a champion.",
    "flavour": "Who’s next?"
   },
+  "vespera@2-2": {
+   "no": 127,
+   "rarity": "uncommon",
+   "cost": "↑1",
+   "might": "6",
+   "guard": "7",
+   "keywords": "",
+   "ability": "Underhall Court",
+   "text": "Your tokens have +1 Might and +1 Guard. Ascend: Summon two Court Shades.",
+   "flavour": "Dismissed."
+  },
+  "pyrax@2": {
+   "no": 128,
+   "rarity": "uncommon",
+   "cost": "4",
+   "might": "5",
+   "guard": "3",
+   "keywords": "",
+   "ability": "Undermine",
+   "text": "Arrival: Break a rival champion’s Relic. If you can’t, Scorch 2 a rival champion.",
+   "flavour": "Grandmother would be proud."
+  },
+  "pyrax@2-2": {
+   "no": 129,
+   "rarity": "uncommon",
+   "cost": "↑1",
+   "might": "8",
+   "guard": "7",
+   "keywords": "",
+   "ability": "Undermine",
+   "text": "Attack: Scorch 1 each rival champion. Break one of your rival’s face-down Schemes at random.",
+   "flavour": "Scorched."
+  },
   "bolt@2-2": {
    "no": 96,
    "rarity": "uncommon",
