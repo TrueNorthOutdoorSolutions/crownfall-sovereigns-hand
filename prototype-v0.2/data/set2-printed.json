@@ -1310,6 +1310,39 @@
    "text": "Attack: Scorch 1 each rival champion. Break one of your rival’s face-down Schemes at random.",
    "flavour": "Scorched."
   },
+  "varr@2": {
+   "no": 130,
+   "rarity": "uncommon",
+   "cost": "5",
+   "might": "4",
+   "guard": "6",
+   "keywords": "Bulwark",
+   "ability": "Last Gate",
+   "text": "Rival champions attacking your Crown get −1 Might. Your other Kingdom champions have +1 Guard.",
+   "flavour": "Form up!"
+  },
+  "varr@2-2": {
+   "no": 131,
+   "rarity": "uncommon",
+   "cost": "↑1",
+   "might": "7",
+   "guard": "9",
+   "keywords": "Bulwark",
+   "ability": "Last Gate",
+   "text": "Rival champions attacking your Crown get −1 Might. Block: The attacker gets −2 Might this turn.",
+   "flavour": "Line held."
+  },
+  "gaia@2": {
+   "no": 132,
+   "rarity": "uncommon",
+   "cost": "5",
+   "might": "3",
+   "guard": "7",
+   "keywords": "Bulwark",
+   "ability": "Deep Roots",
+   "text": "Arrival: Mend 1.",
+   "flavour": "I remember who built this place."
+  },
   "bolt@2-2": {
    "no": 96,
    "rarity": "uncommon",
