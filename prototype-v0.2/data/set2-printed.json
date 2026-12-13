@@ -1343,6 +1343,28 @@
    "text": "Arrival: Mend 1.",
    "flavour": "I remember who built this place."
   },
+  "gaia@2-2": {
+   "no": 133,
+   "rarity": "uncommon",
+   "cost": "↑1",
+   "might": "6",
+   "guard": "10",
+   "keywords": "Bulwark",
+   "ability": "Deep Roots",
+   "text": "Ascend: Shield each champion you control.",
+   "flavour": "Grow."
+  },
+  "ladyvolt@2-2": {
+   "no": 134,
+   "rarity": "uncommon",
+   "cost": "↑1",
+   "might": "8",
+   "guard": "6",
+   "keywords": "Charge",
+   "ability": "Chain Lightning",
+   "text": "Attack: Scorch 2 a rival champion, then Scorch 1 a rival champion.",
+   "flavour": "Touché."
+  },
   "bolt@2-2": {
    "no": 96,
    "rarity": "uncommon",
