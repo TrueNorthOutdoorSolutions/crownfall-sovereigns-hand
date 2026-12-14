@@ -1398,6 +1398,39 @@
    "text": "Arrival: Mend 1.",
    "flavour": "Before anything, there was me."
   },
+  "veyra@2": {
+   "no": 139,
+   "rarity": "uncommon",
+   "cost": "6",
+   "might": "7",
+   "guard": "5",
+   "keywords": "Ascendant, Flight, Ambush",
+   "ability": "THE HUNT ETERNAL",
+   "text": "+2 Might while fighting a Monster, a Guardian or a ★★/★★★ champion.",
+   "flavour": "Every world has a back door."
+  },
+  "crownless@2": {
+   "no": 140,
+   "rarity": "uncommon",
+   "cost": "6",
+   "might": "6",
+   "guard": "7",
+   "keywords": "Ascendant, Charge",
+   "ability": "UNBOUND",
+   "text": "Arrival: Each rival champion gets −2 Might this turn.",
+   "flavour": "…"
+  },
+  "monster-alpha": {
+   "no": 141,
+   "rarity": "uncommon",
+   "cost": "3",
+   "might": "3",
+   "guard": "3",
+   "keywords": "Charge",
+   "ability": "",
+   "text": "Your other Monsters have +1 Might. When Rift Alpha is defeated, its rival draws a card.",
+   "flavour": ""
+  },
   "bolt@2-2": {
    "no": 96,
    "rarity": "uncommon",
