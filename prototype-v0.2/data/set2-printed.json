@@ -1365,6 +1365,39 @@
    "text": "Attack: Scorch 2 a rival champion, then Scorch 1 a rival champion.",
    "flavour": "Touché."
   },
+  "vessimer@2-2": {
+   "no": 136,
+   "rarity": "uncommon",
+   "cost": "↑1",
+   "might": "6",
+   "guard": "7",
+   "keywords": "",
+   "ability": "Transmute",
+   "text": "Your Relics cost 1 less. Ascend: Attach a Relic costing 3 or less from your hand to Vessimer for free.",
+   "flavour": "Results: conclusive."
+  },
+  "noctara@2": {
+   "no": 137,
+   "rarity": "uncommon",
+   "cost": "6",
+   "might": "6",
+   "guard": "7",
+   "keywords": "Ascendant",
+   "ability": "ECLIPSE SIGHT",
+   "text": "Your Schemes cost 1 less to spring. Arrival: Break one of your rival’s face-down Schemes at random. If you can’t, Scorch 2 a rival champion.",
+   "flavour": "All things end in me."
+  },
+  "sol@2": {
+   "no": 138,
+   "rarity": "uncommon",
+   "cost": "6",
+   "might": "5",
+   "guard": "7",
+   "keywords": "Ascendant",
+   "ability": "SECOND DAWN",
+   "text": "Arrival: Mend 1.",
+   "flavour": "Before anything, there was me."
+  },
   "bolt@2-2": {
    "no": 96,
    "rarity": "uncommon",
