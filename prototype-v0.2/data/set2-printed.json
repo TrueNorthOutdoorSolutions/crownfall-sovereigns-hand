@@ -1497,6 +1497,17 @@
    "text": "Ready another champion you control. Your champions get +1 Might this turn.",
    "flavour": "The Clash of Sovereigns begins."
   },
+  "wounded_choose": {
+   "no": 150,
+   "rarity": "uncommon",
+   "cost": "1",
+   "might": "",
+   "guard": "",
+   "keywords": "Shardfall",
+   "ability": "",
+   "text": "If you have fewer shards than your rival, draw 2 cards.",
+   "flavour": "The Crown Draft begins. The wounded choose first."
+  },
   "bolt@2-2": {
    "no": 96,
    "rarity": "uncommon",
