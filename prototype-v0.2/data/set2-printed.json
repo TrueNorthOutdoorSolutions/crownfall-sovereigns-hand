@@ -1431,6 +1431,39 @@
    "text": "Your other Monsters have +1 Might. When Rift Alpha is defeated, its rival draws a card.",
    "flavour": ""
   },
+  "unbinding_charm": {
+   "no": 142,
+   "rarity": "uncommon",
+   "cost": "0",
+   "might": "",
+   "guard": "",
+   "keywords": "",
+   "ability": "",
+   "text": "Return a Relic to its owner’s hand.",
+   "flavour": ""
+  },
+  "hex_fortune": {
+   "no": 143,
+   "rarity": "uncommon",
+   "cost": "1",
+   "might": "",
+   "guard": "",
+   "keywords": "",
+   "ability": "",
+   "text": "Shield a champion you control. Gain 2 Command.",
+   "flavour": ""
+  },
+  "wild_encounter": {
+   "no": 144,
+   "rarity": "uncommon",
+   "cost": "2",
+   "might": "",
+   "guard": "",
+   "keywords": "",
+   "ability": "",
+   "text": "Deploy a Monster costing 3 or less from your hand for free.",
+   "flavour": ""
+  },
   "bolt@2-2": {
    "no": 96,
    "rarity": "uncommon",
