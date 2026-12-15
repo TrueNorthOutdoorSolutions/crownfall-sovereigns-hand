@@ -1464,6 +1464,39 @@
    "text": "Deploy a Monster costing 3 or less from your hand for free.",
    "flavour": ""
   },
+  "boss_encounter": {
+   "no": 145,
+   "rarity": "uncommon",
+   "cost": "2",
+   "might": "",
+   "guard": "",
+   "keywords": "",
+   "ability": "",
+   "text": "Your Monsters and Guardians get +2 Might and +2 Guard this turn. Draw a card.",
+   "flavour": ""
+  },
+  "pack_leader": {
+   "no": 146,
+   "rarity": "uncommon",
+   "cost": "1",
+   "might": "",
+   "guard": "",
+   "keywords": "",
+   "ability": "",
+   "text": "Your Wildkin champions and Monsters get +2 Might this turn.",
+   "flavour": ""
+  },
+  "clash_of_sovereigns": {
+   "no": 147,
+   "rarity": "uncommon",
+   "cost": "2",
+   "might": "",
+   "guard": "",
+   "keywords": "",
+   "ability": "",
+   "text": "Ready another champion you control. Your champions get +1 Might this turn.",
+   "flavour": "The Clash of Sovereigns begins."
+  },
   "bolt@2-2": {
    "no": 96,
    "rarity": "uncommon",
