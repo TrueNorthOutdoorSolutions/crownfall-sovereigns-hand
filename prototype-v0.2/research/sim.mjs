@@ -89,7 +89,7 @@ if ((process.argv[1] ?? '').endsWith('sim.mjs')) {
   const variants = {
     baseline: base,
     // Core loop
-    noBreakthrough: { breakthrough: false },
+    legacyBreakthrough: { breakthrough: true },
     secondPlayerNoCommand: { secondPlayerCommand: false },
     secondPlayerNoCard: { secondPlayerCard: false },
     // Q3: evolution drawback

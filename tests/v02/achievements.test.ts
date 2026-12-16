@@ -96,6 +96,22 @@ describe('Statistics', () => {
     expect(t.tokens).toBeGreaterThan(0);
   });
 
+  it('counts free Shardfall plays once and ignores cards kept in hand', () => {
+    const s = newGame({ seed: 12, decks: ['banner', 'ember'], first: 0 });
+    const me = s.players[0];
+    s.phase = 'main';
+    for (const [card, use] of [['kindling', true], ['hold-the-gate', true], ['kindling', false]] as const) {
+      me.hand.push(card);
+      s.pending = { kind: 'shardfall', card, player: 0 };
+      const r = apply(s, 0, { type: 'shardfall', use });
+      expect(r.error).toBeFalsy();
+      const m = summarizeMatch(r.state, {}, { won: false, deckId: 'banner', mode: 'ai' });
+      expect(m.tactics).toBe(use && card === 'kindling' ? 1 : 0);
+      expect(m.schemesSet).toBe(card === 'hold-the-gate' ? 1 : 0);
+      expect(m.schemesSprung).toBe(0);
+    }
+  });
+
   it('a match bumps counters, sets and streaks', () => {
     const day = '2026-10-11';
     let { stats } = recordMatch(emptyStats(), summary(), day);

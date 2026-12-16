@@ -122,6 +122,14 @@ describe('Mythic Relics change a rule (audit 2026-10-12)', () => {
     const t = settle(attack(s, k.uid, 'crown'));
     expect(t.players[1].crown).toHaveLength(3);
   });
+  it('a block prevents the Blade bonus as well as ordinary Crown damage', () => {
+    const s = board();
+    const k = put(s, 0, ['kael@2', 'kael@2-2', 'kael@2-3'], { relic: 'relic-fallen_kings_blade' });
+    const blocker = put(s, 1, ['fen']);
+    const t = settle(ok(attack(s, k.uid, 'crown'), 1, { type: 'block', uid: blocker.uid }));
+    expect(t.players[1].crown).toEqual(s.players[1].crown);
+    expect(t.stats.shardsBroken[0]).toBe(0);
+  });
   it('Titan\'s Last Heart: an unblocked attack on your Crown breaks only 1 shard (it beats the Blade)', () => {
     const s = board();
     const k = put(s, 0, ['kael@2', 'kael@2-2', 'kael@2-3'], { relic: 'relic-fallen_kings_blade' });

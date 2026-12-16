@@ -18,7 +18,7 @@ import { cardBackUrl } from './cardart';
 import { getSettings, setSetting, useSettings } from '../settings';
 import type { AscendMoment } from './AscendFx';
 import { rewardMatch } from '../economy/profile';
-import { applySetup, judge } from '../campaign/setup';
+import { applySetup, judge, objectiveText } from '../campaign/setup';
 import type { Verdict } from '../campaign/setup';
 import type { BoutSetup, Objective } from '../campaign/act1';
 import { commitMatch, summarizeMatch, trackField } from '../progress/stats';
@@ -407,6 +407,16 @@ export function Match({ decks, seed, onExit, onRematch, campaign, training, fini
           <button type="button" className="ghost" aria-pressed={settings.muted} onClick={() => setSetting('muted', !settings.muted)}>{settings.muted ? 'Unmute' : 'Mute'}</button>
           <button type="button" className="ghost" onClick={onExit}>Menu</button>
         </div>
+        {campaign && <section className="bout-goal" aria-label="Bout objective">
+          <div><strong>Objective</strong>
+            {campaign.objective.kind === 'survive'
+              ? <span>Round {round(game)} / {campaign.objective.rounds}</span>
+              : campaign.objective.kind === 'keepShards'
+                ? <span className={me.crown.length < campaign.objective.n ? 'low' : ''}>{me.crown.length} left · {campaign.objective.n} needed</span>
+                : <span>{them.crown.length} rival {them.crown.length === 1 ? 'shard' : 'shards'}</span>}
+          </div>
+          {objectiveText(campaign.objective)}
+        </section>}
         {coaching && !viewing && pend?.kind !== 'mulligan' && <Guide step={step} selected={!!expected && 'uid' in expected && selected === expected.uid} release={() => setGuided(false)} />}
         <DecisionPanel game={game} pend={pend} act={act} setInspect={setInspect} />
         {!pend && myTurnFree && (
@@ -476,6 +486,7 @@ export function Match({ decks, seed, onExit, onRematch, campaign, training, fini
             <Crest/>
             <div className="deal-names">{DECKS[decks[0]].name} <i>vs</i> {campaign?.rivalName ?? DECKS[decks[1]].name}</div>
             <h2>{coaching ? 'Five shards defend your Crown' : 'Your opening hand'}</h2>
+            {campaign && <p className="deal-goal">{objectiveText(campaign.objective)}</p>}
             {coaching && <p>Break all five rival shards to win. Keep this hand to follow the gold highlights.</p>}
             <p>{game.first === ME ? 'You go first (no draw on your first turn).' : 'Your rival goes first. You start with 6 cards and +1 Command on your first turn.'} {!coaching && 'You may shuffle this hand back and draw the same number once.'}</p>
             <div className="mull-hand">{me.hand.map((id, i) => <CardFace key={i} id={id} size="sm" />)}</div>
@@ -497,7 +508,7 @@ export function Match({ decks, seed, onExit, onRematch, campaign, training, fini
           <button className="secondary" onClick={onExit}>Menu</button>
         </div>
       </div></div>}
-      {game.phase === 'over' && !training && <Results game={game} onRematch={onRematch} onExit={onExit} campaign={campaign ? verdict : undefined} />}
+      {game.phase === 'over' && !training && (!campaign || verdict.done) && <Results game={game} onRematch={onRematch} onExit={onExit} campaign={campaign ? verdict : undefined} />}
     </div>
   );
 }
@@ -709,11 +720,11 @@ export function RulesModal({ onClose }: { onClose: () => void }) {
     <div className="overlay" onClick={onClose}>
       <div className="modal rules" onClick={(e) => e.stopPropagation()}>
         <h2>The Shattered Crown — quick rules</h2>
-        <p className="lead">Break all five of your rival's Crown Shards. A champion that attacks can't guard your Crown on your rival's turn.</p>
+        <p className="lead">Break your rival’s last Crown Shard to win. Keep champions ready to block on your rival’s turn.</p>
         <div className="rules-cols">
           <section><h3>Your turn</h3><ol>
             <li><b>Rise</b>: your cards stand up; Command +1 (max 8) and refills. From round 10 you break one of your own shards first.</li>
-            <li><b>Draw</b> 1.</li>
+            <li><b>Draw</b> 1. The first player skips their first draw. With an empty deck, break a shard instead.</li>
             <li><b>Main</b>: deploy ★ champions, cast Tactics, set Schemes face-down (free), and Ascend once.</li>
             <li><b>Battle</b>: attack one champion at a time.</li>
             <li><b>After battle</b>: Ascend if you haven't.</li>
@@ -721,8 +732,8 @@ export function RulesModal({ onClose }: { onClose: () => void }) {
           <section><h3>Combat</h3><ol>
             <li>Attack the <b>Crown</b> or any rival champion. The attacker turns sideways.</li>
             <li>Crown attacks can be <b>blocked</b> by one ready champion (it turns sideways unless Bulwark).</li>
-            <li><b>Respond</b>: defender springs one Scheme or Swift Tactic, then the attacker may cast one Swift Tactic.</li>
-            <li><b>Clash</b>: Might ≥ Guard defeats, both ways at once. No damage stays.</li>
+            <li><b>Respond</b>: the defender may spring a Scheme. In a clash, either side can use a Swift Tactic. Defender first, one response each.</li>
+            <li><b>Clash</b>: Positive Might ≥ Guard defeats, both ways at once. No damage stays.</li>
             <li>Unblocked: <b>1 shard</b> breaks (★★★: 2). A block protects <b>all shards</b> even if the blocker falls.</li></ol></section>
           <section><h3>Ascension</h3><p>★★ and ★★★ forms wait in your Ascension Pile; you never draw them. Once per turn, before or after battle: choose a champion that was on the field when your turn began, pay ↑, place the next form on top and <b>turn it sideways</b> (no attack or block until your next turn).</p>
             <h3>Shards</h3><p>A broken shard goes to its owner's hand. <b>Shardfall</b> cards can be played free at once. You lose when your last shard breaks.</p></section>

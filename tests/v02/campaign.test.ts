@@ -3,8 +3,8 @@ import { ACT_I, ALL_BOUTS, CAMPAIGN_DECKS } from '../../src/v02/campaign/act1';
 import { applySetup, judge } from '../../src/v02/campaign/setup';
 import { CARDS, DECKS } from '../../src/v02/content/cards';
 import { checkDeck } from '../../src/v02/economy/decks';
-import { newGame } from '../../src/v02/rules/engine';
-import { playOut } from '../../src/v02/ai/bot';
+import { actor, apply, newGame } from '../../src/v02/rules/engine';
+import { chooseAction } from '../../src/v02/ai/bot';
 
 describe('Campaign Act I', () => {
   it('every chapter has 3 Trials of 5 Bouts and a Crowning against its legend', () => {
@@ -37,13 +37,25 @@ describe('Campaign Act I', () => {
   it('every Bout plays to a result in the real engine', () => {
     for (const b of ALL_BOUTS) {
       const pd = ACT_I.chapters.find((c) => c.bouts.includes(b))!.playerDeck;
-      const s0 = applySetup(newGame({ seed: 11, decks: [pd, b.deck] }), b.setup);
-      if (b.setup?.rivalCrown) expect(s0.players[1].crown).toHaveLength(b.setup.rivalCrown);
-      if (b.setup?.myField) expect(s0.players[0].field).toHaveLength(b.setup.myField.length);
-      const end = playOut(s0);
-      expect(end.phase, b.id).toBe('over');
-      const v = judge(end, b.objective);
+      const { deck, setup } = b.crowning?.contender ?? b;
+      let s = applySetup(newGame({ seed: 11, decks: [pd, deck] }), setup);
+      if (setup?.rivalCrown) expect(s.players[1].crown).toHaveLength(setup.rivalCrown);
+      if (setup?.myField) expect(s.players[0].field).toHaveLength(setup.myField.length);
+      // Check the objective at the same point as the UI. Survival can end a Bout mid-match.
+      for (let step = 0; step < 2000 && !judge(s, b.objective).done; step++) {
+        const p = actor(s)!;
+        const result = apply(s, p, chooseAction(s, p));
+        if (result.error) throw new Error(b.id + ' ' + result.error);
+        s = result.state;
+      }
+      const v = judge(s, b.objective);
       expect(v.done, b.id).toBe(true);
+      if (b.objective.kind !== 'survive') expect(s.phase, b.id).toBe('over');
+      if (v.done && v.won) {
+        expect(s.players[0].crown.length, b.id).toBeGreaterThan(0);
+        if (b.objective.kind === 'keepShards') expect(s.players[0].crown.length, b.id).toBeGreaterThanOrEqual(b.objective.n);
+        if (b.objective.kind !== 'survive') expect(s.players[1].crown, b.id).toHaveLength(0);
+      }
     }
   });
 });
@@ -60,6 +72,19 @@ describe('Campaign rewards', () => {
     expect(owned(solaraKey)).toBe(had + 1);
     expect(clearBout('c1-t1-b1', { valor: 60, cards: ['solara'] }).first).toBe(false);
     expect(getProfile().valor).toBe(before + 60);
+  });
+  it('checks the exact shard threshold only after a win', () => {
+    const s = newGame({ seed: 3, decks: ['banner', 'ember'] });
+    const goal = { kind: 'keepShards', n: 3 } as const;
+    s.players[0].crown.length = 3;
+    expect(judge(s, goal).done).toBe(false);
+    s.phase = 'over';
+    s.winner = 0;
+    expect(judge(s, goal)).toMatchObject({ done: true, won: true });
+    s.players[0].crown.pop();
+    expect(judge(s, goal)).toMatchObject({ done: true, won: false });
+    s.winner = 1;
+    expect(judge(s, { kind: 'survive', rounds: 6 })).toMatchObject({ done: true, won: false });
   });
   it('a won survive Bout is judged a win when its round begins', async () => {
     const { judge } = await import('../../src/v02/campaign/setup');

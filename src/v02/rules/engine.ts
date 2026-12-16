@@ -275,7 +275,7 @@ function breakShard(s: GameState, player: PlayerIndex, reason: 'attack' | 'stall
   log(s, 'shard', `${P(player)}'s Crown Shard breaks (${why}). ${pl.crown.length} left. It returns to their hand: ${CARDS[c].name}.`, player);
   if (!pl.crown.length) {
     gameOver(s, rival(player), reason === 'stall' || reason === 'deckout' || reason === 'sacrifice'
-      ? `${P(player)}'s last shard broke to ${why}.` : `${P(rival(player))} broke all five of ${P(player)}'s Crown Shards.`);
+      ? `${P(player)}'s last shard broke to ${why}.` : `${P(rival(player))} broke ${P(player)}'s last Crown Shard.`);
     return;
   }
   const rule = edictRule(s);

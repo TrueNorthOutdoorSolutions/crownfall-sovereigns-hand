@@ -4,7 +4,7 @@ Rules version 0.2-paper-1 · 2 players · about 15–20 minutes · not for sale
 
 ## The goal
 
-**Break all five of your rival's Crown Shards.** Deploy champions, Ascend them from ★ to ★★★, and attack your rival's Crown. A champion that attacks can't guard your Crown on your rival's turn, so every attack leaves you open.
+**Break your rival’s last Crown Shard to win.** Each Crown starts with five shards. Deploy champions, Ascend them from ★ to ★★★, and attack your rival’s Crown. Keep champions ready to block on your rival’s turn.
 
 ## What you need
 
@@ -81,7 +81,7 @@ The real choice: Ascend before battle to use the Ascend effect now, Ascend after
 
 1. **Attack.** Choose one of your ready champions that can attack. Choose a target: your rival's **Crown**, or **any rival champion**. Turn your attacker sideways and resolve its **Attack:** text.
 2. **Block** (only if the Crown is attacked). Your rival may block with one of their ready champions, turning it sideways (a champion with **Bulwark** stays standing). A champion with **Flight** can only be blocked by Flight or Reach. Resolve the blocker's **Block:** text.
-3. **Respond.** The defender may spring one Scheme or cast one Swift Tactic. Then the attacker may cast one Swift Tactic.
+3. **Respond.** The defender may spring one eligible Scheme. If two champions are about to clash, the defender may cast one Swift Tactic instead, then the attacker may cast one Swift Tactic. Each side can pass.
 4. **Clash** (if there is a defender). Compare at the same time:
    - If the attacker's **Might** is equal to or greater than the defender's **Guard**, the defender is defeated.
    - If the defender's **Might** is equal to or greater than the attacker's **Guard**, the attacker is defeated.
@@ -94,8 +94,7 @@ A defeated champion goes to its owner's Fallen pile with its whole stack. Shield
 
 ## Breaking a shard
 
-Take the top shard into your **hand**. It was always one of your own cards. If it has **Shardfall**, you may cast it or set it immediately for free, even on your rival's turn.
-**You lose the moment your last shard breaks.**
+Take the top shard into your **hand**. **You lose immediately if that was your last shard.** Otherwise, if it has **Shardfall**, you may cast it or set it immediately for free, even on your rival’s turn. A Scheme still needs an empty Scheme Zone.
 
 ## Terms
 

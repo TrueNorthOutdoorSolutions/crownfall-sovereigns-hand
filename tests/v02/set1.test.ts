@@ -49,10 +49,11 @@ describe('Set 1 effects', () => {
     t = ok(t, 0, { type: 'attack', uid: k, target: 'crown' });
     t = ok(t, 1, { type: 'block', uid: g });
     while (t.pending?.kind === 'respond' || t.pending?.kind === 'shardfall') t = ok(t, t.pending.player, t.pending.kind === 'respond' ? { type: 'respond', key: null } : { type: 'shardfall', use: false });
-    // Grizz Might 6 − 2 = 4 < Knuckle Guard 5: Knuckle survives; Knuckle 5 ≥ Grizz Guard 4: Grizz falls, Breakthrough.
+    // Grizz Might 6 − 2 = 4 < Knuckle Guard 5: Knuckle survives; Knuckle 5 ≥ Grizz Guard 4: Grizz falls but protects the Crown.
     expect(t.players[0].field.some((c) => c.uid === k)).toBe(true);
     expect(t.players[1].field.some((c) => c.uid === g)).toBe(false);
-    expect(t.players[1].crown.length).toBe(4);
+    expect(t.players[1].crown).toEqual(s.players[1].crown);
+    expect(t.stats.shardsBroken[0]).toBe(0);
   });
   it('"Deploy … from your Fallen pile" raises a fallen champion (Morrow ★★)', () => {
     const s = board();

@@ -171,7 +171,7 @@ function Traits({ onPick }: { onPick: (id: string) => void }) {
 function Rules({ onRules }: { onRules: () => void }) {
   return (
     <>
-      <p className="note">Break all five of your rival's Crown Shards to win. <button type="button" className="btn gold" onClick={onRules}>Open the quick rules</button></p>
+      <p className="note">Break your rival’s last Crown Shard to win. <button type="button" className="btn gold" onClick={onRules}>Open the quick rules</button></p>
       <div className="section-h">Keywords and terms</div>
       <dl className="cx-glossary">{Object.entries(GLOSSARY).map(([k, v]) => <React.Fragment key={k}><dt>{k}</dt><dd>{v}</dd></React.Fragment>)}</dl>
     </>

@@ -227,3 +227,13 @@
 .match .block-outcome svg { width:25px; height:25px; flex:none; color:#e7c281 }
 .match .clash .block-outcome { font:600 18px var(--display); color:#d1fff3 }
 .match .clash-why { font:400 16px var(--ui); color:var(--mist) }
+
+.match .bout-goal {
+  flex:none; padding:12px 14px; border:1px solid #74999680; border-radius:4px;
+  color:#ebf2f1; background:linear-gradient(120deg,#14404499,#0c1d2b); font:400 17px/1.28 var(--ui)
+}
+.bout-goal > div { display:flex; justify-content:space-between; align-items:center; margin-bottom:7px }
+.bout-goal strong { font:600 15px var(--display); color:#ffde9a }
+.bout-goal span { font:600 15px var(--ui); color:var(--ice) }
+.bout-goal .low { color:#ffb09a }
+.match .opening-deal .deal-goal { color:#aaf4dc; font-weight:600 }
