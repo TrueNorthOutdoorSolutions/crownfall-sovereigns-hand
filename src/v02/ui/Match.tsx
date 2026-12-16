@@ -52,6 +52,7 @@ function Forecast({ game, attacker, defender, blocking = false }: {
   return <span className="forecast" aria-label="Predicted outcome">
     {attacker.owner === ME ? <>{att}{def}</> : <>{def}{att}</>}
     {ambushed && <small>Ambush prevents a return strike.</small>}
+    {blocking && r.defenderFalls && !r.attackerFalls && <small>Breakthrough: 1 shard still breaks.</small>}
   </span>;
 }
 
@@ -500,7 +501,7 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
       {!viewing && !showRules && !view && inspect && <div className="inspector"><CardFace id={inspect.id} size="lg" live={inspect.live} /><KeywordHelp id={inspect.id} /></div>}
       {clash && (
         <div className="clash" key={clash.n}>
-          {clash.blocked && <div className="block-outcome"><Sigil name="challenges"/> Crown protected · 0 shards lost</div>}
+          {clash.blocked && <div className="block-outcome"><Sigil name="challenges"/> {clash.defenderDefeated && !clash.attackerDefeated ? 'Breakthrough · 1 shard breaks' : 'Crown protected · 0 shards lost'}</div>}
           <div className="clash-row">
             <div className={`fighter ${clash.attackerDefeated ? 'fallen' : ''}`}><b>{clash.attacker}</b><span>⚔ {clash.attackerMight} · ⛨ {clash.attackerGuard}</span><em>{clash.attackerDefeated ? 'DEFEATED' : 'survives'}</em></div>
             <div className="vs">VS</div>
@@ -664,7 +665,7 @@ function DecisionPanel({ game, pend, act, setInspect }: { game: GameState; pend:
       return (
         <div className="decision">
           <h3>Block?</h3>{context}
-          <div className="block-outcome"><Sigil name="challenges"/> A block protects every shard, even if your champion falls.</div>
+          <div className="block-outcome"><Sigil name="challenges"/> A block saves your shards. If the attacker beats your blocker and survives, Breakthrough still breaks 1.</div>
           <small className="forecast-caption">Predictions before responses</small>
           {pend.options.map((uid) => {
             const b = findChampion(game, uid)!;
@@ -757,7 +758,7 @@ export function RulesModal({ onClose }: { onClose: () => void }) {
             <li>Crown attacks can be <b>blocked</b> by one ready champion (it turns sideways unless Bulwark).</li>
             <li><b>Respond</b>: the defender may spring a Scheme. In a clash, either side can use a Swift Tactic. Defender first, one response each.</li>
             <li><b>Clash</b>: Positive Might ≥ Guard defeats, both ways at once. No damage stays.</li>
-            <li>Unblocked: <b>1 shard</b> breaks (★★★: 2). A block protects <b>all shards</b> even if the blocker falls.</li></ol></section>
+            <li>Unblocked: <b>1 shard</b> breaks (★★★: 2). <b>Breakthrough</b>: if the attacker beats its blocker and survives, 1 shard still breaks.</li></ol></section>
           <section><h3>Ascension</h3><p>★★ and ★★★ forms wait in your Ascension Pile; you never draw them. Once per turn, before or after battle: choose a champion that was on the field when your turn began, pay ↑, place the next form on top and <b>turn it sideways</b> (no attack or block until your next turn).</p>
             <h3>Shards</h3><p>A broken shard goes to its owner's hand. <b>Shardfall</b> cards can be played free at once. You lose when your last shard breaks.</p></section>
         </div>

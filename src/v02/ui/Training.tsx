@@ -33,7 +33,7 @@ export function Welcome({ start, skip }: { start: () => void; skip: () => void }
 
 export function Guide({ step, selected, release }: { step: number; selected: boolean; release: () => void }) {
   const beat = lesson[step];
-  const prompt = beat?.card && beat.side === 0 ? beat.cue + ' ' + CARDS[beat.card].name : beat?.cue;
+  const prompt = beat?.card && beat.side === 0 && CARDS[beat.card] ? beat.cue + ' ' + CARDS[beat.card].name : beat?.cue;
   const cue = selected && beat?.move === 'attack' ? 'Attack the Crown' : selected && beat?.move === 'ascend' ? 'Choose Ascend' : prompt;
   return <section className="init-guide" aria-live="polite" aria-atomic="true">
     <small>Arena Announcer</small>

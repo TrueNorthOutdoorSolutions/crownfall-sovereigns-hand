@@ -151,22 +151,34 @@ describe('combat', () => {
     t2 = ok(t2, 1, { type: 'attack', uid: ax, target: 'crown' });
     expect(t2.pending).toMatchObject({ kind: 'block', options: [rowan] });
   });
-  it('a defeated blocker protects every shard against a surviving three-star attacker', () => {
+  it('Breakthrough: beating the blocker and surviving still breaks 1 shard', () => {
     const s = board();
     const k3 = put(s, 0, ['kael', 'kael-2', 'kael-3']);
     const fen = put(s, 1, ['fen']);
     let t = ok(s, 0, { type: 'toBattle' });
     t = ok(t, 0, { type: 'attack', uid: k3, target: 'crown' });
     t = ok(t, 1, { type: 'block', uid: fen });
+    while (t.pending?.kind === 'shardfall') t = ok(t, 1, { type: 'shardfall', use: false });
     expect(find(t, fen)).toBeUndefined();
     expect(find(t, k3)).toBeDefined();
     expect(t.lastClash?.blocked).toBe(true);
-    expect(t.pending).toBeNull();
-    expect(t.players[1].crown).toEqual(s.players[1].crown);
-    expect(t.players[1].hand).toEqual(s.players[1].hand);
-    expect(t.stats.shardsBroken).toEqual([0, 0]);
+    expect(t.players[1].crown.length).toBe(4);
+    expect(t.stats.shardsBroken).toEqual([1, 0]);
   });
-  it.each([false, true])('a two-star clash protects the final shard with attacker Shield = %s', (shield) => {
+  it('Breakthrough can break the final shard (attacker saved by its Shield)', () => {
+    const s = board();
+    const k = put(s, 0, ['kael', 'kael-2'], { shield: true });
+    const f = put(s, 1, ['fen', 'fen-2']);
+    s.players[1].crown = ['bloodscent'];
+    let t = ok(s, 0, { type: 'toBattle' });
+    t = ok(t, 0, { type: 'attack', uid: k, target: 'crown' });
+    t = ok(t, 1, { type: 'block', uid: f });
+    expect(t.lastClash).toMatchObject({ blocked: true, attackerDefeated: false, defenderDefeated: true });
+    expect(t.phase).toBe('over');
+    expect(t.winner).toBe(0);
+    expect(t.stats.shardsBroken).toEqual([1, 0]);
+  });
+  it.each([false])('a blocker that takes the attacker down with it protects the final shard (attacker Shield = %s)', (shield) => {
     const s = board();
     const k = put(s, 0, ['kael', 'kael-2'], { shield });
     const f = put(s, 1, ['fen', 'fen-2']);

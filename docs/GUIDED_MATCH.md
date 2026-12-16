@@ -8,7 +8,7 @@ The Arena Announcer text is PROPOSED. It is displayed on screen. No recorded dia
 
 The tutorial uses Banner of the Realm against Blood & Ember with seed 565 and the human going first. The 34 actions in `src/v02/ui/trainingPlan.ts` come from the engine’s legal moves. Check this sequence after any change to shuffling, starter decks or rules. If a planned move is unavailable the match falls back to ordinary play.
 
-Follow the gold highlights. After blocking, use Shardfall, then attack, Ascend after battle and spring the Scheme. Ascend again, deploy a defender and attack the Crown with the three-star champion. At the handoff in round five the player should have three shards and the rival two. Finish the match, then check the AI deck picker, collection and menu. Replay and leave guidance early to check free play.
+Follow the gold highlights. Don't block Fen (the lesson explains Breakthrough), pass on the Scheme and set the Shardfall Hold the Gate for free. Attack, Ascend after battle, then don't block Fen again: spring Hold the Gate and choose Kael to block. Block Mirella with Rowan, Ascend again, deploy a defender and attack the Crown with the three-star champion. At the handoff the player should have four shards and the rival two. Finish the match, then check the AI deck picker, collection and menu. Replay and leave guidance early to check free play.
 
 ## Launching the games together
 

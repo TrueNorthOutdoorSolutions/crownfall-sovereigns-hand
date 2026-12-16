@@ -4,7 +4,7 @@ Rules version 0.2-paper-1 · 2 players · about 15–20 minutes · not for sale
 
 ## The goal
 
-**Break your rival’s last Crown Shard to win.** Each Crown starts with five shards. Deploy champions, Ascend them from ★ to ★★★, and attack your rival’s Crown. Keep champions ready to block on your rival’s turn.
+**Break your rival’s last Crown Shard to win.** Each Crown starts with five shards. Deploy champions, Ascend them from ★ to ★★★, and attack your rival’s Crown. A champion that attacks can't guard your Crown on your rival's turn, so every attack leaves you open.
 
 ## What you need
 
@@ -88,7 +88,7 @@ The real choice: Ascend before battle to use the Ascend effect now, Ascend after
    - A champion with 0 Might defeats nothing.
 5. **Break shards.**
    - An unblocked Crown attack breaks **1** shard, or **2** if the attacker is ★★★ (shown by the ♛2 symbol on the card).
-   - **Blocked attacks** break no shards, even if the blocker is defeated or leaves play before the clash. Only explicit card text can override this rule.
+   - **Breakthrough:** if the attacker defeats its blocker and survives, it still breaks 1 shard.
 
 A defeated champion goes to its owner's Fallen pile with its whole stack. Shields on it are lost.
 
@@ -169,5 +169,5 @@ Added after the Set 1 + Set 2 design audit (`AUDIT_SETS_1_2.md` §8). The Sentin
 | **With Flight** | "Each rival champion with Flight" means only rival champions that have Flight right now (from the card or its Relic). |
 | **Costs never go below 0** | Cost reductions (Artificers, Seers, Edicts) stop at 0, whether or not the card says "(minimum 0)". |
 | **Spring it the turn you set it** | Normally a Scheme can't be sprung on the turn it is set. Hexie ★★★ (Set 2) overrides this while it is in play. |
-| **Shards an attack breaks** | An unblocked attack on a Crown breaks 1 shard (2 for a ★★★). The Fallen King's Blade adds 1. Titan's Last Heart caps an unblocked attack on its controller's Crown at 1 shard; if both apply, the cap wins. A blocked attack breaks no shards. |
+| **Shards an attack breaks** | An unblocked attack on a Crown breaks 1 shard (2 for a ★★★). The Fallen King's Blade adds 1. Titan's Last Heart caps an unblocked attack on its controller's Crown at 1 shard; if both apply, the cap wins. Breakthrough always breaks 1. |
 | **Ascend twice** | With the Crown of the First Realm in play on one of your champions, you may Ascend two times in a turn (two different champions, or the same one twice if it was on the field when your turn began). |

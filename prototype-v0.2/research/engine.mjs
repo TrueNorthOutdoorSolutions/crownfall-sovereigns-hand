@@ -15,8 +15,8 @@ export const DEFAULT_RULES = {
   secondPlayerCard: true,  // second player draws 6 at setup
   secondPlayerCommand: true, // second player's first turn: +1 Command
   replaceAscendant: null,
-  breakthrough: false, // Historical comparison only. A block protects every shard by default.
-  ascendAfterBattle: true, // the once-per-turn Ascend may also be used after battle (on an exhausted champion)
+  breakthrough: true, 
+  ascendAfterBattle: true, // the once-per-turn Ascend may also be used after battle (on an exhausted champion)     // a Crown attacker that defeats its blocker and survives still breaks 1 shard  // e.g. { banner: 'varr', ember: 'pyrax' } swaps the Tier V card for another card (experiment only)
 };
 
 function rng(seed) {
