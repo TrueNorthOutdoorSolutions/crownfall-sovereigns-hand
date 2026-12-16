@@ -1,3 +1,4 @@
+import { Wordmark } from './Regalia';
 import React from 'react';
 import { CARDS } from '../content/cards';
 import { cardImage } from './cardart';
@@ -17,7 +18,7 @@ export function Welcome({ start, skip }: { start: () => void; skip: () => void }
   return <main className="initiation">
     <div className="init-frame" />
     <div className="init-copy">
-      <img className="init-logo" src={import.meta.env.BASE_URL + 'v02/home-title-v4.webp'} alt="Crownfall · Sovereign’s Hand" />
+      <Wordmark />
       <div className="init-kicker">The Arena Announcer</div>
       <h1>Welcome,<br/>Sovereign.</h1>
       <p>Five shards hold your Crown together. Break your rival’s five before they break yours.</p>

@@ -1,3 +1,5 @@
+import { Crest, Sigil, Wordmark } from './Regalia';
+import { portraitImage } from './cardart';
 import React, { useEffect, useState } from 'react';
 import { CARDS, DECKS, RULES_VERSION, STARTER_DECK_IDS } from '../content/cards';
 import type { DeckId } from '../content/cards';
@@ -44,7 +46,6 @@ export function App() {
   const [mine, setMine] = useState<DeckId>('banner');
   const [rivalPick, setRivalPick] = useState(0);
   const [rules, setRules] = useState(false);
-  const [soon, setSoon] = useState<string | null>(null);
   const [screen, setScreen] = useState<'menu' | 'arena' | 'shop' | 'collection' | 'decks' | 'campaign' | 'achievements' | 'challenges' | 'codex' | 'settings'>('menu');
   const achBadge = useAchievementBadge();
   const chBadge = useChallengeBadge();
@@ -95,114 +96,84 @@ export function App() {
   if (screen === 'settings') return <Stage><Settings onBack={() => setScreen('menu')} /></Stage>;
   if (screen === 'codex') return <Stage><Codex onBack={() => setScreen('menu')} /></Stage>;
   if (screen === 'decks') return <Stage><Decks onBack={() => setScreen('menu')} onPlay={(deck, opp) => { setScreen('decks'); setMatch({ decks: [deck, opp], seed: newSeed() }); }} /></Stage>;
-  if (screen === 'menu') {
-    const tile = (label: string, art: string, go?: () => void, badge?: boolean) => (
-      <button type="button" className="home-tile" aria-label={label} onClick={go ?? (() => setSoon(label))}><img src={`${import.meta.env.BASE_URL}v02/menu/${art}.webp`} alt="" />{badge && <i className="home-badge" aria-hidden="true">!</i>}</button>
-    );
-    return (
-      <Stage>
-        <div className="home">
-          <div className="arena-bg menu-bg" />
-          <div className="intro-frame" aria-hidden="true" />
-          <div className="home-plaque">Crownfall</div>
-          <div className="menu-wallet"><Wallet /><button type="button" className="btn gold" onClick={() => setScreen('shop')}>🛒 Shop</button></div>
-          <h1 className="home-title"><span className="ht-glow" aria-hidden="true" /><img src={`${import.meta.env.BASE_URL}v02/home-title-v4.webp`} alt="Sovereign's Hand" /><span className="home-tag"><i aria-hidden="true">◆</i> Command · Outplay · Ascend <i aria-hidden="true">◆</i></span></h1>
-          <div className="home-modes">
-            <button type="button" className="home-panel" aria-label="Campaign — Continue" onClick={() => setScreen('campaign')}><img src={`${import.meta.env.BASE_URL}v02/home-campaign-panel.webp`} alt="" /></button>
-            <button type="button" className="home-panel" aria-label="Play vs AI — Play Battle" onClick={() => setScreen('arena')}><img src={`${import.meta.env.BASE_URL}v02/home-ai-panel.webp`} alt="" /></button>
-            <button type="button" className="home-panel wide" aria-label="Arena of Ascension — Enter Arena" onClick={() => location.assign(import.meta.env.VITE_ARENA_URL || (import.meta.env.DEV ? location.protocol + '//' + location.hostname + ':3240/' : '/'))}><img src={`${import.meta.env.BASE_URL}v02/home-arena-panel.webp`} alt="" /></button>
-          </div>
-          <nav className="home-tiles">
-            {tile('Collection', 'collection', () => setScreen('collection'))}
-            {tile('Decks', 'decks', () => setScreen('decks'))}
-            {tile('Codex', 'codex', () => setScreen('codex'))}
-            {tile('Challenges', 'challenges', () => setScreen('challenges'), chBadge > 0)}
-            {tile('Achievements', 'achievements', () => setScreen('achievements'), achBadge > 0)}
-            {tile('Shop', 'shop', () => setScreen('shop'))}
-            {tile('Settings', 'settings', () => setScreen('settings'))}
-          </nav>
-          <button type="button" className="home-howto init-replay" onClick={() => setWelcome(true)}>Guided match</button>
-          <button type="button" className="home-howto" onClick={() => setRules(true)}>How to play</button>
-          {rules && <RulesModal onClose={() => setRules(false)} />}
-          {soon && <div className="modal-back" onClick={() => setSoon(null)}><div className="soon" role="dialog">{soon}<small>Coming soon.</small><button type="button" className="btn gold" onClick={() => setSoon(null)}>OK</button></div></div>}
-        </div>
-      </Stage>
-    );
-  }
+  const selectDeck = (d: DeckId) => { setMine(d); setRivalPick(0); };
+  const opponent = other(mine);
+  const duel = screen === 'arena';
+  const modes = [
+    ['collection', 'Collection'], ['decks', 'Decks'], ['codex', 'Codex'], ['challenges', 'Challenges'],
+    ['achievements', 'Achievements'], ['shop', 'Shop'], ['settings', 'Settings'],
+  ] as const;
+  const face = (d: DeckId) => FACE[d][0] + '-3';
+  const cover = (d: DeckId) => portraitImage(face(d)) ?? artUrl(...FACE[d]);
   return (
     <Stage>
-      <div className="menu intro">
-        <button type="button" className="btn intro-back" onClick={() => setScreen('menu')}>← Home</button>
-        <div className="intro-frame" aria-hidden="true" />
-        <div className="intro-brand">Crownfall</div>
-        <div className="menu-wallet"><Wallet /><button type="button" className="btn gold" onClick={() => setScreen('shop')}>Shop</button><button type="button" className="btn" onClick={() => setScreen('decks')}>Decks</button></div>
-        <div className="arena-bg menu-bg" />
-        <header className="title">
-          <div className="studio"><span className="ribbon">⟶</span> Northern Summit Studios <span className="ribbon">⟵</span></div>
-          <TitleCrown />
-          <svg className="title-crown old" viewBox="0 0 120 84" aria-hidden="true">
-            <defs>
-              <linearGradient id="crownGold" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor="#fff6d2" /><stop offset=".45" stopColor="#f2c95a" /><stop offset=".75" stopColor="#b98318" /><stop offset="1" stopColor="#f6dc8e" />
-              </linearGradient>
-            </defs>
-            <path fill="url(#crownGold)" stroke="#5a3a08" strokeWidth="2" strokeLinejoin="round"
-              d="M10 66 L4 22 L30 42 L42 12 L52 34 L60 2 L68 34 L78 12 L90 42 L116 22 L110 66 Z" />
-            <rect x="10" y="64" width="100" height="14" rx="3" fill="url(#crownGold)" stroke="#5a3a08" strokeWidth="2" />
-            <circle cx="60" cy="71" r="4" fill="#fff3c4" stroke="#5a3a08" strokeWidth="1.5" />
-            <circle cx="36" cy="71" r="3" fill="#fff3c4" stroke="#5a3a08" strokeWidth="1.5" />
-            <circle cx="84" cy="71" r="3" fill="#fff3c4" stroke="#5a3a08" strokeWidth="1.5" />
-            <circle cx="60" cy="4" r="4" fill="#fff3c4" stroke="#5a3a08" strokeWidth="1.5" />
-            <circle cx="42" cy="13" r="3.4" fill="#fff3c4" stroke="#5a3a08" strokeWidth="1.5" />
-            <circle cx="78" cy="13" r="3.4" fill="#fff3c4" stroke="#5a3a08" strokeWidth="1.5" />
-          </svg>
-          <h1>Play vs AI</h1>
-          <div className="sub">Choose your deck · face the AI</div>
+      <main className={duel ? 'court duel' : 'court home'}>
+        <div className="court-scene" key={mine} aria-hidden="true" style={{backgroundImage: `url("${cover(mine)}")`}} />
+        <div className="court-sky" aria-hidden="true">
+          {Array.from({length: 22}, (_,i) => <i key={i} style={{left: (35 + (i*37)%64)+'%', bottom: (i*17)%62+'%', animationDelay: -i*1.37+'s'}}/>)}
+        </div>
+        <header className="court-top">
+          {duel ? <button className="court-link" onClick={() => setScreen('menu')}>← &nbsp; Home</button> :
+            <button className="court-link" aria-label="Arena of Ascension — Enter Arena" onClick={() => location.assign(import.meta.env.VITE_ARENA_URL || (import.meta.env.DEV ? location.protocol + '//' + location.hostname + ':3240/' : '/'))}>
+              <Crest/> Arena of Ascension <Sigil name="next"/>
+            </button>}
+          <Wallet/>
+          <button className="court-link" onClick={() => setRules(true)}>How to play</button>
         </header>
-        <p className="goal">Break all five of your rival's <b>Crown Shards</b>. Deploy champions, Ascend them from ★ to ★★★, and strike — but every champion that attacks can't guard your Crown.</p>
-        {SETS.map(([setNo, setName]) => (
-        <div className="setgroup" key={setNo}>
-        <div className="setname"><span className="ribbon">⟶</span> {setName} <span className="ribbon">⟵</span></div>
-        <div className={`decks ${(STARTER_DECK_IDS as DeckId[]).filter((d) => (DECKS[d].set ?? 1) === setNo).length > 2 ? 'four' : ''}`}>
-          {(STARTER_DECK_IDS as DeckId[]).filter((d) => (DECKS[d].set ?? 1) === setNo).map((d) => (
-            <button type="button" key={d} className={`deckpick ${mine === d ? 'on' : ''}`} style={{ ['--deck' as string]: DECKS[d].color, ['--acc' as string]: DECKS[d].accent }} onClick={() => { setMine(d); setRivalPick(0); }}>
-              <div className="dp-art" style={{ backgroundImage: `url(${artUrl(FACE[d][0], FACE[d][1])})` }} />
-              <div className="dp-body"><b>{DECKS[d].name}</b><span>{DECKS[d].origins}</span><p>{DECKS[d].pitch}</p></div>
-              {mine === d && <div className="dp-tag">Your deck</div>}
-            </button>
-          ))}
-        </div>
-        </div>
-        ))}
-        <div className="menu-actions">
-          <button type="button" className="primary big" onClick={() => setMatch({ decks: [mine, other(mine)], seed: newSeed() })}><span aria-hidden="true">⚔</span> Play vs AI ({DECKS[other(mine)].name})</button>
-          {rivalsOf(mine).length > 1 && <button type="button" className="secondary" onClick={() => setRivalPick((n) => n + 1)}><span aria-hidden="true">⇄</span> Change rival</button>}
-          <button type="button" className="secondary" onClick={() => setRules(true)}><span aria-hidden="true">📖</span> How to play</button>
-        </div>
-        <ol className="intro-steps" aria-label="Turn steps">
-          {[['⧗', 'Ready'], ['🂠', 'Draw'], ['☀', 'Main'], ['⚔', 'Battle'], ['⚑', 'End']].map(([icon, label], i) => (
-            <li key={label}>{i > 0 && <span className="arrow" aria-hidden="true">⟶</span>}<i aria-hidden="true">{icon}</i>{label}</li>
-          ))}
-        </ol>
-        <div className="intro-studio" aria-hidden="true"><span>⛰</span>Northern Summit Studios</div>
-        <footer className="menu-foot">Prototype for playtesting only · rules {RULES_VERSION} · same rules as the printed kit · <a href={`${import.meta.env.BASE_URL}v0.1.html`}>V0.1 archive</a></footer>
+        {!duel ? <>
+          <section className="court-main">
+            <h1><Wordmark/></h1>
+            <button className="royal-action" aria-label="Play vs AI — Play Battle" onClick={() => setScreen('arena')}><Sigil name="battle"/> Play vs AI <Sigil name="next"/></button>
+            <button className="court-secondary" onClick={() => setScreen('campaign')}><Sigil name="codex"/> Campaign</button>
+            <button className="court-link init-replay" onClick={() => setWelcome(true)}>Guided match <span>›</span></button>
+          </section>
+          <aside className="court-cast" aria-label="Featured champions">
+            <div key={mine} aria-live="polite"><small>Featured champion</small><b>{CARDS[face(mine)].name}</b></div>
+            <div className="court-faces">{(STARTER_DECK_IDS as DeckId[]).map(d =>
+              <button key={d} aria-label={CARDS[face(d)].name} title={CARDS[face(d)].name} aria-pressed={mine === d} onClick={() => selectDeck(d)}>
+                <img alt="" src={cover(d)}/>
+              </button>)}</div>
+          </aside>
+          <nav className="court-dock" aria-label="Main menu">
+            {modes.map(([id,label]) => <button key={id} onClick={() => setScreen(id)}>
+              <Sigil name={id}/>{label}
+              {((id === 'achievements' && achBadge > 0) || (id === 'challenges' && chBadge > 0)) && <i aria-label="New"/>}
+            </button>)}
+          </nav>
+        </> : <>
+          <section className="choose">
+            <small>Play vs AI</small>
+            <h1>Choose your deck</h1>
+            {SETS.map(([n, name]) => <div key={n} className="choose-set">
+              <h2>{name}</h2>
+              {(STARTER_DECK_IDS as DeckId[]).filter(d => (DECKS[d].set ?? 1) === n).map(d =>
+                <button className="choose-row" key={d} onClick={() => selectDeck(d)} aria-pressed={d === mine}>
+                  <img src={cover(d)} alt=""/>
+                  <span><b>{DECKS[d].name}</b>{DECKS[d].origins}</span>
+                  <i aria-hidden="true">{mine === d ? '◆' : '◇'}</i>
+                </button>)}
+            </div>)}
+          </section>
+          <section className="duel-info">
+            <div key={mine} aria-live="polite">
+              <small>Your deck</small>
+              <h2>{DECKS[mine].name}</h2><p>{DECKS[mine].pitch}</p>
+            </div>
+            <div className="duel-opponent">
+              <img src={cover(opponent)} alt=""/>
+              <span><small>AI rival</small><b>{DECKS[opponent].name}</b></span>
+              {rivalsOf(mine).length > 1 && <button className="court-link" onClick={() => setRivalPick(n => n+1)}>Change rival ↻</button>}
+            </div>
+            <button className="royal-action primary big" onClick={() => setMatch({decks:[mine,opponent],seed:newSeed()})}><Sigil name="battle"/> Begin battle <Sigil name="next"/></button>
+          </section>
+          <footer className="duel-foot">
+            <button onClick={() => setScreen('decks')}>My decks</button>
+            <button onClick={() => setScreen('shop')}>Shop</button>
+            <span>Rules {RULES_VERSION} · <a href={import.meta.env.BASE_URL + 'v0.1.html'}>V0.1 archive</a></span>
+          </footer>
+        </>}
         {rules && <RulesModal onClose={() => setRules(false)} />}
-      </div>
+      </main>
     </Stage>
-  );
-}
-
-function TitleCrown() {
-  return (
-    <svg className="title-crown" viewBox="0 0 120 84" aria-hidden="true">
-      <defs>
-        <linearGradient id="crownGoldHome" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#fff6d2" /><stop offset=".45" stopColor="#f2c95a" /><stop offset=".75" stopColor="#b98318" /><stop offset="1" stopColor="#f6dc8e" />
-        </linearGradient>
-      </defs>
-      <path fill="url(#crownGoldHome)" stroke="#5a3a08" strokeWidth="2" strokeLinejoin="round" d="M10 66 L4 22 L30 42 L42 12 L52 34 L60 2 L68 34 L78 12 L90 42 L116 22 L110 66 Z" />
-      <rect x="10" y="64" width="100" height="14" rx="3" fill="url(#crownGoldHome)" stroke="#5a3a08" strokeWidth="2" />
-      {[[60, 71, 4], [36, 71, 3], [84, 71, 3], [60, 4, 4], [42, 13, 3.4], [78, 13, 3.4]].map(([x, y, r]) => <circle key={`${x}-${y}`} cx={x} cy={y} r={r} fill="#fff3c4" stroke="#5a3a08" strokeWidth="1.5" />)}
-    </svg>
   );
 }

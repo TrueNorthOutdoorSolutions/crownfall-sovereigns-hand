@@ -1,3 +1,4 @@
+import { Crest, Sigil } from './Regalia';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { CARDS, DECKS, champion, isChampionCard, isSpellCard } from '../content/cards';
 import type { DeckId } from '../content/cards';
@@ -227,7 +228,7 @@ export function Match({ decks, seed, onExit, onRematch, campaign, training, fini
   const canAttackSel = selChamp && game.phase === 'battle' && selChamp.owner === ME && canAttack(game, selChamp);
 
   return (
-    <div className={training ? 'match training' : 'match'} data-guide={myDecision ? expected?.type : undefined}>
+    <div className={training ? 'match training' : 'match'} data-turn={game.active === ME ? "mine" : "rival"} data-guide={myDecision ? expected?.type : undefined}>
       <div className="arena-bg" />
       {/* ── Rival bar ── */}
       <div className="pbar rival">
@@ -314,6 +315,7 @@ export function Match({ decks, seed, onExit, onRematch, campaign, training, fini
 
       {/* ── Side panel ── */}
       <aside className="side">
+        <div className="side-title"><Crest/> {training ? 'Training' : campaign ? 'Campaign' : 'Play vs AI'}</div>
         <div className="side-top">
           <button type="button" className="ghost" onClick={() => setShowRules(true)}>Rules</button>
           <button type="button" className={`ghost ${fast ? 'on' : ''}`} onClick={() => { setFast(!fast); setSetting('speed', fast ? 'normal' : 'fast'); }}>{fast ? 'Speed: fast' : 'Speed: normal'}</button>
@@ -351,6 +353,7 @@ export function Match({ decks, seed, onExit, onRematch, campaign, training, fini
             <div className="card-view" role="dialog" aria-label={c.name} onClick={(e) => e.stopPropagation()}>
               <CardFace id={viewing.id} size="lg" live={viewing.live} />
               <div className="cv-side">
+                <h2>{c.name}</h2>
                 <KeywordHelp id={viewing.id} />
                 {pl && <p className={`cv-reason ${pl.action ? 'ok' : ''}`}>{pl.reason}</p>}
                 <div className="cv-btns">
@@ -362,7 +365,7 @@ export function Match({ decks, seed, onExit, onRematch, campaign, training, fini
           </div>
         );
       })()}
-      {inspect && <div className="inspector"><CardFace id={inspect.id} size="lg" live={inspect.live} /><KeywordHelp id={inspect.id} /></div>}
+      {!viewing && !showRules && !view && inspect && <div className="inspector"><CardFace id={inspect.id} size="lg" live={inspect.live} /><KeywordHelp id={inspect.id} /></div>}
       {clash && (
         <div className="clash" key={clash.n}>
           <div className="clash-row">
@@ -373,15 +376,17 @@ export function Match({ decks, seed, onExit, onRematch, campaign, training, fini
           <div className="clash-why">Might {clash.attackerMight} {clash.attackerMight >= clash.defenderGuard && clash.attackerMight > 0 ? '≥' : '<'} Guard {clash.defenderGuard} · Might {clash.defenderMight} {clash.defenderMight >= clash.attackerGuard && clash.defenderMight > 0 ? '≥' : '<'} Guard {clash.attackerGuard}{clash.notes.length ? ` · ${clash.notes.join(' ')}` : ''}</div>
         </div>
       )}
-      {banner && <div className={`banner ${banner.tone}`} key={banner.key}>{banner.text}</div>}
+      {banner && <div className={`banner ${banner.tone === 'shard' ? 'shard-event' : banner.tone}`} key={banner.key}>{banner.text}</div>}
       {fx && <AscendFx key={fx.key} m={fx} fast={fast || settings.celebrations === 'short'} onDone={clearFx} />}
       {toast && <div className="toast" role="status">{toast}</div>}
       {pend?.kind === 'mulligan' && (
         <div className="overlay">
-          <div className="modal wide">
+          <div className="modal wide opening-deal">
+            <Crest/>
+            <div className="deal-names">{DECKS[decks[0]].name} <i>vs</i> {campaign?.rivalName ?? DECKS[decks[1]].name}</div>
             <h2>{coaching ? 'Five shards defend your Crown' : 'Your opening hand'}</h2>
             {coaching && <p>Break all five rival shards to win. Keep this hand to follow the gold highlights.</p>}
-            <p>{game.first === ME ? 'You go first (no draw on your first turn).' : 'Your rival goes first. You start with 6 cards and +1 Command on your first turn.'} You may shuffle this hand back and draw the same number once.</p>
+            <p>{game.first === ME ? 'You go first (no draw on your first turn).' : 'Your rival goes first. You start with 6 cards and +1 Command on your first turn.'} {!coaching && 'You may shuffle this hand back and draw the same number once.'}</p>
             <div className="mull-hand">{me.hand.map((id, i) => <CardFace key={i} id={id} size="sm" />)}</div>
             <div className="btnrow center"><button type="button" className="primary" onClick={() => act({ type: 'mulligan', redraw: false })}>Keep hand</button>
               {coaching ? <button className="secondary" onClick={onExit}>Skip training</button> : <button type="button" className="secondary" onClick={() => act({ type: 'mulligan', redraw: true })}>Redraw</button>}</div>
@@ -412,7 +417,7 @@ function Stat({ label, value }: { label: string; value: React.ReactNode }) {
 
 /** Game-mat styling (starter-deck playmat, 2026-10-11): zone marks and the turn strip. */
 function ZoneMark({ extra }: { extra?: boolean }) {
-  return <span className="zone-mark" aria-hidden="true"><i>♛</i>{extra ? <>5th Zone<small>Sovereign Crown</small></> : <>Champion<br />Zone</>}</span>;
+  return <span className="zone-mark" aria-hidden="true"><Crest/>{extra ? <>5th Zone<small>Sovereign Crown</small></> : <>Champion<br />Zone</>}</span>;
 }
 function SchemeMark() {
   return <span className="scheme-mark" aria-hidden="true" />;
@@ -427,13 +432,15 @@ function TurnStrip({ phase }: { phase: string }) {
   );
 }
 
-/** Game-mat Crown: five numbered shard cards fanned out (rival red, yours blue); broken shards dim. */
+/** Five visible facets per Crown. Keep the complete crest clickable when targeting. */
 function CrownFan({ count, side, onClick, targetable }: { count: number; side: 'rival' | 'mine'; onClick?: () => void; targetable?: boolean }) {
   return (
     <button type="button" className={`crownfan ${side} ${targetable ? 'targetable' : ''}`} onClick={onClick} disabled={!onClick}
       aria-label={`${side === 'rival' ? 'Rival' : 'Your'} Crown: ${count} of 5 shards${targetable ? '. Click to attack it.' : ''}`}>
-      {[0, 1, 2, 3, 4].map((i) => <span key={i} className={`fan-card ${i < count ? 'whole' : 'broken'}`} style={{ ['--k' as string]: i }}><i />{i + 1}</span>)}
-      <b>Crown</b>{targetable && <em>Attack the Crown</em>}
+      <span className="crest-orbit"><Crest /></span>
+      <b>{side === 'mine' ? 'Your' : 'Rival'} Crown</b>
+      <span className="facets">{[0,1,2,3,4].map(i => <i key={i} className={i < count ? 'lit' : 'lost'}/>)}</span>
+      <span className="crown-count">{targetable ? 'Attack the Crown' : `${count} / 5 shards`}</span>
     </button>
   );
 }
@@ -441,9 +448,9 @@ function CrownFan({ count, side, onClick, targetable }: { count: number; side: '
 function Piles({ side, deck, asc, fallen, onAsc, onFallen }: { side: 'rival' | 'mine'; deck: number; asc: number; fallen: number; onAsc?: () => void; onFallen?: () => void }) {
   return (
     <div className={`piles ${side}`}>
-      <div className="pile-tile" title="Deck"><span className="pt-icon">🂠</span><b>{deck}</b><small>Deck</small></div>
-      <button type="button" className="pile-tile" onClick={onAsc} disabled={!onAsc} title="Ascension Pile: face-down, never drawn"><span className="pt-icon">♛</span><b>{asc}</b><small>Ascension</small></button>
-      <button type="button" className="pile-tile" onClick={onFallen} disabled={!onFallen} title="Fallen pile"><span className="pt-icon">☠</span><b>{fallen}</b><small>Fallen</small></button>
+      <div className="pile-tile" title="Deck"><Sigil name="decks"/><b>{deck}</b><small>Deck</small></div>
+      <button type="button" className="pile-tile" onClick={onAsc} disabled={!onAsc} title="Ascension Pile: face-down, never drawn"><Sigil name="ascend"/><b>{asc}</b><small>Ascension</small></button>
+      <button type="button" className="pile-tile" onClick={onFallen} disabled={!onFallen} title="Fallen pile"><Sigil name="fallen"/><b>{fallen}</b><small>Fallen</small></button>
     </div>
   );
 }
