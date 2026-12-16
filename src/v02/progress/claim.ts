@@ -66,7 +66,7 @@ export function rerollChallenge(instance: string, now: Date = new Date()): strin
   const a = active.find((x) => x.instance === instance);
   if (!a) return 'That challenge is no longer active.';
   if (p.ch.claimed[instance] || (p.ch.progress[instance] ?? 0) >= a.def.target) return 'A completed challenge cannot be rerolled.';
-  const pick = rerollPick(a, active);
+  const pick = rerollPick(a, active, p.ch.swaps);
   if (!pick) return 'No other challenge is available.';
   saveProgress({ ...p, ch: { ...p.ch, swaps: { ...p.ch.swaps, [instance]: pick.id }, rerollDay: localDay(now) } });
   return null;

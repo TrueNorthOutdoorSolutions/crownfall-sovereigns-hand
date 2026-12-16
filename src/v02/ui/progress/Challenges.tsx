@@ -2,14 +2,16 @@
 // Champion Challenges for the Tier V legends. Renders inside the 1600×900 stage like Collection and Decks.
 import { Sigil } from '../Regalia';
 import React, { useEffect, useState } from 'react';
-import { CHAMPION_CHALLENGES, activeChallenges, challengeText, championTiersDone, championValue } from '../../progress/challenges';
+import { LEGENDS, CHAMPION_CHALLENGES, activeChallenges, challengeText, championTiersDone, championValue } from '../../progress/challenges';
 import type { ActiveChallenge } from '../../progress/challenges';
 import { canReroll, claimChallenge, claimChampionChallenge, rerollChallenge } from '../../progress/claim';
 import { useProgress } from '../../progress/stats';
 import { portraitImage } from '../cardart';
 import { artUrl } from '../cardview';
-import { Wallet } from '../collect/Shop';
+import { ValorGem, Wallet } from '../collect/Shop';
+import { DECKS, STARTER_DECK_IDS } from '../../content/cards';
 import './progress.css';
+import './challenges.css';
 
 function left(ms: number): string {
   const s = Math.max(0, Math.floor(ms / 1000));
@@ -27,75 +29,135 @@ export function useChallengeBadge(): number {
   return active + champ;
 }
 
+// Keep each painting with its objective, including after a reroll.
+const artByMetric: Record<string, string> = {
+  matches: 'bramble', wins: 'sol', deploys: 'rowan', ascensions: 'aurex',
+  awakenings: 'atlas', shards_broken: 'crownless', defeats: 'grimm',
+  tactics: 'kael', schemes_sprung: 'noctara', relics: 'gearwick',
+  edicts: 'borin', bouts_won: 'unwritten', champions_played: 'fen',
+  tokens: 'mother', wins_custom: 'hexie', decks_won: 'solara',
+  flawless_wins: 'veyra', win_streak: 'nyx',
+};
+const portrait = (id: string, rank: number) => portraitImage(id + '-' + rank) ?? artUrl(id, rank);
+
+function Meter({ name, value, target }: { name: string; value: number; target: number }) {
+  return <div className="quest-meter">
+    <progress aria-label={name} value={value} max={target}/>
+    <span>{value} / {target}</span>
+  </div>;
+}
+
 export function Challenges({ onBack }: { onBack: () => void }) {
   const p = useProgress();
   const [now, setNow] = useState(() => new Date());
+  const [legends, showLegends] = useState(false);
+  const [selected, select] = useState(LEGENDS[0][0]);
+  const [swap, setSwap] = useState<ActiveChallenge | null>(null);
+  const [msg, setMsg] = useState('');
+  const dialog = React.useRef<HTMLDialogElement>(null);
   useEffect(() => { const t = setInterval(() => setNow(new Date()), 1000); return () => clearInterval(t); }, []);
-  const [msg, setMsg] = useState<string | null>(null);
-  useEffect(() => { if (!msg) return; const t = setTimeout(() => setMsg(null), 2600); return () => clearTimeout(t); }, [msg]);
+  useEffect(() => { if (!msg) return; const t = setTimeout(() => setMsg(''), 2600); return () => clearTimeout(t); }, [msg]);
+  useEffect(() => {
+    if (swap) dialog.current?.showModal();
+    else dialog.current?.close();
+  }, [swap]);
   const active = activeChallenges(now, p.ch.swaps);
-  const daily = active.filter((a) => a.def.category === 'daily'), weekly = active.filter((a) => a.def.category === 'weekly');
+  const timed = active.map(a => {
+    const value = Math.min(p.ch.progress[a.instance] ?? 0, a.def.target);
+    const claimed = !!p.ch.claimed[a.instance];
+    return { a, value, claimed, owed: !claimed && value === a.def.target ? a.def.valor : 0 };
+  });
+  const permanent = CHAMPION_CHALLENGES.map(c => {
+    const done = championTiersDone(c, p.stats);
+    const target = c.tiers[Math.min(done, c.tiers.length - 1)];
+    const owed = c.valor.slice(p.ch.champClaimed[c.id] ?? 0, done).reduce((n, x) => n + x, 0);
+    return { c, done, target, owed };
+  });
+  const total = [...timed, ...permanent].reduce((n, x) => n + x.owed, 0);
   const rerollOk = canReroll(now);
-
-  const card = (a: ActiveChallenge, index: number) => {
-    const art = (a.def.category === 'daily' ? ['rowan', 'kael', 'fen'] : ['sol', 'aurex', 'noctara'])[index];
-    const prog = Math.min(p.ch.progress[a.instance] ?? 0, a.def.target);
-    const claimed = !!p.ch.claimed[a.instance], ready = !claimed && prog >= a.def.target;
-    return (
-      <div key={a.instance} className={`pg-ch ${a.def.category} ${ready ? 'ready' : ''} ${claimed ? 'claimed' : ''}`}>
-        <div className="quest-art" aria-hidden="true" style={{backgroundImage: `url("${portraitImage(art + '-3') ?? artUrl(art, 3)}")`}}/>
-        <h4>{a.def.name}</h4>
-        <p>{challengeText(a.def.desc, a.def.target)}</p>
-        <div className="pg-barline">
-          <div className="pg-bar" role="progressbar" aria-valuemin={0} aria-valuemax={a.def.target} aria-valuenow={prog}><i style={{ width: `${(100 * prog) / a.def.target}%` }} /></div>
-          <small>{prog.toLocaleString()} / {a.def.target.toLocaleString()}</small>
-        </div>
-        <div className="pg-ch-foot">
-          <span className="pg-reward">✧ {a.def.valor} Valor</span>
-          {claimed ? <span className="pg-done">✓ Claimed</span>
-            : ready ? <button type="button" className="btn gold" onClick={() => { const v = claimChallenge(a.instance, new Date()); if (v) setMsg(`Claimed ✧ ${v} Valor.`); }}>Claim</button>
-            : <button type="button" className="btn" disabled={!rerollOk} title={rerollOk ? 'Swap this challenge for another (once a day)' : 'You can reroll again tomorrow'}
-                onClick={() => { const e = rerollChallenge(a.instance, new Date()); setMsg(e ?? 'Challenge rerolled.'); }}>↻ Reroll</button>}
-        </div>
-      </div>
-    );
+  const collect = (amount: number) => setMsg(amount ? `Claimed ${amount} Valor.` : 'No reward available.');
+  const claimAll = () => {
+    const at = new Date();
+    let amount = 0;
+    for (const {a, owed} of timed) if (owed) amount += claimChallenge(a.instance, at);
+    for (const {c, owed} of permanent) if (owed) amount += claimChampionChallenge(c.id);
+    collect(amount);
   };
+  const decks = STARTER_DECK_IDS.filter(id => DECKS[id].main.some(([card]) => card.split('@')[0] === selected));
+  const legendName = LEGENDS.find(([id]) => id === selected)![1];
 
-  return (
-    <div className="screen hall hall-challenges pg-screen">
-      <div className="screen-top">
-        <button type="button" className="btn" onClick={onBack}>← Menu</button><h2><Sigil name="challenges"/>Challenges</h2><div className="spacer" />
-        <div className="pg-score"><b>{rerollOk ? '1' : '0'}</b><span>Reroll left today</span></div>
-        <Wallet />
-      </div>
-      <div className="screen-body pg-ch-body">
-        <div className="pg-section"><h3>Daily</h3><span>New challenges in</span><b>{left((daily[0]?.endsAt ?? 0) - now.getTime())}</b></div>
-        <div className="pg-ch-row">{daily.map(card)}</div>
-        <div className="pg-section"><h3>Weekly</h3><span>Resets Monday · in</span><b>{left((weekly[0]?.endsAt ?? 0) - now.getTime())}</b></div>
-        <div className="pg-ch-row">{weekly.map(card)}</div>
-        <div className="pg-section"><h3>Champion Challenges</h3><span>Permanent · master the Tier V legends of Act I</span></div>
-        <div className="pg-champs">
-          {CHAMPION_CHALLENGES.map((c) => {
-            const done = championTiersDone(c, p.stats), had = p.ch.champClaimed[c.id] ?? 0;
-            const target = c.tiers[Math.min(done, c.tiers.length - 1)];
-            const v = Math.min(championValue(c, p.stats), target);
-            const owed = c.valor.slice(had, done).reduce((n, x) => n + x, 0);
-            return (
-              <div key={c.id} className={`pg-champ ${owed ? 'ready' : ''}`}>
-                <img src={artUrl(c.champion, 3)} alt="" loading="lazy" />
-                <div>
-                  <h5>{c.name}</h5>
-                  <p>{challengeText(c.desc, target)}</p>
-                  <div className="pg-barline"><div className="pg-bar"><i style={{ width: `${(100 * v) / target}%` }} /></div><small>{done === c.tiers.length ? 'Complete' : `${v} / ${target}`}</small></div>
-                  <div className="pg-pips">{c.tiers.map((t, i) => <span key={i} className={`pg-pip ${i < done ? 'on' : ''}`} style={{ ['--pr' as string]: '#f0c95a' }} title={`${challengeText(c.desc, t)} · ✧ ${c.valor[i]}`}>{['I', 'II', 'III'][i]}</span>)}</div>
-                  {owed > 0 && <button type="button" className="btn gold" onClick={() => { const x = claimChampionChallenge(c.id); if (x) setMsg(`Claimed ✧ ${x} Valor.`); }}>Claim ✧ {owed}</button>}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-      {msg && <div className="pg-msg" role="status">{msg}</div>}
-    </div>
-  );
+  return <div className="screen hall hall-challenges">
+    <header className="screen-top">
+      <button className="btn" onClick={onBack}>← Menu</button>
+      <h2><Sigil name="challenges"/>Challenges</h2>
+      <div className="spacer"/>
+      {total > 0 && <button className="btn gold" onClick={claimAll}>Claim all · {total} Valor</button>}
+      <Wallet/>
+    </header>
+    <main className="quests">
+      <nav aria-label="Challenge groups">
+        <button aria-pressed={!legends} onClick={() => showLegends(false)}>Daily &amp; weekly {timed.some(x => x.owed) && <i/>}</button>
+        <button aria-pressed={legends} onClick={() => showLegends(true)}>Champion challenges {permanent.some(x => x.owed) && <i/>}</button>
+        <span>{legends ? 'Permanent · Progress carries over between matches' : rerollOk ? 'One free reroll today · Daily or weekly' : 'Next reroll at midnight'}</span>
+      </nav>
+      {!legends ? (['daily','weekly'] as const).map(period => {
+        const list = timed.filter(x => x.a.def.category === period);
+        return <section key={period} className={period}>
+          <header><h3>{period === 'daily' ? 'Daily' : 'Weekly'}</h3>
+            <span>{list.filter(x => x.value === x.a.def.target).length} of {list.length} complete</span>
+            <b>{period === 'weekly' ? 'Resets Monday' : 'Resets at midnight'} · {left(list[0].a.endsAt - now.getTime())}</b>
+          </header>
+          <div className="quest-row">
+            {list.map(({ a, value, claimed, owed }) => {
+              const { name, target, metric, desc, valor } = a.def;
+              const art = artByMetric[metric.split(':')[1]] ?? 'sol';
+              return <article key={a.instance} className={owed ? 'ready' : ''}>
+                <img alt="" src={portrait(art, period === 'daily' ? 2 : 3)}/>
+                <h4>{name}</h4><p>{challengeText(desc, target)}</p>
+                <Meter name={name} value={value} target={target}/>
+                <footer><span><ValorGem/>{valor} Valor</span>
+                  {claimed ? <b>✓ Claimed</b> : owed ?
+                    <button className="btn gold" onClick={() => collect(claimChallenge(a.instance))}>Claim</button> :
+                    <button className="btn" disabled={!rerollOk} aria-label={`Reroll ${name}`} onClick={() => setSwap(a)}>↻ Reroll</button>}
+                </footer>
+              </article>;
+            })}
+          </div>
+        </section>;
+      }) : <div className="legend-board">
+        <aside aria-label="Tier V champions">
+          {LEGENDS.map(([id, name]) => <button key={id} aria-pressed={selected === id} onClick={() => select(id)}>
+            <img alt="" src={portrait(id, 2)}/>{name}
+            {permanent.some(x => x.c.champion === id && x.owed) && <i aria-label="Reward ready"/>}
+          </button>)}
+        </aside>
+        <section key={selected}>
+          <header style={{backgroundImage:`url("${portrait(selected, 3)}")`}}>
+            <small>Act I · Tier V</small><h3>{legendName}</h3>
+            <p>{decks.length ? 'Starter decks · ' + decks.map(id => DECKS[id].name).join(' / ') : 'Build a deck with this champion in Decks.'}</p>
+          </header>
+          {permanent.filter(x => x.c.champion === selected).map(({ c, target, done, owed }) =>
+            <article key={c.id}>
+              <h4>{c.name}</h4><p>{challengeText(c.desc, target)}</p>
+              <Meter name={c.name} value={Math.min(championValue(c, p.stats), target)} target={target}/>
+              <footer>{c.tiers.map((goal, i) => <span key={goal} className={i < done ? 'earned' : ''} title={challengeText(c.desc, goal)}>
+                {i < done && '✓ '}{goal} · <ValorGem/>{c.valor[i]}
+              </span>)}
+              {owed ? <button className="btn gold" onClick={() => collect(claimChampionChallenge(c.id))}>Claim {owed} Valor</button> : done === c.tiers.length && <b>✓ Complete</b>}
+              </footer>
+            </article>)}
+        </section>
+      </div>}
+    </main>
+    <dialog className="swap-quest" ref={dialog} onCancel={() => setSwap(null)}>
+      <small>Use today’s reroll?</small><h3>{swap?.def.name}</h3>
+      <p>You’ll lose progress on this challenge. Its replacement starts at zero. Your next reroll is available at midnight.</p>
+      <footer><button className="btn" onClick={() => setSwap(null)}>Keep challenge</button>
+        <button className="btn gold" onClick={() => {
+          if (swap) setMsg(rerollChallenge(swap.instance) ?? 'Challenge replaced.');
+          setSwap(null);
+        }}>Use reroll</button></footer>
+    </dialog>
+    {msg && <div className="pg-msg" role="status">{msg}</div>}
+  </div>;
 }

@@ -113,9 +113,12 @@ export function activeChallenges(now: Date, swaps: Record<string, string> = {}):
 }
 
 /** The challenge a reroll would bring in: deterministic, never one already active in that period. */
-export function rerollPick(a: ActiveChallenge, active: ActiveChallenge[]): ChallengeDef | null {
+export function rerollPick(a: ActiveChallenge, active: ActiveChallenge[], swaps: Record<string, string> = {}): ChallengeDef | null {
   const pool = a.def.category === 'daily' ? DAILY_POOL : WEEKLY_POOL;
   const taken = new Set(active.filter((x) => x.period === a.period).map((x) => x.def.id));
+  // Weekly slots can be rerolled on several days. Returning to an earlier
+  // link would create a cycle or pull a different slot into the same chain.
+  for (const d of pool) if (swaps[`${d.id}@${a.period}`]) taken.add(d.id);
   return order(pool, `${a.instance}#reroll`).find((d) => !taken.has(d.id) && d.id !== a.def.id) ?? null;
 }
 
