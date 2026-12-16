@@ -192,3 +192,20 @@
   .court *,.match *,.initiation * { transition:none!important; animation:none!important }
   .court-sky i { display:none }
 }
+
+/* Distinguish a hidden Scheme from a live response, even without colour. */
+.match .scheme-row .scheme-slot.mine.set {
+  width:216px; height:44px; flex-direction:column; gap:2px; font:600 16px/1 var(--ui);
+  background:linear-gradient(120deg,#33244a,#171729); border:1px solid #a888c2;
+}
+.match .scheme-slot.mine small { text-transform:uppercase; letter-spacing:.16em; font:600 11px var(--ui); color:#d9b5f7 }
+.match .scheme-row .scheme-slot.mine.spring {
+  border:2px solid #ffdc88; box-shadow:0 0 20px #ffc34275; background:linear-gradient(110deg,#145258,#103040);
+}
+.match .scheme-slot.spring small { color:#ffe49b }
+.match .scheme-slot.mine.set:is(:hover,:focus-visible) { outline:2px solid #ffeac0; outline-offset:2px }
+.scheme-tag { position:absolute; top:-14px; left:50%; transform:translateX(-50%); font:700 13px var(--ui);
+  text-transform:uppercase; letter-spacing:.08em; white-space:nowrap; background:#143543; color:#d1fff5;
+  padding:4px 12px; border:1px solid #97e6da; border-radius:3px; box-shadow:0 3px 8px #000b; pointer-events:none }
+.match .scheme-tag + .hc-reason { top:auto; bottom:calc(100% + 18px) }
+.match .cv-guide { margin:0; color:#ffdda0; font-size:17px }

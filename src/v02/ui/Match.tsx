@@ -4,7 +4,7 @@ import { CARDS, DECKS, champion, isChampionCard, isSpellCard } from '../content/
 import type { DeckId } from '../content/cards';
 import {
   actor, apply, ascendBlockReason, newGame, legalActions, zonesFor, attackBlockReason, canAttack, canBlock, findChampion, guard, handPlayability, might, nextAscension,
-  predictClash, round, top,
+  predictClash, round, top, SCHEME_ZONES,
 } from '../rules/engine';
 import type { Action, ChampionInPlay, GameState, LogEntry, PlayerIndex } from '../rules/types';
 import { chooseAction } from '../ai/bot';
@@ -52,10 +52,16 @@ export function Match({ decks, seed, onExit, onRematch, campaign, training, fini
   const [step, setStep] = useState(0);
   const [guided, setGuided] = useState(!!training);
   const expected = useMemo(() => guided ? guidedAction(game, lesson[step]) : undefined, [guided, game, step]);
-  // If a future deck revision no longer deals this opening, release control immediately.
+  // The two opening plays are independent. Setting the Scheme first leaves the
+  // champion lesson active, then skips the already completed Scheme lesson.
+  const next = lesson[step + 1];
+  const earlyScheme = expected?.type === 'deploy' && next?.move === 'setScheme' ? guidedAction(game, next) : undefined;
+  const alreadySet = next?.move === 'setScheme' && game.players[ME].schemes.some(sc => sc.card === next.card);
   const coaching = guided && (!!expected || step === lesson.length);
-  const advance = () => {
-    if (expected) setStep(step + 1);
+  const advance = (state: GameState) => {
+    // A second response only exists if the player set both copies.
+    const skip = alreadySet || (next?.optional && !guidedAction(state, next));
+    if (expected) setStep(step + (skip ? 2 : 1));
     else if (guided) setGuided(false);
   };
   const [verdict, setVerdict] = useState<Verdict>({ done: false });
@@ -172,21 +178,50 @@ export function Match({ decks, seed, onExit, onRematch, campaign, training, fini
     const delay = fast ? 260 : justClashed ? 1500 : game.pending ? 900 : 750;
     const t = setTimeout(() => {
       const r = apply(game, who, expected ?? chooseAction(game, who));
-      if (!r.error) { advance(); setGame(r.state); }
+      if (!r.error) {
+        // Let the deal finish while a card is open. Never cover a new decision
+        // or offer a play for a different card that moved into this hand slot.
+        const state = r.state;
+        setViewing(open => {
+          if (state.phase === 'over' || state.pending?.player === ME) return null;
+          if (open?.handIndex !== undefined && state.players[ME].hand[open.handIndex] !== open.id) return null;
+          return open;
+        });
+        advance(state);
+        setGame(state);
+      }
     }, delay);
     return () => clearTimeout(t);
   }, [game, ready, fast, clash, autoplay, fx, spot, expected]);
 
   useEffect(() => { setSelected(null); setEquipping(null); setCycling(false); }, [game.phase, game.turn]);
 
-  const act = (a: Action) => {
-    if (expected && !matchesMove(expected, a)) {
+  const followsGuide = (a: Action) => {
+    if (!expected || matchesMove(expected, a) || (earlyScheme && matchesMove(earlyScheme, a))) return true;
+    if (expected.type === 'shardfall' && a.type === 'shardfall') return true;
+    if (expected.type === 'respond' && a.type === 'respond') {
+      if (a.key === null) return !!lesson[step].optional;
+      const source = (key: string | null) => game.players[ME].schemes.find(sc => key === `s:${sc.sid}`)?.card;
+      return !!source(expected.key) && source(expected.key) === source(a.key);
+    }
+    return false;
+  };
+  const act = (a: Action, leaveGuide = false) => {
+    if (!leaveGuide && !followsGuide(a)) {
       setToast('Follow the gold highlight or choose “Continue without hints”.');
       return false;
     }
     const r = apply(game, ME, a);
     if (r.error) setToast(r.error);
-    else { advance(); setGame(r.state); setEquipping(null); setCycling(false); if (a.type === 'attack') setSelected(null); }
+    else {
+      if (leaveGuide) setGuided(false);
+      else if (!earlyScheme || !matchesMove(earlyScheme, a)) advance(r.state);
+      setGame(r.state);
+      setInspect(null);
+      setEquipping(null);
+      setCycling(false);
+      if (a.type === 'attack') setSelected(null);
+    }
     return !r.error;
   };
 
@@ -201,25 +236,42 @@ export function Match({ decks, seed, onExit, onRematch, campaign, training, fini
   const blockKeys = new Set(pend?.kind === 'block' ? pend.options : []);
   const attackerNow = game.combat ? findChampion(game, game.combat.attacker) : null;
 
+  const responses = pend?.kind === 'respond' ? pend.options : [];
+  const shardIndex = pend?.kind === 'shardfall' ? me.hand.lastIndexOf(pend.card) : -1;
+  // A Scheme in hand may have the same name as one already on the board.
+  // Always use the engine's response key, never consume the hand copy.
+  const handPrompt = (i: number) => {
+    const id = me.hand[i];
+    if (i === shardIndex) {
+      const scheme = CARDS[id].kind === 'scheme';
+      if (scheme && me.schemes.length >= SCHEME_ZONES) return;
+      return { label: scheme ? 'Set face-down for free' : 'Cast for free', reason: 'Shardfall lets you play this card now.', action: { type: 'shardfall', use: true } as const };
+    }
+    const response = responses.find(o => o.key === `h:${i}` || me.schemes.some(sc => sc.card === id && o.key === `s:${sc.sid}`));
+    if (response) return { label: response.label, reason: response.key.startsWith('s:') ? 'Spring the face-down copy. This copy stays in your hand.' : 'You can respond with this card now.', action: { type: 'respond', key: response.key } as const };
+  };
   const clickHand = (i: number) => {
     if (pend?.kind === 'discard') return act({ type: 'discard', handIndex: i });
     if (pend?.kind === 'choose' && chooseKeys.has(`h:${i}`)) return act({ type: 'choose', key: `h:${i}` });
-    if (pend) return setToast('Answer the decision in the panel first.');
+    if (pend && !handPrompt(i)) return setToast(CARDS[me.hand[i]].kind === 'scheme' ? 'Set this Scheme during your Main step. Only a set Scheme can spring.' : 'Answer the decision in the panel first.');
     if (cycling) return act({ type: 'cycle', handIndex: i });
     setInspect(null);
     setViewing({ id: me.hand[i], handIndex: i });
   };
   /** Play the card open in the viewer, once the player has chosen to. */
-  const playViewed = (i: number) => {
+  const playViewed = (i: number, leaveGuide: boolean) => {
     setViewing(null);
+    const prompt = handPrompt(i);
+    if (prompt) return act(prompt.action, leaveGuide);
     const pl = playability[i];
     if (!pl?.action) return setToast(pl?.reason ?? 'Not now.');
     if (pl.action === 'equip') {
       if (equipping === i) return setEquipping(null);
+      if (leaveGuide) setGuided(false);
       setEquipping(i);
       return setToast(`Choose one of your champions to hold ${CARDS[me.hand[i]].name}.`);
     }
-    act({ type: pl.action, handIndex: i } as Action);
+    act({ type: pl.action, handIndex: i } as Action, leaveGuide);
   };
   const clickMine = (c: ChampionInPlay) => {
     if (pend?.kind === 'choose' && chooseKeys.has(`u:${c.uid}`)) return act({ type: 'choose', key: `u:${c.uid}` });
@@ -315,21 +367,33 @@ export function Match({ decks, seed, onExit, onRematch, campaign, training, fini
       </div>
       <div className="scheme-row mine"><>{[0, 1, 2].map((i) => {
           const sc = me.schemes[i];
-          return <div key={i} className={`scheme-slot mine ${sc ? 'set' : ''}`} onMouseEnter={() => sc && setInspect({ kind: 'card', id: sc.card })} onMouseLeave={() => setInspect(null)}
-            title={sc ? (sc.setTurn >= game.turn ? 'Set this turn: ready from your rival\'s next turn' : 'Ready to spring') : 'Empty Scheme Zone'}>{sc ? CARDS[sc.card].name : <><SchemeMark /><span>Scheme Zone</span></>}</div>;
+          if (!sc) return <div key={i} className="scheme-slot mine"><SchemeMark /><span>Scheme Zone</span></div>;
+          const response = responses.find(o => o.key === `s:${sc.sid}`);
+          return <button type="button" key={i} className={`scheme-slot mine set ${response ? 'spring' : ''}`}
+            onMouseEnter={() => setInspect({ kind: 'card', id: sc.card })} onMouseLeave={() => setInspect(null)}
+            onClick={() => {
+              setInspect(null);
+              if (response) act({ type: 'respond', key: response.key });
+              else setViewing({ id: sc.card });
+            }} title={response?.label ?? 'View face-down Scheme'}>
+            <small>{response ? 'Spring now' : 'Face-down'}</small>{CARDS[sc.card].name}
+          </button>;
         })}</></div>
       {/* ── Hand ── */}
       <div className="hand">
         {me.hand.map((id, i) => {
           const pl = playability[i];
           const choosable = pend?.kind === 'choose' && chooseKeys.has(`h:${i}`);
-          const playable = !pend && !!pl?.action;
+          const prompt = handPrompt(i);
+          const playable = !!prompt || (!pend && !!pl?.action && (!expected || followsGuide({type: pl.action, handIndex: i} as Action)));
+          const teach = expected && 'handIndex' in expected && expected.handIndex === i;
           return (
-            <button type="button" key={`${id}-${i}`} data-teach={myDecision && expected?.type === 'deploy' && expected.handIndex === i || undefined} className={`handcard ${playable ? 'playable' : ''} ${choosable || pend?.kind === 'discard' || cycling ? 'choosable' : ''} ${equipping === i ? 'equipping' : ''}`}
+            <button type="button" key={`${id}-${i}`} data-teach={myDecision && teach || undefined} className={`handcard ${playable ? 'playable' : ''} ${choosable || pend?.kind === 'discard' || cycling ? 'choosable' : ''} ${equipping === i ? 'equipping' : ''}`}
               style={{ ['--i' as string]: i, ['--n' as string]: me.hand.length }} onClick={() => clickHand(i)}
               onMouseEnter={() => setInspect({ kind: 'card', id })} onMouseLeave={() => setInspect(null)}
-              aria-label={`${CARDS[id].name}. ${pl?.reason ?? ''}`}>
+              aria-label={`${CARDS[id].name}. ${prompt?.reason ?? pl?.reason ?? ''}`}>
               <CardFace id={id} size="sm" />
+              {playable && (prompt || pl.action === 'setScheme') && <span className="scheme-tag">{prompt ? prompt.action.type === 'shardfall' ? 'Shardfall' : 'Respond' : 'Set free'}</span>}
               {pl && !pend && <span className={`hc-reason ${pl.action ? 'ok' : ''}`}>{pl.reason}</span>}
             </button>
           );
@@ -371,7 +435,10 @@ export function Match({ decks, seed, onExit, onRematch, campaign, training, fini
         const i = viewing.handIndex;
         const pl = i !== undefined ? playability[i] : null;
         const c = CARDS[viewing.id];
-        const verb = !pl?.action ? null : pl.action === 'deploy' ? 'Deploy to the field' : pl.action === 'cast' ? `Cast ${c.name}` : pl.action === 'setScheme' ? 'Set face-down in a Scheme Zone' : pl.action === 'equip' ? 'Attach to a champion…' : 'Proclaim this Edict';
+        const prompt = i === undefined ? undefined : handPrompt(i);
+        const action = prompt?.action ?? (pl?.action ? { type: pl.action, handIndex: i } as Action : undefined);
+        const leaveGuide = !!action && !followsGuide(action);
+        const verb = prompt ? prompt.label : !pl?.action ? null : pl.action === 'deploy' ? 'Deploy to the field' : pl.action === 'cast' ? `Cast ${c.name}` : pl.action === 'setScheme' ? 'Set face-down in a Scheme Zone' : pl.action === 'equip' ? 'Attach to a champion…' : 'Proclaim this Edict';
         return (
           <div className="overlay" onClick={() => setViewing(null)}>
             <div className="card-view" role="dialog" aria-label={c.name} onClick={(e) => e.stopPropagation()}>
@@ -379,10 +446,11 @@ export function Match({ decks, seed, onExit, onRematch, campaign, training, fini
               <div className="cv-side">
                 <h2>{c.name}</h2>
                 <KeywordHelp id={viewing.id} />
-                {pl && <p className={`cv-reason ${pl.action ? 'ok' : ''}`}>{pl.reason}</p>}
+                {pl && <p className={`cv-reason ${action ? 'ok' : ''}`}>{prompt?.reason ?? pl.reason}</p>}
+                {leaveGuide && <p className="cv-guide">This play ends the hints. You’ll keep playing the same match.</p>}
                 <div className="cv-btns">
-                  {verb && i !== undefined && <button type="button" className="primary" onClick={() => playViewed(i)}>{verb}</button>}
-                  <button type="button" className="secondary" onClick={() => setViewing(null)}>{verb ? 'Keep in hand' : 'Close'}</button>
+                  {verb && i !== undefined && <button type="button" className={leaveGuide ? 'secondary' : 'primary'} onClick={() => playViewed(i, leaveGuide)}>{leaveGuide ? verb + ' · Leave guide' : verb}</button>}
+                  <button type="button" className="secondary" onClick={() => setViewing(null)}>{leaveGuide ? 'Back to training' : verb && !prompt ? 'Keep in hand' : 'Close'}</button>
                 </div>
               </div>
             </div>
@@ -580,12 +648,13 @@ function DecisionPanel({ game, pend, act, setInspect }: { game: GameState; pend:
       );
     case 'shardfall': {
       const c = CARDS[pend.card];
+      const full = c.kind === 'scheme' && game.players[ME].schemes.length >= SCHEME_ZONES;
       return (
         <div className="decision shardfall">
           <h3>Shardfall!</h3>
-          <p className="ctx">Your broken shard was <b>{c.name}</b>. You may {c.kind === 'scheme' ? 'set it face-down' : 'cast it'} right now for free, or keep it in your hand.</p>
+          <p className="ctx">Your broken shard was <b>{c.name}</b>. {full ? 'Your Scheme Zones are full. Keep this card in your hand.' : <>You may {c.kind === 'scheme' ? 'set it face-down' : 'cast it'} right now for free, or keep it in your hand.</>}</p>
           <div className="sf-card"><CardFace id={pend.card} size="sm" /></div>
-          <button type="button" className="opt" onClick={() => act({ type: 'shardfall', use: true })}><b>{c.kind === 'scheme' ? 'Set it free' : 'Cast it free'}</b></button>
+          <button type="button" className="opt" disabled={full} onClick={() => act({ type: 'shardfall', use: true })}><b>{c.kind === 'scheme' ? 'Set it free' : 'Cast it free'}</b></button>
           <button type="button" className="opt" onClick={() => act({ type: 'shardfall', use: false })}><b>Keep it in hand</b></button>
         </div>
       );

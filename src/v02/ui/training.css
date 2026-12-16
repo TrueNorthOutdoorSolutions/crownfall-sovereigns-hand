@@ -40,12 +40,13 @@
 .training[data-guide] .handcard:not([data-teach]) { filter:brightness(.65) }
 .training .handcard[data-teach] { transform:translateY(-30px); z-index:3; border-radius:10px }
 .training :is(.handcard[data-teach],.slot[data-teach] .token),
-.training[data-guide=deploy] .cv-btns .primary,
+.training:is([data-guide=deploy],[data-guide=setScheme]) .cv-btns .primary,
 .training[data-guide=endTurn] .actions .btnrow button:last-child,
 .training[data-guide=toBattle] .actions .btnrow .primary,
 .training[data-guide=endBattle] .actions .btnrow .primary,
 .training[data-guide=attack] :is(.targets .tgt:first-child,.crownfan.rival.targetable),
 .training[data-guide=ascend] .ascend-box .primary,
+.training[data-guide=shardfall] .decision .opt,
 .training[data-guide] .decision .opt:first-of-type {
   outline:3px solid #ffde7f; outline-offset:3px; box-shadow:0 0 25px #ffc142b8; animation:init-beacon 1.6s ease-in-out infinite alternate;
 }
