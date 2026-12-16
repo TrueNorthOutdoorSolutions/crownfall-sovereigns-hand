@@ -2,6 +2,7 @@
 @font-face{font-family:Hall;src:url('/v02/fonts/barlow-400.woff2') format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:Hall;src:url('/v02/fonts/barlow-600.woff2') format('woff2');font-weight:600;font-display:swap}
 @font-face{font-family:Hall;src:url('/v02/fonts/barlow-700.woff2') format('woff2');font-weight:700;font-display:swap}
+:root { --display:Regal,Georgia,serif; --ui:Hall,system-ui,sans-serif; --num:var(--ui) }
 .court,.initiation,.match,.hall {
   --display:Regal,Georgia,serif; --ui:Hall,system-ui,sans-serif; --num:var(--ui);
   --brass:#c9a563; --ice:#9febe4; --mist:#c1d3d9; --glass:#081726ef;
@@ -237,3 +238,7 @@
 .bout-goal span { font:600 15px var(--ui); color:var(--ice) }
 .bout-goal .low { color:#ffb09a }
 .match .opening-deal .deal-goal { color:#aaf4dc; font-weight:600 }
+.court .resume-match { display:flex; align-items:center; gap:16px; padding:9px 18px; border:1px solid #9dd6cd88; border-radius:6px; background:linear-gradient(110deg,#10414b,#0a2432); color:#ffe4ac; font:600 19px var(--display); text-align:left }
+.resume-match svg { width:24px; height:24px }
+.court .resume-match small { display:block; text-transform:none; letter-spacing:normal; margin:0; color:#b6ece6; font:600 16px var(--ui); max-width:235px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.court .resume-match:hover { border-color:#ffda91; box-shadow:0 0 18px #67d8dc42 }

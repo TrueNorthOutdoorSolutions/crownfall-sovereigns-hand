@@ -11,7 +11,10 @@ import { Match, RulesModal } from './Match';
 import { artUrl } from './cardview';
 import { Collection } from './collect/Collection';
 import { Campaign } from './campaign/Campaign';
-import type { StartBout } from './campaign/Campaign';
+import { loadMatch, setupFor } from './session';
+import type { Resume, Ticket } from './session';
+import { round } from '../rules/engine';
+import { DEV_TOOLS } from '../devtools';
 import { clearBout } from '../economy/profile';
 import { Decks } from './collect/Decks';
 import { Opening } from './collect/Opening';
@@ -43,8 +46,14 @@ const SETS: [number, string][] = [[1, 'Set 1 · The Shattered Crown'], [2, 'Set 
 const newSeed = () => (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0; // UI only: the engine itself never reads the clock
 
 export function App() {
-  const [match, setMatch] = useState<{ decks: [DeckId, DeckId]; seed: number; training?: boolean; bout?: StartBout } | null>(null);
-  const [welcome, setWelcome] = useState(offerTraining);
+  const [match, setMatch] = useState<(Ticket & { resume?: Resume }) | null>(null);
+  const [saved, setSaved] = useState(loadMatch);
+  const [welcome, setWelcome] = useState(() => !saved && offerTraining());
+  const begin = (ticket: Ticket) => {
+    if (saved && !window.confirm('Start a new match? This replaces your saved match on this device.')) return;
+    setSaved(null);
+    setMatch(ticket);
+  };
   const [mine, setMine] = useState<DeckId>('banner');
   const [rivalPick, setRivalPick] = useState(0);
   const [rules, setRules] = useState(false);
@@ -69,15 +78,20 @@ export function App() {
     const close = () => { rememberTraining(); setWelcome(false); };
     return <Stage><Welcome skip={close} start={() => {
       close();
-      setMatch({ decks: ['banner', 'ember'], seed: TRAINING_SEED, training: true });
+      begin({ decks: ['banner', 'ember'], seed: TRAINING_SEED, training: true });
     }} /></Stage>;
   }
   if (match) {
     return (
       <Stage>
-        <Match training={match.training} finishTraining={screen => { setMatch(null); setScreen(screen); }} key={match.seed} decks={match.decks} seed={match.seed} onExit={() => setMatch(null)}
+        <Match ticket={match} finishTraining={screen => { setMatch(null); setScreen(screen); }} key={match.seed} onExit={() => {
+          const pending = loadMatch();
+          setSaved(pending);
+          if (pending || match.training) setScreen('menu');
+          setMatch(null);
+        }}
           campaign={match.bout ? {
-            setup: match.bout.bout.crowning ? match.bout.bout.crowning[match.bout.difficulty].setup : match.bout.bout.setup,
+            setup: setupFor(match.bout),
             objective: match.bout.bout.objective, rivalName: match.bout.bout.rival,
             onResult: (won) => { if (won) clearBout(match.bout!.bout.id, match.bout!.bout.reward); },
           } : undefined}
@@ -86,7 +100,7 @@ export function App() {
     );
   }
   // Test aid: #fx=<card id> previews that card's Ascension celebration (e.g. #fx=crownless-3, #fx=bramble-2).
-  const fxPreview = typeof location !== 'undefined' ? /#fx=([\w@-]+)/.exec(location.hash)?.[1] : undefined;
+  const fxPreview = DEV_TOOLS && typeof location !== 'undefined' ? /#fx=([\w@-]+)/.exec(location.hash)?.[1] : undefined;
   if (fxPreview && CARDS[fxPreview]) {
     const star = (CARDS[fxPreview] as { star?: number }).star ?? 2;
     return <Stage><div className="menu"><div className="arena-bg menu-bg" /><AscendFx m={{ key: 1, cardId: fxPreview, star, mine: true }} fast={false} hold onDone={() => { location.hash = ''; location.reload(); }} /></div></Stage>;
@@ -94,12 +108,12 @@ export function App() {
   if (opening) return <Stage><Opening packs={opening} onDone={() => { setOpening(null); setScreen('collection'); }} /></Stage>;
   if (screen === 'shop') return <Stage><Shop onBack={() => setScreen('menu')} onOpened={setOpening} /></Stage>;
   if (screen === 'collection') return <Stage><Collection onBack={() => setScreen('menu')} /></Stage>;
-  if (screen === 'campaign') return <Stage><Campaign onBack={() => setScreen('menu')} onStart={(b) => setMatch({ decks: [b.playerDeck, b.bout.crowning ? b.bout.crowning[b.difficulty].deck : b.bout.deck], seed: newSeed(), bout: b })} /></Stage>;
+  if (screen === 'campaign') return <Stage><Campaign onBack={() => setScreen('menu')} onStart={(b) => begin({ decks: [b.playerDeck, b.bout.crowning ? b.bout.crowning[b.difficulty].deck : b.bout.deck], seed: newSeed(), bout: b })} /></Stage>;
   if (screen === 'achievements') return <Stage><Achievements onBack={() => setScreen('menu')} /></Stage>;
   if (screen === 'challenges') return <Stage><Challenges onBack={() => setScreen('menu')} /></Stage>;
-  if (screen === 'settings') return <Stage><Settings onBack={() => setScreen('menu')} /></Stage>;
+  if (screen === 'settings') return <Stage><Settings onBack={() => { setSaved(loadMatch()); setScreen('menu'); }} /></Stage>;
   if (screen === 'codex') return <Stage><Codex onBack={() => setScreen('menu')} /></Stage>;
-  if (screen === 'decks') return <Stage><Decks onBack={() => setScreen('menu')} onPlay={(deck, opp) => { setScreen('decks'); setMatch({ decks: [deck, opp], seed: newSeed() }); }} /></Stage>;
+  if (screen === 'decks') return <Stage><Decks onBack={() => setScreen('menu')} onPlay={(deck, opp) => { setScreen('decks'); begin({ decks: [deck, opp], seed: newSeed() }); }} /></Stage>;
   const selectDeck = (d: DeckId) => { setMine(d); setRivalPick(0); };
   const opponent = other(mine);
   const duel = screen === 'arena';
@@ -129,6 +143,16 @@ export function App() {
             <button className="court-link" aria-label="Arena of Ascension — Enter Arena" onClick={() => location.assign(import.meta.env.VITE_ARENA_URL || (import.meta.env.DEV ? location.protocol + '//' + location.hostname + ':3240/' : '/'))}>
               <Crest/> Arena of Ascension <Sigil name="next"/>
             </button>}
+          {saved && <button className="resume-match" onClick={() => {
+            const current = loadMatch();
+            if (!current) { setSaved(null); return; }
+            setScreen(current.bout ? 'campaign' : 'menu');
+            setMatch(current);
+            setSaved(null);
+          }}>
+            <Sigil name="battle"/><span>Resume match<small>{saved.training ? 'Guided match' : saved.bout?.bout.title ?? DECKS[saved.decks[0]].name} · Round {round(saved.resume.game)}</small></span>
+            <Sigil name="next"/>
+          </button>}
           <Wallet/>
           <button className="court-link" aria-pressed={muted} onClick={() => setSetting('muted', !muted)}>{muted ? 'Sound off' : 'Sound on'}</button>
           <button className="court-link" onClick={() => setRules(true)}>How to play</button>
@@ -177,12 +201,12 @@ export function App() {
               <span><small>AI rival</small><b>{DECKS[opponent].name}</b></span>
               {rivalsOf(mine).length > 1 && <button className="court-link" onClick={() => setRivalPick(n => n+1)}>Change rival ↻</button>}
             </div>
-            <button className="royal-action primary big" onClick={() => setMatch({decks:[mine,opponent],seed:newSeed()})}><Sigil name="battle"/> Begin battle <Sigil name="next"/></button>
+            <button className="royal-action primary big" onClick={() => begin({decks:[mine,opponent],seed:newSeed()})}><Sigil name="battle"/> Begin battle <Sigil name="next"/></button>
           </section>
           <footer className="duel-foot">
             <button onClick={() => setScreen('decks')}>My decks</button>
             <button onClick={() => setScreen('shop')}>Shop</button>
-            <span>Rules {RULES_VERSION} · <a href={import.meta.env.BASE_URL + 'v0.1.html'}>V0.1 archive</a></span>
+            <span>Rules {RULES_VERSION} · Progress saves in this browser</span>
           </footer>
         </>}
         {rules && <RulesModal onClose={() => setRules(false)} />}

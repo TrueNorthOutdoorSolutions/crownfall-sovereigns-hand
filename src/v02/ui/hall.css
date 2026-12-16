@@ -84,4 +84,29 @@
 .hall-decks .coll-filters:has(.build-from) { justify-content:space-between }
 .build-from.blank { display:grid; align-content:center; justify-items:center; gap:20px; height:220px; border-style:dashed; color:#ffdc9d; font:600 20px var(--display) }
 .build-from.blank svg { width:50px; height:50px }
-.match .side-top .ghost { padding:8px 6px; white-space:nowrap }
+.match .side-top .ghost { padding:8px 5px; letter-spacing:normal; white-space:nowrap }
+
+/* Set 2 reading room. No ownership or pack actions for unreleased printings. */
+.archive .screen-top { font:600 21px var(--ui); color:var(--ice) }
+.archive .screen-body { display:grid; grid-template-columns:310px 1fr 640px; padding:0; overflow:hidden }
+.archive .shelves .chip { display:flex; width:100%; justify-content:space-between; padding:11px 16px; text-transform:capitalize; font-size:19px }
+.archive .shelves p { font-size:18px; line-height:1.45; color:var(--muted) }
+.archive-list,.archive article { overflow:auto; scrollbar-width:thin; scrollbar-color:#967e53 #05101d }
+.archive-list { padding:18px 24px }
+.archive-list button { display:flex; width:100%; align-items:center; gap:18px; padding:14px 16px; border:1px solid transparent; border-bottom-color:#acded423; background:#061725a6; font:600 21px var(--ui); text-align:left }
+.archive-list button:hover { background:#163349 }
+.archive-list button[aria-pressed=true] { border-color:#d8b075; background:linear-gradient(115deg,#165260,#102940) }
+.archive-list i { color:var(--ice); font-style:normal; min-width:32px }
+.archive-list span { margin-left:auto; font-size:17px; color:var(--gold); text-transform:capitalize }
+.archive article { margin:24px 34px 24px 22px; border:1px solid #cfa66b80; border-radius:12px; background:#051422ee; box-shadow:0 16px 28px #01091080 }
+.archive-art { height:310px; background:radial-gradient(ellipse,#1754637a,#051422df),url('/v02/arena-1440.webp') center/cover; background-position:center 22%; background-size:cover; position:relative; display:grid; place-items:center; border-bottom:1px solid #d8b075 }
+.archive-art svg { width:104px; color:#ffe6a6 }
+.archive-art small { position:absolute; bottom:12px; right:16px; padding:5px 12px; background:#02101dd9; border-radius:4px }
+.archive article section { padding:26px 34px; font:400 22px/1.36 var(--ui) }
+.archive article small,.archive article footer { text-transform:uppercase; font:600 15px var(--ui); letter-spacing:.1em; color:var(--ice) }
+.archive article footer { margin-top:22px; color:#a9bbc8 }
+.archive article h2 { font:600 32px/1.15 var(--display); margin:8px 0; color:var(--gold) }
+.archive article section>div:first-of-type { text-transform:capitalize }
+.archive-values { display:flex; gap:24px; color:#b7ece4; margin:18px 0; padding:12px 0; border-block:1px solid #a2d2d52e }
+.archive article strong { display:block; color:#ffdf9a }
+.shopx .sx-hot.preview-only::after { content:'Unavailable'; display:grid; place-items:center; position:absolute; inset:-2px -4px; border:1px solid #cfad71; border-radius:6px; background:linear-gradient(#271e3b,#120e20); color:#eaddee; font:600 17px var(--ui) }

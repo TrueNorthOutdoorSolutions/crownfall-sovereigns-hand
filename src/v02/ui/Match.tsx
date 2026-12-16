@@ -1,7 +1,8 @@
+import { checkpoint, type Resume, type Ticket } from './session';
+import { DEV_TOOLS } from '../devtools';
 import { Crest, Sigil } from './Regalia';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { CARDS, DECKS, champion, isChampionCard, isSpellCard } from '../content/cards';
-import type { DeckId } from '../content/cards';
 import {
   actor, apply, ascendBlockReason, newGame, legalActions, zonesFor, attackBlockReason, canAttack, canBlock, findChampion, guard, handPlayability, might, nextAscension,
   predictClash, round, top, SCHEME_ZONES, unblockedShards,
@@ -47,10 +48,19 @@ function phaseHint(s: GameState): string {
 }
 
 export interface CampaignHooks { setup?: BoutSetup; objective: Objective; rivalName: string; onResult: (won: boolean) => void }
-export function Match({ decks, seed, onExit, onRematch, campaign, training, finishTraining }: { training?: boolean; finishTraining: (screen: 'arena' | 'collection') => void; decks: [DeckId, DeckId]; seed: number; onExit: () => void; onRematch: (swap: boolean) => void; campaign?: CampaignHooks }) {
-  const [game, setGame] = useState<GameState>(() => applySetup(newGame({ seed, decks, first: training ? 0 : undefined }), campaign?.setup));
-  const [step, setStep] = useState(0);
-  const [guided, setGuided] = useState(!!training);
+export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
+  ticket: Ticket & { resume?: Resume };
+  finishTraining: (screen: 'arena' | 'collection') => void;
+  onExit: () => void;
+  onRematch: (swap: boolean) => void;
+  campaign?: CampaignHooks;
+}) {
+  const { decks, seed, training, resume } = ticket;
+  const [game, setGame] = useState<GameState>(() => resume?.game ?? applySetup(newGame({ seed, decks, first: training ? 0 : undefined }), campaign?.setup));
+  const moves = useRef(resume?.actions.slice() ?? []);
+  const [saved, setSaved] = useState(true);
+  const [step, setStep] = useState(resume?.step ?? 0);
+  const [guided, setGuided] = useState(resume?.guided ?? !!training);
   const expected = useMemo(() => guided ? guidedAction(game, lesson[step]) : undefined, [guided, game, step]);
   // The two opening plays are independent. Setting the Scheme first leaves the
   // champion lesson active, then skips the already completed Scheme lesson.
@@ -74,7 +84,7 @@ export function Match({ decks, seed, onExit, onRematch, campaign, training, fini
   }, [game, campaign, verdict.done]);
   const heard = useRef(new Set<string>());
   useEffect(() => {
-    announce('match.welcome.03', true);
+    if (!resume) announce('match.welcome.03', true);
     return stopVoice;
   }, []);
   useEffect(() => {
@@ -94,7 +104,10 @@ export function Match({ decks, seed, onExit, onRematch, campaign, training, fini
     }
   }, [game, campaign, verdict]);
   // Progression (achievements / challenges): follow the player's field, record the match once when it ends.
-  const tracked = useRef<FieldTracker>({});
+  const tracked = useRef<FieldTracker>(resume?.tracker ?? {});
+  React.useLayoutEffect(() => {
+    setSaved(checkpoint(ticket, { actions: moves.current, step, guided }, game.phase === 'over'));
+  }, [ticket, game, step, guided]);
   useEffect(() => { tracked.current = trackField(tracked.current, game, ME); }, [game]);
   useEffect(() => {
     if (training || game.phase !== 'over' || (campaign && !verdict.done)) return;
@@ -120,7 +133,8 @@ export function Match({ decks, seed, onExit, onRematch, campaign, training, fini
   /** Hand index of a Relic waiting for the champion to attach it to. */
   const [equipping, setEquipping] = useState<number | null>(null);
   const [cycling, setCycling] = useState(false);
-  const lastLog = useRef(0);
+  // Restored moves belong in the log, without replaying old celebrations.
+  const lastLog = useRef(resume?.game.log.length ?? 0);
   const clearFx = React.useCallback(() => setFx(null), []);
 
   // React to new log entries: banners for Ascension, shard breaks, sprung Schemes and new turns.
@@ -167,7 +181,7 @@ export function Match({ decks, seed, onExit, onRematch, campaign, training, fini
   // The AI acts whenever it holds the decision, at a pace a person can follow.
   // Test aids: #autoplay = the AI also plays your seat; #autoturns = it plays your turns but leaves blocks,
   // responses, Shardfall and target choices to you.
-  const hash = typeof location !== 'undefined' ? location.hash : '';
+  const hash = DEV_TOOLS && typeof location !== 'undefined' ? location.hash : '';
   const autoplay = !training && (hash.includes('autoplay') || (hash.includes('autoturns') && !game.pending));
   useEffect(() => {
     const who = actor(game);
@@ -175,7 +189,8 @@ export function Match({ decks, seed, onExit, onRematch, campaign, training, fini
     const justClashed = clash !== null;
     const delay = fast ? 260 : justClashed ? 1500 : game.pending ? 900 : 750;
     const t = setTimeout(() => {
-      const r = apply(game, who, expected ?? chooseAction(game, who));
+      const action = expected ?? chooseAction(game, who);
+      const r = apply(game, who, action);
       if (!r.error) {
         // Let the deal finish while a card is open. Never cover a new decision
         // or offer a play for a different card that moved into this hand slot.
@@ -186,6 +201,7 @@ export function Match({ decks, seed, onExit, onRematch, campaign, training, fini
           return open;
         });
         advance();
+        moves.current.push(action);
         setGame(state);
       }
     }, delay);
@@ -214,6 +230,7 @@ export function Match({ decks, seed, onExit, onRematch, campaign, training, fini
     else {
       if (leaveGuide) setGuided(false);
       else if (!earlyScheme || !matchesMove(earlyScheme, a)) advance();
+      moves.current.push(a);
       setGame(r.state);
       setInspect(null);
       setEquipping(null);
@@ -403,9 +420,11 @@ export function Match({ decks, seed, onExit, onRematch, campaign, training, fini
         <div className="side-title"><Crest/> {training ? 'Training' : campaign ? 'Campaign' : 'Play vs AI'}</div>
         <div className="side-top">
           <button type="button" className="ghost" onClick={() => setShowRules(true)}>Rules</button>
-          <button type="button" className={`ghost ${fast ? 'on' : ''}`} onClick={() => { setFast(!fast); setSetting('speed', fast ? 'normal' : 'fast'); }}>{fast ? 'Speed: fast' : 'Speed: normal'}</button>
+          <button type="button" aria-label={fast ? 'Speed: fast' : 'Speed: normal'} title="Toggle game speed" className={`ghost ${fast ? 'on' : ''}`} onClick={() => { setFast(!fast); setSetting('speed', fast ? 'normal' : 'fast'); }}>{fast ? 'Fast' : 'Normal'}</button>
           <button type="button" className="ghost" aria-pressed={settings.muted} onClick={() => setSetting('muted', !settings.muted)}>{settings.muted ? 'Unmute' : 'Mute'}</button>
-          <button type="button" className="ghost" onClick={onExit}>Menu</button>
+          <button type="button" className="ghost" title={saved ? 'Resume from the main menu on this device' : 'Storage unavailable'} onClick={() => {
+            if (saved || window.confirm('This match could not be saved. Leave anyway?')) onExit();
+          }}>{saved ? 'Save & exit' : 'Exit unsaved'}</button>
         </div>
         {campaign && <section className="bout-goal" aria-label="Bout objective">
           <div><strong>Objective</strong>
@@ -491,7 +510,7 @@ export function Match({ decks, seed, onExit, onRematch, campaign, training, fini
             <p>{game.first === ME ? 'You go first (no draw on your first turn).' : 'Your rival goes first. You start with 6 cards and +1 Command on your first turn.'} {!coaching && 'You may shuffle this hand back and draw the same number once.'}</p>
             <div className="mull-hand">{me.hand.map((id, i) => <CardFace key={i} id={id} size="sm" />)}</div>
             <div className="btnrow center"><button type="button" className="primary" onClick={() => act({ type: 'mulligan', redraw: false })}>Keep hand</button>
-              {coaching ? <button className="secondary" onClick={onExit}>Skip training</button> : <button type="button" className="secondary" onClick={() => act({ type: 'mulligan', redraw: true })}>Redraw</button>}</div>
+              {coaching ? <button className="secondary" onClick={() => { checkpoint(ticket, { actions: [], step, guided }, true); onExit(); }}>Skip training</button> : <button type="button" className="secondary" onClick={() => act({ type: 'mulligan', redraw: true })}>Redraw</button>}</div>
           </div>
         </div>
       )}

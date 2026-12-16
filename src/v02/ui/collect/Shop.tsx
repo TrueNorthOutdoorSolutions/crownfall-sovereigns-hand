@@ -1,3 +1,4 @@
+import { DEV_TOOLS } from '../../devtools';
 import React, { useEffect, useState } from 'react';
 import { BUNDLES, FINISH_NAMES, GUARANTEE_TEXT, PACK_PRICE, PACK_SIZE, RARITIES, RARITY_NAMES, packOdds } from '../../economy/odds';
 import { STARSTONE_OFFERS, buyPacks, buyStarstones, useProfile } from '../../economy/profile';
@@ -92,10 +93,12 @@ export function Shop({ onBack, onOpened }: { onBack: () => void; onOpened: (pack
           })}
           {STARSTONE_OFFERS.map((o) => {
             const hot = BOARD_OFFERS[o.stones];
-            return hot ? <button key={o.id} type="button" className="sx-hot valor" style={box(925, hot[0], hot[1])} aria-label={`${o.stones.toLocaleString()} Starstones for $${o.price.toFixed(2)} CAD`} onClick={() => { buyStarstones(o.id); setMsg(`Added ${o.stones} Starstones (simulated purchase, no payment taken).`); }} /> : null;
+            return hot ? <button key={o.id} type="button" className={DEV_TOOLS ? 'sx-hot valor' : 'sx-hot preview-only'} style={box(925, hot[0], hot[1])} aria-label={DEV_TOOLS ? `${o.stones.toLocaleString()} Starstones for $${o.price.toFixed(2)} CAD` : `${o.stones.toLocaleString()} Starstones unavailable`} onClick={() => {
+              if (!DEV_TOOLS) { setMsg('Starstone purchases are unavailable. No payment was taken.'); return; }
+              buyStarstones(o.id); setMsg(`Added ${o.stones} Starstones (simulated purchase, no payment taken).`); }} /> : null;
           })}
         </div>
-        <p className="sx-foot">Every standard card can also be forged directly with Valor in your Collection, so no card is only available by chance.<br /><em>Development build: Starstone purchases are simulated and no payment is taken.</em></p>
+        <p className="sx-foot">Every standard card can also be forged directly with Valor in your Collection, so no card is only available by chance.<br /><em>{DEV_TOOLS ? 'Simulated Starstone purchases · No payment is taken' : 'Starstone purchases are unavailable · Play matches to earn Valor'}</em></p>
       </section>
       {odds && <OddsModal onClose={() => setOdds(false)} />}
       {msg && <div className="toast" role="status">{msg}</div>}

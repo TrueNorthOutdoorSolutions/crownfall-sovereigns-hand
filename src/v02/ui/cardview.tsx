@@ -3,12 +3,16 @@ import { CARDS, DECKS, ORIGIN_COLORS, isChampionCard, isEdictCard, isRelicCard }
 import type { Card, ChampionCard } from '../content/cards';
 import { guard, hasKeyword, might, top } from '../rules/engine';
 import type { ChampionInPlay, GameState } from '../rules/types';
-import { cardImage, TRAIT_ICONS } from './cardart';
+import { cardImage, portraitImage, TRAIT_ICONS } from './cardart';
 import { cardText } from './text';
 
 export const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V'];
 export const TIER_NAMES = ['', 'Common', 'Uncommon', 'Elite', 'Epic', 'Mythic'];
-export const artUrl = (canonId: string, star: number) => `${import.meta.env.BASE_URL}v02/art/${canonId}/star_${star}.webp`;
+export const artUrl = (canonId: string, star: number) =>
+  portraitImage(canonId + (star === 1 ? '' : '-' + star)) ??
+  (CARDS[canonId] && isChampionCard(CARDS[canonId])
+    ? `${import.meta.env.BASE_URL}v02/art/${canonId}/star_${star}.webp`
+    : `${import.meta.env.BASE_URL}v02/arena-1440.webp`);
 export const traitUrl = (t: string) => `${import.meta.env.BASE_URL}v02/traits/${t}.webp`;
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 

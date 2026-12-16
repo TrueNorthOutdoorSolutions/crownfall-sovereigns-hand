@@ -1,3 +1,4 @@
+import { clearCheckpoint } from '../session';
 import { announce } from '../audio';
 import { Sigil } from '../Regalia';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -61,8 +62,8 @@ export function Settings({ onBack }: { onBack: () => void }) {
           <div>
             <Section title="Your progress">
               <p className="st-note">Saved on this device only. Campaign: {cleared} Bout{cleared === 1 ? '' : 's'} cleared.</p>
-              <Row label="Restart the campaign" help="Clears which Bouts you have beaten so you can play Act I again. Cards, Valor and achievements you earned are kept.">
-                <Confirm label="Restart campaign" again="Press again to restart" onConfirm={() => { resetCampaign(); setMsg('Campaign restarted.'); }} />
+              <Row label="Restart the campaign" help="Clears completed Bouts and your saved campaign match. Cards, Valor and achievements you earned are kept.">
+                <Confirm label="Restart campaign" again="Press again to restart" onConfirm={() => { resetCampaign(); clearCheckpoint(true); setMsg('Campaign restarted.'); }} />
               </Row>
               <Row label="Default settings" help="Put every option on this page back to how it started.">
                 <Confirm label="Restore defaults" again="Press again to restore" onConfirm={() => { resetSettings(); setMsg('Settings restored.'); }} />
@@ -90,7 +91,7 @@ export function Settings({ onBack }: { onBack: () => void }) {
                   <button type="button" className="btn" onClick={() => { devClearAct1(); setMsg('Act I cleared.'); }}>Clear Act I</button>
                 </Row>
                 <Row label="Fully reset account" help="Erases this device's wallet, cards, decks, campaign, achievements, challenges and settings, then restarts as a brand-new player.">
-                  <Confirm label="Reset account" again="Press again to erase everything" danger onConfirm={devEraseAccount} />
+                  <Confirm label="Reset account" again="Press again to erase everything" danger onConfirm={() => { clearCheckpoint(); devEraseAccount(); }} />
                 </Row>
               </Section>
             )}

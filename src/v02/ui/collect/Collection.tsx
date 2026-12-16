@@ -1,3 +1,4 @@
+import { SetPreview } from './SetPreview';
 import { Sigil } from '../Regalia';
 import React, { useEffect, useMemo, useState } from 'react';
 import { CARDS, isChampionCard, isEdictCard } from '../../content/cards';
@@ -15,6 +16,7 @@ const typeOf = (p: Printing) => { const c = CARDS[p.cardId]; return isChampionCa
 
 export function Collection({ onBack }: { onBack: () => void }) {
   const profile = useProfile();
+  const [preview, setPreview] = useState(false);
   const [query, setQuery] = useState('');
   const [group, setGroup] = useState<Group>('base');
   const [rarity, setRarity] = useState<Rarity | 'all'>('all');
@@ -32,10 +34,12 @@ export function Collection({ onBack }: { onBack: () => void }) {
   const visible = list.filter(p => (p.no + ' ' + CARDS[p.cardId].name).toLowerCase().includes(query.trim().toLowerCase())).filter((p) => (show === 'owned' ? owned(p) > 0 : show === 'missing' ? owned(p) === 0 : true));
   const have = list.filter((p) => owned(p) > 0).length;
 
+  if (preview) return <SetPreview back={() => setPreview(false)}/>;
   return (
     <div className="screen hall hall-collection">
       <div className="screen-top">
         <button type="button" className="btn" onClick={onBack}>← Menu</button><h2><Sigil name="collection"/>Collection</h2><div className="spacer" />
+        <button className="btn gold" onClick={() => setPreview(true)}>Set 2 preview</button>
         <button type="button" className="btn" title={`Turn standard copies beyond ${PLAYSET} of a card into Valor`} onClick={() => { const v = salvageExtras(); setMsg(v ? `Salvaged extra copies for ${v} Valor.` : 'No extra copies to salvage.'); }}>Salvage extras</button>
         <Wallet />
       </div>
