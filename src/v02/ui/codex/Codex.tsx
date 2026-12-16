@@ -1,3 +1,4 @@
+import { SetPreview } from '../collect/SetPreview';
 import { Sigil } from '../Regalia';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ALL_LINES, ORIGIN_COLORS } from '../../content/cards';
@@ -38,14 +39,16 @@ export function Codex({ onBack }: { onBack: () => void }) {
   const [tab, setTab] = useState<Tab>('champions');
   const [pick, setPick] = useState<string | null>(null);
   const [rules, setRules] = useState(false);
+  const [preview, setPreview] = useState(false);
+  if (preview) return <SetPreview source="Codex" initial={CHAMPIONS.find(c => c.id === pick)?.s1.name} back={() => setPreview(false)}/>;
   return (
     <div className="screen hall hall-codex codex">
       <div className="screen-top">
         <button type="button" className="btn" onClick={pick ? () => setPick(null) : onBack}>{pick ? '← Codex' : '← Menu'}</button><h2><Sigil name="codex"/>Codex</h2>
         {!pick && <div className="cx-tabs">{(['champions', 'traits', 'rules'] as Tab[]).map((t) => <button type="button" key={t} className={`chip ${tab === t ? 'on' : ''}`} onClick={() => setTab(t)}>{t === 'champions' ? 'Champions' : t === 'traits' ? 'Origins & Classes' : 'Rules & Keywords'}</button>)}</div>}
-        <div className="spacer" /><Wallet />
+        <div className="spacer" /><button className="btn gold" onClick={() => setPreview(true)}>Set 2 preview</button><Wallet />
       </div>
-      <div className="screen-body">
+      <div key={pick ?? tab} className="screen-body">
         {pick ? <ChampionPage id={pick} /> : tab === 'champions' ? <ChampionGrid onPick={setPick} /> : tab === 'traits' ? <Traits onPick={setPick} /> : <Rules onRules={() => setRules(true)} />}
       </div>
       {rules && <RulesModal onClose={() => setRules(false)} />}
@@ -58,7 +61,7 @@ function ChampionGrid({ onPick }: { onPick: (id: string) => void }) {
   const [tier, setTier] = useState<number | 0>(0);
   const [origin, setOrigin] = useState('');
   const origins = useMemo(() => [...new Set(CHAMPIONS.flatMap((c) => c.s1.origins))].sort(), []);
-  const list = CHAMPIONS.filter((c) => (c.s1.name + ' ' + c.s1.title).toLowerCase().includes(query.trim().toLowerCase()) && (!tier || c.s1.tier === tier) && (!origin || c.s1.origins.includes(origin)));
+  const list = CHAMPIONS.filter((c) => ([c.s1.name, c.s1.title, c.s2?.title].join(' ')).toLowerCase().includes(query.trim().toLowerCase()) && (!tier || c.s1.tier === tier) && (!origin || c.s1.origins.includes(origin)));
   return (
     <>
       <div className="coll-filters">
@@ -114,7 +117,7 @@ function ChampionPage({ id }: { id: string }) {
       <div className="section-h">The Shattered Crown · Set 1</div>
       <div className="cx-cards">{ids(c.s1).map((cid) => <CardFace key={cid} id={cid} size="md" />)}</div>
       {c.s2 && <>
-        <div className="section-h">Beneath the Arena · Set 2 <small className="cx-note">{c.s2.title}</small></div>
+        <div className="section-h">Beneath the Arena · Set 2 preview <small className="cx-note">{c.s2.title}</small></div>
         <div className="cx-cards">{ids(c.s2).map((cid) => <CardFace key={cid} id={cid} size="md" />)}</div>
       </>}
       </section>
@@ -130,6 +133,7 @@ function ChampionPage({ id }: { id: string }) {
 function Lore({ text }: { text: string }) {
   const blocks = text
     .replace(/\r/g, '')
+    .replace(/^(## [^\n]+)\n/gm, '$1\n\n')
     .split(/\n{2,}/)
     .map((b) => b.trim())
     .filter((b) => b && !/^#\s/.test(b) && !/^\*[^*]+\*$/.test(b) && !/Status:\s*PROPOSED/i.test(b))

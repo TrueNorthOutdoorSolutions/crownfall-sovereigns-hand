@@ -5,7 +5,7 @@ import { useProfile } from '../../economy/profile';
 import { ACHIEVEMENT_BY_ID, RARITY_COLOR, RARITY_LABEL, describe, evaluate, tierName } from '../../progress/achievements';
 import { initSeen, markSeen } from '../../progress/claim';
 import { useProgress } from '../../progress/stats';
-import { ribbonUrl } from './Achievements';
+import { Ribbon } from './Achievements';
 import { useSettings } from '../../settings';
 import './progress.css';
 
@@ -41,7 +41,7 @@ export function AchievementToast({ ms = 3800 }: { ms?: number }) {
   const tier = def.tiers[first.tier];
   return (
     <div className="pg-toast" role="status" aria-live="polite" style={{ ['--r' as string]: RARITY_COLOR[tier.rarity] }} onClick={() => markSeen([first])}>
-      {def.ribbon ? <img src={ribbonUrl(def.ribbon)} alt="" /> : <div className="pg-glyph">{def.icon}</div>}
+      <Ribbon file={def.ribbon}/>
       <div>
         <small>Achievement unlocked · {RARITY_LABEL[tier.rarity]}</small>
         <b>{tierName(def, first.tier)}</b>

@@ -9,7 +9,14 @@ import { useProgress } from '../../progress/stats';
 import { Wallet } from '../collect/Shop';
 import './progress.css';
 
-export const ribbonUrl = (file: string) => `${import.meta.env.BASE_URL}v02/ribbons/${file}.webp`;
+export function Ribbon({ file, locked = false }: { file?: string; locked?: boolean }) {
+  const [failed, setFailed] = useState(false);
+  return <span className={'award-ribbon' + (!file ? ' mystery' : '')}>
+    <img className={locked ? 'locked' : ''} src={`${import.meta.env.BASE_URL}v02/ribbons/${failed || !file ? 'explorer' : file}.webp`}
+      alt="" onError={() => setFailed(true)} />
+    {!file && <b>?</b>}
+  </span>;
+}
 type Filter = AchievementCategory | 'completed' | 'all' | 'ready';
 
 function Card({ st, onClaim }: { st: AchievementStatus; onClaim: (id: string) => void }) {
@@ -26,9 +33,7 @@ function Card({ st, onClaim }: { st: AchievementStatus; onClaim: (id: string) =>
   return (
     <div className={cls} style={{ ['--r' as string]: r }}>
       <div className="pg-art">
-        {secret ? <div className="pg-glyph">?</div>
-          : def.ribbon ? <img className={done ? '' : 'locked'} src={ribbonUrl(def.ribbon)} alt="" loading="lazy" />
-          : <div className="pg-glyph">{def.icon}</div>}
+        <Ribbon file={secret ? undefined : def.ribbon} locked={!done}/>
       </div>
       <div className="pg-main">
         <h4 title={name}>{name}</h4>

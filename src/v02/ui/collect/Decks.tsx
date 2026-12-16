@@ -49,16 +49,16 @@ export function Decks({ onBack, onPlay }: { onBack: () => void; onPlay: (deckId:
                 <div className="deckrow" key={d.id}>
                   <b>{d.name}</b><span className="note">{chk.mainCount}/{DECK_SIZE} cards · {chk.ascCount}/{ASCENSION_MAX} Ascension · {!chk.ok ? `${chk.errors.length} rule problem${chk.errors.length === 1 ? '' : 's'}` : own.ok ? 'ready to play' : 'playtest deck (uses cards you do not own yet)'}</span>
                   <div className="spacer" />
-                  <button type="button" className="btn gold" disabled={!chk.ok} onClick={() => onPlay(registerDeck(d), opp)}>Play</button>
+                  <button type="button" className="btn gold" disabled={!chk.ok} onClick={() => onPlay(registerDeck(d), opp)}>Play vs {DECKS[opp].name}</button>
                   <button type="button" className="btn" onClick={() => setEdit(d)}>Edit</button>
                   <button type="button" className="btn" onClick={() => { if (confirm(`Delete ${d.name}?`)) deleteDeck(d.id); }}>Delete</button>
                 </div>
               );
             })}
           </div>
-          <div className="coll-filters" style={{ marginTop: 16 }}>
-            <span className="note">AI opponent:</span>
-            {OPPONENTS.map((o) => <button type="button" key={o} className={`chip ${opp === o ? 'on' : ''}`} onClick={() => setOpp(o)}>{DECKS[o].name}</button>)}
+          <div className="coll-filters rival-choice" role="group" aria-label="Choose your AI opponent">
+            <b>Choose your AI opponent</b>
+            {OPPONENTS.map((o) => <button type="button" key={o} aria-pressed={opp === o} className={`chip ${opp === o ? 'on' : ''}`} onClick={() => setOpp(o)}>{opp === o && '✓ '}{DECKS[o].name}</button>)}
           </div>
           <div className="section-h">New deck</div>
           <div className="coll-filters">

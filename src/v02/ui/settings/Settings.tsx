@@ -62,7 +62,7 @@ export function Settings({ onBack }: { onBack: () => void }) {
           <div>
             <Section title="Your progress">
               <p className="st-note">Saved on this device only. Campaign: {cleared} Bout{cleared === 1 ? '' : 's'} cleared.</p>
-              <Row label="Restart the campaign" help="Clears completed Bouts and your saved campaign match. Cards, Valor and achievements you earned are kept.">
+              <Row label="Restart the campaign" help="Clears completed Bouts and your saved campaign match. You keep your rewards. Each Bout pays its first-clear reward only once.">
                 <Confirm label="Restart campaign" again="Press again to restart" onConfirm={() => { resetCampaign(); clearCheckpoint(true); setMsg('Campaign restarted.'); }} />
               </Row>
               <Row label="Default settings" help="Put every option on this page back to how it started.">

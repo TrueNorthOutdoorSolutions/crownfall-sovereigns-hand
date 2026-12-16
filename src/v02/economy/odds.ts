@@ -46,7 +46,7 @@ export const BUNDLES: Bundle[] = [
   { packs: 250, boost: 2.0, guarantee: 'masterwork' },
 ];
 export const GUARANTEE_TEXT: Record<Guarantee, string> = {
-  epicPlus: 'at least 1 Epic or better', mythic: 'at least 1 Mythic', alt: 'at least 1 Alternate Art',
+  epicPlus: 'at least 1 Epic, Mythic or special printing', mythic: 'at least 1 Mythic', alt: 'at least 1 Alternate Art',
   rainbow: 'at least 1 Sovereign Rainbow foil', masterwork: 'at least 1 Masterwork',
 };
 
@@ -71,12 +71,17 @@ export function packOdds(boost = 1) {
   const b = boosted(boost);
   const special = b.special.alt + b.special.masterwork + b.special.omega;
   const heroNormal = 1 - special;
-  const rarity = (r: Rarity) => (r === 'elite' || r === 'epic' || r === 'mythic' ? heroNormal * b.hero[r] : 0) + b.foil[r];
+  // Chance of at least one standard printing. Count matching Hero and Foil slots only once.
+  const rarity = (r: Rarity) => {
+    if (r === 'common' || r === 'uncommon') return 1;
+    const hero = heroNormal * b.hero[r];
+    return hero + (1 - hero) * b.foil[r];
+  };
   return {
     anyOf: Object.fromEntries(RARITIES.map((r) => [r, rarity(r)])) as Record<Rarity, number>,
     foilOf: b.foil,
     finish: b.finish,
-    anyRainbow: b.finish.rainbow + b.special.alt * ALT_FOIL_CHANCE * b.finish.rainbow,
+    anyRainbow: b.finish.rainbow + (1 - b.finish.rainbow) * b.special.alt * ALT_FOIL_CHANCE * b.finish.rainbow,
     alt: b.special.alt,
     altFoil: b.special.alt * ALT_FOIL_CHANCE,
     masterwork: b.special.masterwork,

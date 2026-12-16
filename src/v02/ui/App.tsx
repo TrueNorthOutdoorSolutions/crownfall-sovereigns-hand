@@ -55,6 +55,7 @@ export function App() {
     setMatch(ticket);
   };
   const [mine, setMine] = useState<DeckId>('banner');
+  const [hovered, hover] = useState<DeckId | null>(null);
   const [rivalPick, setRivalPick] = useState(0);
   const [rules, setRules] = useState(false);
   const [screen, setScreen] = useState<'menu' | 'arena' | 'shop' | 'collection' | 'decks' | 'campaign' | 'achievements' | 'challenges' | 'codex' | 'settings'>('menu');
@@ -117,6 +118,7 @@ export function App() {
   const selectDeck = (d: DeckId) => { setMine(d); setRivalPick(0); };
   const opponent = other(mine);
   const duel = screen === 'arena';
+  const featured = duel ? mine : hovered ?? mine;
   const modes = [
     ['collection', 'Collection'], ['decks', 'Decks'], ['codex', 'Codex'], ['challenges', 'Challenges'],
     ['achievements', 'Achievements'], ['shop', 'Shop'], ['settings', 'Settings'],
@@ -127,14 +129,9 @@ export function App() {
     <Stage>
       <main className={duel ? 'court duel' : 'court home'}>
         <div className="court-scene" aria-hidden="true" />
-        {DECKS[mine].set === 2 ?
-          <div className="showcase portraits" key={mine} aria-hidden="true">
-            {(mine === 'vault' ? ['gearwick', 'borin', 'atlas'] : ['nyx', 'morrow', 'unwritten']).map(id =>
-              <img key={id} src={portraitImage(id + '-3')} alt=""/>)}
-          </div> :
-          <div className="showcase" key={mine} aria-hidden="true">
-            {['', '-2', '-3'].map(rank => <img key={rank} src={cardImage(FACE[mine][0] + rank)} alt=""/>)}
-          </div>}
+        <div className="showcase" key={featured} aria-hidden="true">
+          {['', '-2', '-3'].map(rank => <img key={rank} src={cardImage(FACE[featured][0] + rank)} alt=""/>)}
+        </div>
         <div className="court-sky" aria-hidden="true">
           {Array.from({length: 22}, (_,i) => <i key={i} style={{left: (35 + (i*37)%64)+'%', bottom: (i*17)%62+'%', animationDelay: -i*1.37+'s'}}/>)}
         </div>
@@ -165,9 +162,9 @@ export function App() {
             <button className="court-link init-replay" onClick={() => setWelcome(true)}>Guided match <span>›</span></button>
           </section>
           <aside className="court-cast" aria-label="Featured champions">
-            <div key={mine} aria-live="polite"><small>Featured champion</small><b>{CARDS[face(mine)].name}</b></div>
+            <div key={featured} aria-live="polite"><b>{CARDS[face(featured)].name}</b></div>
             <div className="court-faces">{(STARTER_DECK_IDS as DeckId[]).map(d =>
-              <button key={d} aria-label={CARDS[face(d)].name} title={CARDS[face(d)].name} aria-pressed={mine === d} onClick={() => selectDeck(d)}>
+              <button key={d} aria-label={CARDS[face(d)].name} title={CARDS[face(d)].name} aria-pressed={mine === d} onMouseEnter={() => hover(d)} onMouseLeave={() => hover(null)} onFocus={() => hover(d)} onBlur={() => hover(null)} onClick={() => selectDeck(d)}>
                 <img alt="" src={cover(d)}/>
               </button>)}</div>
           </aside>
@@ -193,7 +190,7 @@ export function App() {
           </section>
           <section className="duel-info">
             <div key={mine} aria-live="polite">
-              <small>Your deck</small>
+              <small>{DECKS[mine].set === 2 ? 'Set 2 deck · Set 1 cards shown' : 'Your deck'}</small>
               <h2>{DECKS[mine].name}</h2><p>{DECKS[mine].pitch}</p>
             </div>
             <div className="duel-opponent">

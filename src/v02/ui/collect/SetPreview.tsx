@@ -13,8 +13,10 @@ const index = cards.map(c => ({ c, text: [cardText(c), family(c), ...traits(c), 
   c.kind === 'relic' ? c.keywords?.join(' ') : '', 'swift' in c && c.swift ? 'Swift' : '',
   'shardfall' in c && c.shardfall ? 'Shardfall' : ''].join(' ').toLowerCase() }));
 
-export function SetPreview({ back }: { back: () => void }) {
-  const [query, search] = useState('');
+export function SetPreview({ back, source = 'Collection', initial = '' }: {
+  back: () => void; source?: string; initial?: string;
+}) {
+  const [query, search] = useState(initial);
   const [group, filter] = useState('all');
   const [selected, select] = useState('');
   const terms = query.toLowerCase().trim().split(/\s+/);
@@ -25,7 +27,7 @@ export function SetPreview({ back }: { back: () => void }) {
   const reset = () => { search(''); filter('all'); select(''); };
   return <div className="screen hall archive">
     <header className="screen-top">
-      <button className="btn" onClick={back}>← Collection</button>
+      <button className="btn" onClick={back}>← {source}</button>
       <h2><Sigil name="collection"/>Beneath the Arena</h2>
       <div className="spacer"/>Set 2 preview · {cards.length} cards
     </header>

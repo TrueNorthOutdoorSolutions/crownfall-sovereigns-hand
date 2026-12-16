@@ -74,7 +74,6 @@
 @media(prefers-reduced-motion:reduce) { .showcase { animation:none } .hall * { transition:none!important } }
 .reduce-motion .showcase { animation:none }
 .reduce-motion .hall * { transition:none!important }
-.showcase.portraits img { height:388px; width:248px; left:-124px; object-fit:cover; border:4px double #ecc979; border-radius:125px; background:#071726 }
 .hall .pg-main h4 { white-space:normal }
 .hall .cx-page { display:grid; grid-template-columns:660px 1fr; gap:0 42px; max-width:none }
 .hall .cx-page .cx-head { grid-column:1/-1 }
@@ -109,4 +108,49 @@
 .archive article section>div:first-of-type { text-transform:capitalize }
 .archive-values { display:flex; gap:24px; color:#b7ece4; margin:18px 0; padding:12px 0; border-block:1px solid #a2d2d52e }
 .archive article strong { display:block; color:#ffdf9a }
-.shopx .sx-hot.preview-only::after { content:'Unavailable'; display:grid; place-items:center; position:absolute; inset:-2px -4px; border:1px solid #cfad71; border-radius:6px; background:linear-gradient(#271e3b,#120e20); color:#eaddee; font:600 17px var(--ui) }
+.hall-decks .rival-choice { margin:24px 0 34px; padding:20px; border-block:1px solid #d9b47155; background:#061624bd; gap:16px }
+.rival-choice b { font:600 19px var(--display); margin-right:16px; color:#ffe2a4 }
+.award-ribbon { display:grid; position:relative; place-items:center }
+.award-ribbon.mystery b { position:absolute; display:grid; place-items:center; width:50px; height:50px; border:2px solid var(--gold); border-radius:50%; font:700 30px var(--display); color:var(--gold); background:#081426 }
+.pg-ach:not(.complete):not(.ready) .award-ribbon img.locked { filter:saturate(.65) brightness(.85) }
+
+/* Keep the shop paintings, with live prices and readable labels. */
+.hall.market { background:linear-gradient(95deg,#041321b0,#061623de 46%,#04101bcc),url('/v02/shop/bg.webp') center/cover }
+.market main { display:grid; grid-template-columns:334px 1fr; gap:43px; padding:26px 48px }
+.market aside,.market article,.market footer,.bill { background:linear-gradient(120deg,#112d40f7,#061421fa); border:1px solid #c69e5d85; border-radius:10px; overflow:hidden; box-shadow:0 8px 22px #01091777 }
+.market aside { text-align:center; height:742px }
+.market-cover { height:489px; background:url('/v02/shop/info.webp') center top/100% auto no-repeat; border-bottom:1px solid #c2975d }
+.market h3,.market main h2,.market .bill h2 { font:600 27px/1.2 var(--display); color:#ffe1a0; margin:0 }
+.market aside h3 { margin-top:24px; font-size:23px }
+.market p,.market main span { font:400 19px/1.35 var(--ui); color:#d9e6ee; margin:8px 0 }
+.market main small,.bill small { color:#9de5db; font:600 16px/1.4 var(--ui); text-transform:uppercase; letter-spacing:.12em }
+.market aside small { display:block; margin:14px 22px; border-top:1px solid #8eaab955; padding-top:12px; text-transform:none; letter-spacing:normal; font-size:17px }
+.market-heading,.market footer,.bill>div { display:flex; align-items:center; justify-content:space-between }
+.market-heading { height:86px; margin-bottom:16px }
+.market main h2,.market .bill h2 { font-size:36px; margin-top:6px }
+.offers { display:grid; grid-template-columns:repeat(12,1fr); gap:16px }
+.offers article { grid-column:span 3; text-align:center; padding:12px 0 14px }
+.offers article:nth-child(n+5) { grid-column:span 4 }
+.offers article:hover { border-color:#ffe1a0 }
+.pack-scene { width:280px; max-width:100%; margin:2px auto; height:106px; background:url('/v02/shop/board.webp') no-repeat; background-size:1920px 1280px; mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent),linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent); mask-composite:intersect }
+.market article p { display:grid; align-content:center; height:48px; margin:0 10px 7px; font-size:17px; line-height:1.16 }
+.market article p::first-letter { text-transform:uppercase }
+.pay { display:flex; gap:8px; padding:0 12px }
+.pay button { flex:1; display:flex; align-items:center; justify-content:center; gap:5px; padding:5px 0; color:#fff; font:700 21px var(--ui); border:1px solid #6fc9e5a1; border-radius:5px; background:linear-gradient(#194d6a,#0d2b45) }
+.pay .starstones { background:linear-gradient(#432965,#211539); border-color:#bf97e48c }
+.pay button:hover { border-color:#ffe1a0; filter:brightness(1.3) }
+.pay svg { width:27px; height:30px }
+.market footer { margin-top:18px; height:88px; padding:12px 24px; justify-content:flex-start; gap:14px; background:#081828ee }
+.market footer svg { width:44px }
+.market footer b { font:600 20px var(--display); color:#eccaff }
+.market footer p { margin:3px 0 0; font-size:17px }
+.market footer .btn { white-space:nowrap }
+.market .bill { width:610px; padding:38px; background:#091d2e; border-color:#f1ce8b }
+.bill dl { display:grid; grid-template-columns:1fr auto; gap:12px; margin:24px 0; padding:20px 0; border-block:1px solid #c69e5d85; font-size:21px }
+.bill dd { text-align:right; font-weight:600 }
+.bill dl :nth-last-child(-n+2) { color:#a0e7da }
+.bill>div { margin-top:24px }
+.market .detail { max-width:1360px; width:1360px; gap:12px; padding:26px; background:#091d2e }
+.market table.odds { font-size:16px; table-layout:fixed }
+.market table.odds :is(td,th) { padding:5px 7px }
+.market table.odds :is(td,th):first-child { width:245px }

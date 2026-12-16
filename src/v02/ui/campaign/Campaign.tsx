@@ -107,7 +107,7 @@ export function Campaign({ onBack, onStart }: { onBack: () => void; onStart: (s:
                 <div><b>Objective</b> {objectiveText(open.objective)}</div>
                 {open.rules && <div><b>Rules</b> {open.rules}</div>}
                 <div><b>Rival</b> {open.rival} · <b>Your deck</b> {chapter.playerDeckName}</div>
-                <div><b>Reward</b> ✧ {open.reward.valor} Valor{open.reward.cards?.length ? ` · ${open.reward.cards.map((c) => `${CARDS[c].name}${(CARDS[c] as { star?: number }).star && (CARDS[c] as { star: number }).star > 1 ? ` ${'★'.repeat((CARDS[c] as { star: number }).star)}` : ''}`).join(', ')}` : ''}{cleared(open.id) ? ' (already claimed)' : ''}</div>
+                <div><b>Reward</b> ✧ {open.reward.valor} Valor{open.reward.cards?.length ? ` · ${open.reward.cards.map((c) => `${CARDS[c].name}${(CARDS[c] as { star?: number }).star && (CARDS[c] as { star: number }).star > 1 ? ` ${'★'.repeat((CARDS[c] as { star: number }).star)}` : ''}`).join(', ')}` : ''}{cleared(open.id) || profile.previousClears?.includes(open.id) ? ' (already claimed)' : ''}</div>
               </div>
               {open.crowning ? (
                 <div className="sp-diff">

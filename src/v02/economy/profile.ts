@@ -58,6 +58,8 @@ export interface Profile {
   startersGranted?: string[];
   /** Campaign: Bouts cleared (first clear gives the Bout's reward). */
   campaign?: Record<string, { cleared: true; at: number }>;
+  /** Preserve first-clear history when the player restarts the story. */
+  previousClears?: string[];
 }
 
 /** Every player owns every Set 1 starter deck (standard finish), so they can play and build from day one.
@@ -198,7 +200,10 @@ export function grantValor(n: number) {
   save({ ...current, valor: current.valor + Math.floor(n) });
 }
 /** Settings: start the campaign again. Earned rewards, cards and achievements are kept. */
-export function resetCampaign() { save({ ...current, campaign: {} }); }
+export function resetCampaign() {
+  const previousClears = [...new Set([...(current.previousClears ?? []), ...Object.keys(current.campaign ?? {})])];
+  save({ ...current, previousClears, campaign: {} });
+}
 /** Development helper: a playset of every Set 1 card (standard finish). */
 export function devGrantAllCards() {
   const owned = { ...current.owned };
@@ -222,10 +227,13 @@ export function devGrant(valor: number, starstones: number) { save({ ...current,
 
 /** Campaign: record a cleared Bout. The first clear pays its Valor and grants its cards (standard finish). */
 export function clearBout(boutId: string, reward: { valor: number; cards?: string[] }): { first: boolean } {
-  const done = current.campaign?.[boutId];
+  const done = current.campaign?.[boutId] || current.previousClears?.includes(boutId);
   const crowning = !!ALL_BOUTS.find((b) => b.id === boutId)?.crowning;
   record({ sum: { bouts_won: 1, ...(crowning ? { crownings_won: 1 } : {}), ...(done ? {} : { bouts_first: 1, valor_earned: reward.valor }) } });
-  if (done) return { first: false };
+  if (done) {
+    if (!current.campaign?.[boutId]) save({ ...current, campaign: { ...current.campaign, [boutId]: { cleared: true, at: Date.now() } } });
+    return { first: false };
+  }
   const owned = { ...current.owned };
   for (const cardId of reward.cards ?? []) {
     const pr = BASE_PRINTING[cardId];

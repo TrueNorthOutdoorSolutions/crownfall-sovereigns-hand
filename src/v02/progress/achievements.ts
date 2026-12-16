@@ -112,7 +112,7 @@ const BASE: AchievementDef[] = [
   a('bouts_won', 'Campaigner', 'Win {n} campaign Bouts (replays count).', 'campaign', '⚔', 'sum:bouts_won', T([5, 25, 100, 250], R('common', 'uncommon', 'elite', 'epic')), 'pve'),
   a('crownings', 'Crownbreaker', 'Win {n} Crownings against the Tier V legends.', 'campaign', '♔', 'prof:crownings', T(upTo([1, 2, 4, 6], ACT_I.chapters.length), R('uncommon', 'elite', 'elite', 'epic', 'mythic'), { 4: 'Crownbreaker' }), 'sovereign_crown'),
   a('act1', 'Act I Complete', 'Clear every Bout of Act I, all eight Crownings included.', 'campaign', '♛', 'prof:act1', T([1], R('mythic'), { 0: 'Sovereign of the Shattered Crown' }), 'perfect_crown'),
-  a('act2', 'Act II', 'Complete Act II of the campaign.', 'campaign', '♛', 'prof:act2', T([1], R('mythic')), undefined, { future: 'Coming with Act II' }),
+  a('act2', 'Act II', 'Complete Act II of the campaign.', 'campaign', '♛', 'prof:act2', T([1], R('mythic')), 'sovereign_crown', { future: 'Coming with Act II' }),
 
   // ── Ascension & Awakening ──
   a('ascend', 'Rising Stars', 'Ascend champions to ★★ {n} times.', 'ascension', '★', 'sum:ascensions', T([5, 25, 100, 500, 2000], R('common', 'uncommon', 'elite', 'epic', 'mythic')), 'star2'),
@@ -152,7 +152,7 @@ const BASE: AchievementDef[] = [
   a('prismatic', 'Prismatic Light', 'Own {n} Prismatic foils.', 'collection', '✦', 'prof:finish.prismatic', T([1, 10, 50], R('uncommon', 'elite', 'epic')), 'exalted'),
   a('rainbow', 'Sovereign Rainbow', 'Own {n} Sovereign Rainbow foils.', 'collection', '❋', 'prof:finish.rainbow', T([1, 5, 25], R('elite', 'epic', 'mythic')), 'artifact_first_realm_crown'),
   a('gilded', 'Gilded Glory', 'Own {n} Gilded cards.', 'collection', '♕', 'prof:finish.gilded', T([1, 10, 50], R('uncommon', 'elite', 'epic')), 'hoard'),
-  a('set2', 'Collector Beneath the Arena', 'Collect cards from Set 2 · Beneath the Arena.', 'collection', '❂', 'prof:set2', T([1], R('uncommon')), undefined, { future: 'Coming when Set 2 joins packs and the collection' }),
+  a('set2', 'Collector Beneath the Arena', 'Collect cards from Set 2 · Beneath the Arena.', 'collection', '❂', 'prof:set2', T([1], R('uncommon')), 'artifact_set', { future: 'Coming when Set 2 joins packs and the collection' }),
 
   // ── Packs & Shop ──
   a('packs', 'Pack Opener', 'Open {n} packs.', 'packs', '✉', 'prof:packs_opened', T([1, 10, 50, 100, 250], R('common', 'uncommon', 'elite', 'epic', 'mythic')), 'draft'),
