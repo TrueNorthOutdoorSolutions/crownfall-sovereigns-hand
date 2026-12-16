@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { CARDS, DECKS, RULES_VERSION, STARTER_DECK_IDS } from '../content/cards';
 import type { DeckId } from '../content/cards';
+import { Welcome, offerTraining, rememberTraining } from './Training';
+import { TRAINING_SEED } from './trainingPlan';
 import { Match, RulesModal } from './Match';
 import { artUrl } from './cardview';
 import { Collection } from './collect/Collection';
@@ -37,7 +39,8 @@ const SETS: [number, string][] = [[1, 'Set 1 · The Shattered Crown'], [2, 'Set 
 const newSeed = () => (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0; // UI only: the engine itself never reads the clock
 
 export function App() {
-  const [match, setMatch] = useState<{ decks: [DeckId, DeckId]; seed: number; bout?: StartBout } | null>(null);
+  const [match, setMatch] = useState<{ decks: [DeckId, DeckId]; seed: number; training?: boolean; bout?: StartBout } | null>(null);
+  const [welcome, setWelcome] = useState(offerTraining);
   const [mine, setMine] = useState<DeckId>('banner');
   const [rivalPick, setRivalPick] = useState(0);
   const [rules, setRules] = useState(false);
@@ -57,10 +60,17 @@ export function App() {
   };
   const other = (d: DeckId): DeckId => { const r = rivalsOf(d); return r.length ? r[rivalPick % r.length] : d; };
 
+  if (welcome && !opening) {
+    const close = () => { rememberTraining(); setWelcome(false); };
+    return <Stage><Welcome skip={close} start={() => {
+      close();
+      setMatch({ decks: ['banner', 'ember'], seed: TRAINING_SEED, training: true });
+    }} /></Stage>;
+  }
   if (match) {
     return (
       <Stage>
-        <Match key={match.seed} decks={match.decks} seed={match.seed} onExit={() => setMatch(null)}
+        <Match training={match.training} finishTraining={screen => { setMatch(null); setScreen(screen); }} key={match.seed} decks={match.decks} seed={match.seed} onExit={() => setMatch(null)}
           campaign={match.bout ? {
             setup: match.bout.bout.crowning ? match.bout.bout.crowning[match.bout.difficulty].setup : match.bout.bout.setup,
             objective: match.bout.bout.objective, rivalName: match.bout.bout.rival,
@@ -100,7 +110,7 @@ export function App() {
           <div className="home-modes">
             <button type="button" className="home-panel" aria-label="Campaign — Continue" onClick={() => setScreen('campaign')}><img src={`${import.meta.env.BASE_URL}v02/home-campaign-panel.webp`} alt="" /></button>
             <button type="button" className="home-panel" aria-label="Play vs AI — Play Battle" onClick={() => setScreen('arena')}><img src={`${import.meta.env.BASE_URL}v02/home-ai-panel.webp`} alt="" /></button>
-            <button type="button" className="home-panel wide" aria-label="Arena of Ascension — Enter Arena" onClick={() => setSoon('Arena of Ascension')}><img src={`${import.meta.env.BASE_URL}v02/home-arena-panel.webp`} alt="" /></button>
+            <button type="button" className="home-panel wide" aria-label="Arena of Ascension — Enter Arena" onClick={() => location.assign(import.meta.env.VITE_ARENA_URL || (import.meta.env.DEV ? location.protocol + '//' + location.hostname + ':3240/' : '/'))}><img src={`${import.meta.env.BASE_URL}v02/home-arena-panel.webp`} alt="" /></button>
           </div>
           <nav className="home-tiles">
             {tile('Collection', 'collection', () => setScreen('collection'))}
@@ -111,9 +121,10 @@ export function App() {
             {tile('Shop', 'shop', () => setScreen('shop'))}
             {tile('Settings', 'settings', () => setScreen('settings'))}
           </nav>
+          <button type="button" className="home-howto init-replay" onClick={() => setWelcome(true)}>Guided match</button>
           <button type="button" className="home-howto" onClick={() => setRules(true)}>How to play</button>
           {rules && <RulesModal onClose={() => setRules(false)} />}
-          {soon && <div className="modal-back" onClick={() => setSoon(null)}><div className="soon" role="dialog">{soon}<small>{soon === 'Arena of Ascension' ? 'Online play against other players is coming soon.' : 'Coming soon.'}</small><button type="button" className="btn gold" onClick={() => setSoon(null)}>OK</button></div></div>}
+          {soon && <div className="modal-back" onClick={() => setSoon(null)}><div className="soon" role="dialog">{soon}<small>Coming soon.</small><button type="button" className="btn gold" onClick={() => setSoon(null)}>OK</button></div></div>}
         </div>
       </Stage>
     );

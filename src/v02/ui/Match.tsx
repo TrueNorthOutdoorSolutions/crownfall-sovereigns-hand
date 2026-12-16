@@ -7,6 +7,8 @@ import {
 } from '../rules/engine';
 import type { Action, ChampionInPlay, GameState, LogEntry, PlayerIndex } from '../rules/types';
 import { chooseAction } from '../ai/bot';
+import { Guide } from './Training';
+import { guidedAction, lesson, matchesMove } from './trainingPlan';
 import { CardFace, ChampionToken, GLOSSARY } from './cardview';
 import { humanize } from './text';
 import { AscendFx } from './AscendFx';
@@ -43,8 +45,17 @@ function phaseHint(s: GameState): string {
 }
 
 export interface CampaignHooks { setup?: BoutSetup; objective: Objective; rivalName: string; onResult: (won: boolean) => void }
-export function Match({ decks, seed, onExit, onRematch, campaign }: { decks: [DeckId, DeckId]; seed: number; onExit: () => void; onRematch: (swap: boolean) => void; campaign?: CampaignHooks }) {
-  const [game, setGame] = useState<GameState>(() => applySetup(newGame({ seed, decks }), campaign?.setup));
+export function Match({ decks, seed, onExit, onRematch, campaign, training, finishTraining }: { training?: boolean; finishTraining: (screen: 'arena' | 'collection') => void; decks: [DeckId, DeckId]; seed: number; onExit: () => void; onRematch: (swap: boolean) => void; campaign?: CampaignHooks }) {
+  const [game, setGame] = useState<GameState>(() => applySetup(newGame({ seed, decks, first: training ? 0 : undefined }), campaign?.setup));
+  const [step, setStep] = useState(0);
+  const [guided, setGuided] = useState(!!training);
+  const expected = useMemo(() => guided ? guidedAction(game, lesson[step]) : undefined, [guided, game, step]);
+  // If a future deck revision no longer deals this opening, release control immediately.
+  const coaching = guided && (!!expected || step === lesson.length);
+  const advance = () => {
+    if (expected) setStep(step + 1);
+    else if (guided) setGuided(false);
+  };
   const [verdict, setVerdict] = useState<Verdict>({ done: false });
   // Campaign objectives: judged after every change; a met survive goal ends the match as a win.
   useEffect(() => {
@@ -59,10 +70,10 @@ export function Match({ decks, seed, onExit, onRematch, campaign }: { decks: [De
   const tracked = useRef<FieldTracker>({});
   useEffect(() => { tracked.current = trackField(tracked.current, game, ME); }, [game]);
   useEffect(() => {
-    if (game.phase !== 'over' || (campaign && !verdict.done)) return;
+    if (training || game.phase !== 'over' || (campaign && !verdict.done)) return;
     const won = verdict.done ? verdict.won : game.winner === ME;
     commitMatch(game.seed, summarizeMatch(game, tracked.current, { me: ME, won, deckId: decks[0], mode: campaign ? 'campaign' : 'ai' }));
-  }, [game, verdict, campaign, decks]);
+  }, [game, verdict, campaign, decks, training]);
   const ready = true;
   const [selected, setSelected] = useState<number | null>(null);
   const [inspect, setInspect] = useState<Inspect>(null);
@@ -129,25 +140,29 @@ export function Match({ decks, seed, onExit, onRematch, campaign }: { decks: [De
   // Test aids: #autoplay = the AI also plays your seat; #autoturns = it plays your turns but leaves blocks,
   // responses, Shardfall and target choices to you.
   const hash = typeof location !== 'undefined' ? location.hash : '';
-  const autoplay = hash.includes('autoplay') || (hash.includes('autoturns') && !game.pending);
+  const autoplay = !training && (hash.includes('autoplay') || (hash.includes('autoturns') && !game.pending));
   useEffect(() => {
     const who = actor(game);
     if (!ready || fx || (spot && !spot.mine) || game.phase === 'over' || who === null || (who !== AI && !autoplay)) return;
     const justClashed = clash !== null;
     const delay = fast ? 260 : justClashed ? 1500 : game.pending ? 900 : 750;
     const t = setTimeout(() => {
-      const r = apply(game, who, chooseAction(game, who));
-      if (!r.error) setGame(r.state);
+      const r = apply(game, who, expected ?? chooseAction(game, who));
+      if (!r.error) { advance(); setGame(r.state); }
     }, delay);
     return () => clearTimeout(t);
-  }, [game, ready, fast, clash, autoplay, fx, spot]);
+  }, [game, ready, fast, clash, autoplay, fx, spot, expected]);
 
   useEffect(() => { setSelected(null); setEquipping(null); setCycling(false); }, [game.phase, game.turn]);
 
   const act = (a: Action) => {
+    if (expected && !matchesMove(expected, a)) {
+      setToast('Follow the gold highlight or choose “Continue without hints”.');
+      return false;
+    }
     const r = apply(game, ME, a);
     if (r.error) setToast(r.error);
-    else { setGame(r.state); setEquipping(null); setCycling(false); if (a.type === 'attack') setSelected(null); }
+    else { advance(); setGame(r.state); setEquipping(null); setCycling(false); if (a.type === 'attack') setSelected(null); }
     return !r.error;
   };
 
@@ -212,7 +227,7 @@ export function Match({ decks, seed, onExit, onRematch, campaign }: { decks: [De
   const canAttackSel = selChamp && game.phase === 'battle' && selChamp.owner === ME && canAttack(game, selChamp);
 
   return (
-    <div className="match">
+    <div className={training ? 'match training' : 'match'} data-guide={myDecision ? expected?.type : undefined}>
       <div className="arena-bg" />
       {/* ── Rival bar ── */}
       <div className="pbar rival">
@@ -252,7 +267,7 @@ export function Match({ decks, seed, onExit, onRematch, campaign }: { decks: [De
       <div className="field mine">
         {Array.from({ length: zonesFor(game, ME) }, (_, i) => {
           const c = me.field[i];
-          return <div key={i} className={`slot ${c ? '' : 'empty'} ${i >= 4 ? 'extra' : ''}`}>{!c && <ZoneMark extra={i >= 4} />}{c && <ChampionToken s={game} c={c} flash={flashUid === c.uid}
+          return <div key={i} data-teach={myDecision && expected && 'uid' in expected && c?.uid === expected.uid && selected !== c?.uid || undefined} className={`slot ${c ? '' : 'empty'} ${i >= 4 ? 'extra' : ''}`}>{!c && <ZoneMark extra={i >= 4} />}{c && <ChampionToken s={game} c={c} flash={flashUid === c.uid}
             selected={selected === c.uid || attackerNow?.uid === c.uid}
             targetable={chooseKeys.has(`u:${c.uid}`) || blockKeys.has(c.uid) || (equipping !== null && !c.relic) || (myTurnFree && game.phase === 'battle' && canAttack(game, c))}
             onClick={() => clickMine(c)} onHover={(on) => inspectChamp(on ? c : null)} />}</div>;
@@ -286,7 +301,7 @@ export function Match({ decks, seed, onExit, onRematch, campaign }: { decks: [De
           const choosable = pend?.kind === 'choose' && chooseKeys.has(`h:${i}`);
           const playable = !pend && !!pl?.action;
           return (
-            <button type="button" key={`${id}-${i}`} className={`handcard ${playable ? 'playable' : ''} ${choosable || pend?.kind === 'discard' || cycling ? 'choosable' : ''} ${equipping === i ? 'equipping' : ''}`}
+            <button type="button" key={`${id}-${i}`} data-teach={myDecision && expected?.type === 'deploy' && expected.handIndex === i || undefined} className={`handcard ${playable ? 'playable' : ''} ${choosable || pend?.kind === 'discard' || cycling ? 'choosable' : ''} ${equipping === i ? 'equipping' : ''}`}
               style={{ ['--i' as string]: i, ['--n' as string]: me.hand.length }} onClick={() => clickHand(i)}
               onMouseEnter={() => setInspect({ kind: 'card', id })} onMouseLeave={() => setInspect(null)}
               aria-label={`${CARDS[id].name}. ${pl?.reason ?? ''}`}>
@@ -304,6 +319,7 @@ export function Match({ decks, seed, onExit, onRematch, campaign }: { decks: [De
           <button type="button" className={`ghost ${fast ? 'on' : ''}`} onClick={() => { setFast(!fast); setSetting('speed', fast ? 'normal' : 'fast'); }}>{fast ? 'Speed: fast' : 'Speed: normal'}</button>
           <button type="button" className="ghost" onClick={onExit}>Menu</button>
         </div>
+        {coaching && !viewing && pend?.kind !== 'mulligan' && <Guide step={step} selected={!!expected && 'uid' in expected && selected === expected.uid} release={() => setGuided(false)} />}
         <DecisionPanel game={game} pend={pend} act={act} setInspect={setInspect} />
         {!pend && myTurnFree && (
           <div className="actions">
@@ -312,7 +328,7 @@ export function Match({ decks, seed, onExit, onRematch, campaign }: { decks: [De
               {game.phase === 'main' && <button type="button" className="primary" onClick={() => act({ type: 'toBattle' })}>To battle ⚔</button>}
               {game.phase === 'main' && legalActions(game).some((a) => a.type === 'cycle') && <button type="button" className={`secondary ${cycling ? 'on' : ''}`} onClick={() => setCycling(!cycling)} title="Edict: once per turn, pay 1 Command to put a card from your hand on the bottom of your deck and draw a card.">{cycling ? 'Cancel cycle' : 'Cycle (1)'}</button>}
               {game.phase === 'battle' && <button type="button" className="primary" onClick={() => act({ type: 'endBattle' })}>End battle</button>}
-              <button type="button" className={game.phase === 'after' ? 'primary' : 'secondary'} onClick={() => { if (settings.confirmEndTurn && game.phase === 'main' && !window.confirm("You haven't gone to battle this turn. End your turn anyway?")) return; act({ type: 'endTurn' }); }}>End turn</button>
+              <button type="button" className={game.phase === 'after' ? 'primary' : 'secondary'} onClick={() => { if (!coaching && settings.confirmEndTurn && game.phase === 'main' && !window.confirm("You haven't gone to battle this turn. End your turn anyway?")) return; act({ type: 'endTurn' }); }}>End turn</button>
             </div>
           </div>
         )}
@@ -363,17 +379,29 @@ export function Match({ decks, seed, onExit, onRematch, campaign }: { decks: [De
       {pend?.kind === 'mulligan' && (
         <div className="overlay">
           <div className="modal wide">
-            <h2>Your opening hand</h2>
+            <h2>{coaching ? 'Five shards defend your Crown' : 'Your opening hand'}</h2>
+            {coaching && <p>Break all five rival shards to win. Keep this hand to follow the gold highlights.</p>}
             <p>{game.first === ME ? 'You go first (no draw on your first turn).' : 'Your rival goes first. You start with 6 cards and +1 Command on your first turn.'} You may shuffle this hand back and draw the same number once.</p>
             <div className="mull-hand">{me.hand.map((id, i) => <CardFace key={i} id={id} size="sm" />)}</div>
             <div className="btnrow center"><button type="button" className="primary" onClick={() => act({ type: 'mulligan', redraw: false })}>Keep hand</button>
-              <button type="button" className="secondary" onClick={() => act({ type: 'mulligan', redraw: true })}>Redraw</button></div>
+              {coaching ? <button className="secondary" onClick={onExit}>Skip training</button> : <button type="button" className="secondary" onClick={() => act({ type: 'mulligan', redraw: true })}>Redraw</button>}</div>
           </div>
         </div>
       )}
       {view && <PileView game={game} view={view} onClose={() => setView(null)} />}
       {showRules && <RulesModal onClose={() => setShowRules(false)} />}
-      {game.phase === 'over' && <Results game={game} onRematch={onRematch} onExit={onExit} campaign={campaign ? verdict : undefined} />}
+      {game.phase === 'over' && training && <div className="overlay results"><div className="modal">
+        <div className="init-kicker">Training complete</div>
+        <h1>{game.winner === ME ? 'Victory' : 'Defeat'}</h1>
+        <p>{game.winner === ME ? 'The rival Crown has fallen.' : 'Your last shard broke. Try a new plan in your next battle.'}</p>
+        <p>You broke {game.stats.shardsBroken[ME]} rival shards. Your rival broke {game.stats.shardsBroken[AI]}.</p>
+        <div className="btnrow center">
+          <button className="primary" onClick={() => finishTraining('arena')}>Play vs AI</button>
+          <button className="secondary" onClick={() => finishTraining('collection')}>Explore collection</button>
+          <button className="secondary" onClick={onExit}>Menu</button>
+        </div>
+      </div></div>}
+      {game.phase === 'over' && !training && <Results game={game} onRematch={onRematch} onExit={onExit} campaign={campaign ? verdict : undefined} />}
     </div>
   );
 }
