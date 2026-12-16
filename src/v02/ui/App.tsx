@@ -1,5 +1,7 @@
 import { Crest, Sigil, Wordmark } from './Regalia';
-import { portraitImage } from './cardart';
+import { useSoundtrack } from './audio';
+import { setSetting, useSettings } from '../settings';
+import { cardImage, portraitImage } from './cardart';
 import React, { useEffect, useState } from 'react';
 import { CARDS, DECKS, RULES_VERSION, STARTER_DECK_IDS } from '../content/cards';
 import type { DeckId } from '../content/cards';
@@ -47,6 +49,8 @@ export function App() {
   const [rivalPick, setRivalPick] = useState(0);
   const [rules, setRules] = useState(false);
   const [screen, setScreen] = useState<'menu' | 'arena' | 'shop' | 'collection' | 'decks' | 'campaign' | 'achievements' | 'challenges' | 'codex' | 'settings'>('menu');
+  useSoundtrack(!!match);
+  const { muted } = useSettings();
   const achBadge = useAchievementBadge();
   const chBadge = useChallengeBadge();
   // A pack opening interrupted by a refresh resumes where it left off.
@@ -108,7 +112,15 @@ export function App() {
   return (
     <Stage>
       <main className={duel ? 'court duel' : 'court home'}>
-        <div className="court-scene" key={mine} aria-hidden="true" style={{backgroundImage: `url("${cover(mine)}")`}} />
+        <div className="court-scene" aria-hidden="true" />
+        {DECKS[mine].set === 2 ?
+          <div className="showcase portraits" key={mine} aria-hidden="true">
+            {(mine === 'vault' ? ['gearwick', 'borin', 'atlas'] : ['nyx', 'morrow', 'unwritten']).map(id =>
+              <img key={id} src={portraitImage(id + '-3')} alt=""/>)}
+          </div> :
+          <div className="showcase" key={mine} aria-hidden="true">
+            {['', '-2', '-3'].map(rank => <img key={rank} src={cardImage(FACE[mine][0] + rank)} alt=""/>)}
+          </div>}
         <div className="court-sky" aria-hidden="true">
           {Array.from({length: 22}, (_,i) => <i key={i} style={{left: (35 + (i*37)%64)+'%', bottom: (i*17)%62+'%', animationDelay: -i*1.37+'s'}}/>)}
         </div>
@@ -118,6 +130,7 @@ export function App() {
               <Crest/> Arena of Ascension <Sigil name="next"/>
             </button>}
           <Wallet/>
+          <button className="court-link" aria-pressed={muted} onClick={() => setSetting('muted', !muted)}>{muted ? 'Sound off' : 'Sound on'}</button>
           <button className="court-link" onClick={() => setRules(true)}>How to play</button>
         </header>
         {!duel ? <>

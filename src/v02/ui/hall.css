@@ -1,0 +1,87 @@
+/* Use the full landscape at stage scale. Printed cards keep their own aspect ratio. */
+.court .court-scene { inset:0; background-image:url('/v02/arena-1440.webp'); animation:none }
+.court .court-sky { background:linear-gradient(90deg,#03111cf5 5%,#051625df 31%,transparent 66%),linear-gradient(#04111b66,transparent 42%,#03121de6 79%,#020d17) }
+.showcase { position:absolute; top:147px; left:1110px; pointer-events:none; animation:unveil .45s ease-out }
+.showcase img { position:absolute; width:286px; left:-143px; border-radius:4%; box-shadow:0 18px 36px #010916cc,0 0 0 1px #f9d790; transform:translate(-185px,36px) rotate(-14deg) }
+.showcase img:nth-child(2) { transform:translate(185px,36px) rotate(14deg) }
+.showcase img:last-child { transform:scale(1.07); box-shadow:0 15px 42px #050711cc,0 0 22px #ffe3a588 }
+.court-cast { width:760px; right:110px; bottom:148px; text-align:center }
+.court-faces { justify-content:center }
+.court-cast small { display:none }
+.duel .showcase { top:120px; transform:scale(.6) }
+.duel .court-sky { background:linear-gradient(90deg,#041421 12%,#031220df 35%,transparent 70%),linear-gradient(transparent 13%,#05142155 32%,#071522f5 50%,#041423 85%) }
+.hall.screen { --gold:#ffda91; --text:#f6f1e7; background:linear-gradient(115deg,#061623ed,#0c243be0 52%,#061624ca),url('/v02/arena-1440.webp') center/cover }
+.hall .screen-top { padding:18px 36px; min-height:94px; gap:24px; background:#05101dee; border-bottom:1px solid #d2ae6a96 }
+.hall .screen-top h2 { display:flex; align-items:center; gap:16px; font:600 34px var(--display); color:#ffe4aa }
+.hall .screen-top svg { color:#e4b666; width:34px; height:34px }
+.hall .btn:not(.gold),.hall .chip,.hall .cx-select,.hall input[type=search],.hall .deckrow,.hall .st-section,.hall .decklist-panel {
+  border:1px solid #829baa66; background:#091a2bef; color:#d6e6eb; border-radius:4px; font-family:var(--ui)
+}
+.hall .btn.gold { border-radius:4px; background:linear-gradient(#ffdf98,#d09a49); color:#1b1410 }
+.hall :is(.chip,.btn,.cx-select) { font-size:17px; padding:8px 15px }
+.hall .chip.on,.hall .pg-cat.on { color:#ffdf98; border-color:#d5ab69; background:linear-gradient(115deg,#12404a,#123048); box-shadow:inset 0 -2px #d5ab69 }
+.hall button:not(:disabled):hover { border-color:#ecc984; filter:brightness(1.18) }
+.hall input[type=search] { font-size:18px; padding:11px 16px; color-scheme:dark }
+.hall .section-h,.hall .st-section h3,.hall .cx-head h3 { font-family:var(--display); color:#ffdfa0 }
+.hall .screen-body { scrollbar-color:#9f8453 #05101d; scrollbar-width:thin }
+.hall-collection .screen-body { display:grid; grid-template-columns:295px 1fr; padding:0; overflow:hidden }
+.shelves { overflow:auto; padding:22px; background:#061421e6; border-right:1px solid #d8ad6355 }
+.shelves input,.shelves progress { width:100% }
+.shelves progress { height:9px; accent-color:#61dece; display:block }
+.shelves .coll-stats { display:block; font:600 17px var(--ui); color:#a6e7df; margin:14px 0 3px }
+.shelves h3 { margin:20px 0 7px; font:600 16px var(--display); color:#ffdfa4; letter-spacing:.09em }
+.shelves .chip { font-size:16px; padding:6px 9px; margin:0 4px 5px 0 }
+.clear-shelf { display:block; border:none; background:none; color:#a7ebe4; margin:12px 0; font:600 17px var(--ui) }
+.hall .coll-grid { overflow:auto; grid-template-columns:repeat(6,1fr); align-content:start; gap:25px 12px; padding:28px 22px }
+.hall .coll-grid .note { grid-column:1/-1 }
+.hall .coll-item .cnt { color:#ece0c4; font:600 16px var(--ui); margin-top:4px }
+.hall .coll-item.missing .foilcard img { filter:saturate(.5) brightness(.63) }
+.hall .coll-item.missing:hover .foilcard img { filter:none }
+.hall .cx-grid { grid-template-columns:repeat(6,1fr); gap:20px }
+.hall .cx-champ { isolation:isolate; overflow:hidden; position:relative; height:230px; justify-content:flex-end; padding:12px 5px 15px; border-radius:4px; background:#041320; border-color:#c7a26480 }
+.hall .cx-champ .cx-portrait { position:absolute; inset:0 0 auto; height:158px; width:100%; z-index:-1; border:none; border-radius:0; mask-image:linear-gradient(black 53%,transparent); transition:transform .4s }
+.hall .cx-champ:hover .cx-portrait { transform:scale(1.08) }
+.hall .cx-champ b { font:600 21px var(--display); text-shadow:0 2px 4px #000 }
+.hall .cx-champ small { color:#e2e9ec; font-size:16px }
+.hall .cx-meta { font-size:14px; color:color-mix(in srgb,var(--oc),white 40%) }
+.hall .cx-count { font-size:18px; color:var(--ice) }
+.hall .cx-head { padding:20px; background:#051320bc; border-left:3px solid var(--oc) }
+.build-from { width:272px; padding:0; border:1px solid #a38553; border-radius:5px; overflow:hidden; text-align:left; color:#9ee4db; font:600 16px var(--ui); background:#051423 }
+.build-from img { display:block; width:100%; height:141px; object-fit:cover; mask-image:linear-gradient(black 65%,transparent) }
+.build-from span { padding:10px 16px 20px; display:block }
+.build-from b { display:block; color:#ffdfa3; font:600 19px var(--display) }
+.hall .pg-rail { width:290px; gap:5px }
+.hall .pg-cat { background:#061523c9; border-radius:3px; font:600 17px var(--ui); padding:9px 13px }
+.hall .pg-ach,.hall .pg-champ,.hall .pg-ch { background:linear-gradient(110deg,#112d40f5,#061421fa); border-radius:4px; border-color:#85959e66 }
+.hall .pg-ach { min-height:143px; border-left:3px solid var(--r) }
+.hall .pg-ach.ready,.hall .pg-ch.ready,.hall .pg-champ.ready { border-color:#ffcf7e }
+.hall .pg-main p,.hall .pg-ch p { font-size:16px; color:#d4e1ea }
+.hall .pg-main h4,.hall .pg-ch h4 { font:600 19px var(--display); color:#ffe5aa }
+.hall .pg-bar { height:7px; background:#020d15 }
+.hall .pg-bar i { background:linear-gradient(90deg,#168888,#8af4e4) }
+.hall .pg-ch-body { gap:6px }
+.hall .pg-ch-row,.hall .pg-champs { flex:none }
+.hall .pg-ch { isolation:isolate; overflow:hidden; padding:20px; min-height:195px; border-top:2px solid #67c4bb }
+.hall .pg-ch.weekly { border-top-color:#edbd70 }
+.quest-art { position:absolute; inset:0 0 0 44%; z-index:-1; background:center/cover; mask-image:linear-gradient(90deg,transparent,#000b),linear-gradient(black,transparent 95%); mask-composite:intersect }
+.hall .pg-ch p { max-width:75% }
+.hall .pg-section h3 { font-size:26px }
+.hall .pg-section span,.hall .pg-section b { font-size:17px }
+.hall .pg-section:after { content:''; flex:1; height:1px; background:linear-gradient(90deg,#b9955c99,transparent) }
+.hall .st-section { background:#061523e8 }
+.sound-level { display:grid; grid-template-columns:120px 1fr 60px; align-items:center; gap:16px; margin:0 0 14px; font:600 18px var(--ui); accent-color:#81dfd6 }
+.sound-level output { text-align:right; color:#ffda91 }
+@media(prefers-reduced-motion:reduce) { .showcase { animation:none } .hall * { transition:none!important } }
+.reduce-motion .showcase { animation:none }
+.reduce-motion .hall * { transition:none!important }
+.showcase.portraits img { height:388px; width:248px; left:-124px; object-fit:cover; border:4px double #ecc979; border-radius:125px; background:#071726 }
+.hall .pg-main h4 { white-space:normal }
+.hall .cx-page { display:grid; grid-template-columns:660px 1fr; gap:0 42px; max-width:none }
+.hall .cx-page .cx-head { grid-column:1/-1 }
+.hall .cx-page article { padding:0 30px 25px; background:#061524cd }
+.hall .cx-lore { font-size:19px }
+.hall .cx-lore h4 { font:600 21px var(--display) }
+.hall-decks .coll-filters:has(.build-from) { justify-content:space-between }
+.build-from.blank { display:grid; align-content:center; justify-items:center; gap:20px; height:220px; border-style:dashed; color:#ffdc9d; font:600 20px var(--display) }
+.build-from.blank svg { width:50px; height:50px }
+.match .side-top .ghost { padding:8px 6px; white-space:nowrap }

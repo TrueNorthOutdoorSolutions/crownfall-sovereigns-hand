@@ -1,3 +1,4 @@
+import { Sigil } from '../Regalia';
 import React, { useMemo, useState } from 'react';
 import { CARDS, DECKS, STARTER_DECK_IDS, isChampionCard, isEdictCard } from '../../content/cards';
 import type { Rarity } from '../../content/printings';
@@ -5,7 +6,7 @@ import { ASCENSION_MAX, DECK_SIZE, checkDeck, fromStarter, registerDeck } from '
 import { RARITIES, RARITY_NAMES } from '../../economy/odds';
 import { copiesOfCard, deleteDeck, saveDeck, useProfile } from '../../economy/profile';
 import type { SavedDeck } from '../../economy/profile';
-import { PRINTINGS } from '../cardart';
+import { portraitImage, PRINTINGS } from '../cardart';
 import { FoilCard } from './FoilCard';
 import { Wallet } from './Shop';
 
@@ -34,8 +35,8 @@ export function Decks({ onBack, onPlay }: { onBack: () => void; onPlay: (deckId:
 
   if (!edit) {
     return (
-      <div className="screen">
-        <div className="screen-top"><button type="button" className="btn" onClick={onBack}>← Menu</button><h2>Decks</h2><div className="spacer" /><Wallet /></div>
+      <div className="screen hall hall-decks">
+        <div className="screen-top"><button type="button" className="btn" onClick={onBack}>← Menu</button><h2><Sigil name="decks"/>Decks</h2><div className="spacer" /><Wallet /></div>
         <div className="screen-body">
           <div className="section-h" style={{ marginTop: 0 }}>Your decks</div>
           <div className="decklist">
@@ -61,8 +62,11 @@ export function Decks({ onBack, onPlay }: { onBack: () => void; onPlay: (deckId:
           </div>
           <div className="section-h">New deck</div>
           <div className="coll-filters">
-            <button type="button" className="btn gold" onClick={() => setEdit({ id: newId(), name: 'New deck', main: [], ascension: [], updated: Date.now() })}>Empty deck</button>
-            {OPPONENTS.map((o) => <button type="button" key={o} className="btn" onClick={() => setEdit(fromStarter(o, newId()))}>Start from {DECKS[o].name}</button>)}
+            <button type="button" className="build-from blank" onClick={() => setEdit({ id: newId(), name: 'New deck', main: [], ascension: [], updated: Date.now() })}><Sigil name="decks"/>Empty deck</button>
+            {OPPONENTS.map((o) => <button type="button" key={o} className="build-from" onClick={() => setEdit(fromStarter(o, newId()))}>
+                <img alt="" src={portraitImage(DECKS[o].main.find(([id]) => isChampionCard(CARDS[id]))?.[0] ?? '')}/>
+                <span>Start from<b>{DECKS[o].name}</b></span>
+              </button>)}
           </div>
         </div>
       </div>
@@ -85,7 +89,7 @@ export function Decks({ onBack, onPlay }: { onBack: () => void; onPlay: (deckId:
   const pile = Object.entries(edit.ascension.reduce<Record<string, number>>((m, id) => ({ ...m, [id]: (m[id] ?? 0) + 1 }), {})) as [string, number][];
 
   return (
-    <div className="screen">
+    <div className="screen hall hall-decks">
       <div className="screen-top">
         <button type="button" className="btn" onClick={() => setEdit(null)}>← Decks</button>
         <input className="deckname" value={edit.name} onChange={(e) => setEdit({ ...edit, name: e.target.value })} aria-label="Deck name" maxLength={40} />

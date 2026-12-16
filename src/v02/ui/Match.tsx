@@ -12,6 +12,7 @@ import { Guide } from './Training';
 import { guidedAction, lesson, matchesMove } from './trainingPlan';
 import { CardFace, ChampionToken, GLOSSARY } from './cardview';
 import { humanize } from './text';
+import { announce, stopVoice } from './audio';
 import { AscendFx } from './AscendFx';
 import { cardBackUrl } from './cardart';
 import { getSettings, setSetting, useSettings } from '../settings';
@@ -67,6 +68,27 @@ export function Match({ decks, seed, onExit, onRematch, campaign, training, fini
     campaign.onResult(v.won);
     if (game.phase !== 'over') setGame({ ...game, phase: 'over', winner: 0, endReason: v.reason, pending: null, combat: null });
   }, [game, campaign, verdict.done]);
+  const heard = useRef(new Set<string>());
+  useEffect(() => {
+    announce('match.welcome.03', true);
+    return stopVoice;
+  }, []);
+  useEffect(() => {
+    if (game.phase === 'over') {
+      if (campaign && !verdict.done) return;
+      if (!heard.current.has('result')) {
+        heard.current.add('result');
+        const won = verdict.done ? verdict.won : game.winner === ME;
+        announce(won ? 'victory.02' : 'defeat.01', true);
+      }
+    } else if (game.players[ME].crown.length === 1 && !heard.current.has('danger')) {
+      heard.current.add('danger');
+      announce('player.low_health.01', true);
+    } else if (game.phase === 'battle' && game.active === ME && !heard.current.has('battle')) {
+      heard.current.add('battle');
+      announce('combat.begin.01');
+    }
+  }, [game, campaign, verdict]);
   // Progression (achievements / challenges): follow the player's field, record the match once when it ends.
   const tracked = useRef<FieldTracker>({});
   useEffect(() => { tracked.current = trackField(tracked.current, game, ME); }, [game]);
@@ -126,6 +148,7 @@ export function Match({ decks, seed, onExit, onRematch, campaign, training, fini
       if (champ) {
         setFlashUid(champ.uid);
         const f = champ.stack[champ.stack.length - 1];
+        if (champ.owner === ME && champion(f).star === 3 && game.phase !== 'over') announce('champion.three_star.01');
         if (getSettings().celebrations !== 'off') setFx({ key: asc.n, cardId: f, star: champion(f).star, mine: champ.owner === ME });
       }
     }
@@ -319,6 +342,7 @@ export function Match({ decks, seed, onExit, onRematch, campaign, training, fini
         <div className="side-top">
           <button type="button" className="ghost" onClick={() => setShowRules(true)}>Rules</button>
           <button type="button" className={`ghost ${fast ? 'on' : ''}`} onClick={() => { setFast(!fast); setSetting('speed', fast ? 'normal' : 'fast'); }}>{fast ? 'Speed: fast' : 'Speed: normal'}</button>
+          <button type="button" className="ghost" aria-pressed={settings.muted} onClick={() => setSetting('muted', !settings.muted)}>{settings.muted ? 'Unmute' : 'Mute'}</button>
           <button type="button" className="ghost" onClick={onExit}>Menu</button>
         </div>
         {coaching && !viewing && pend?.kind !== 'mulligan' && <Guide step={step} selected={!!expected && 'uid' in expected && selected === expected.uid} release={() => setGuided(false)} />}

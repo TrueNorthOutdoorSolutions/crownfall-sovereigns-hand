@@ -24,3 +24,6 @@ export const portraitImage = (cardId: string): string | undefined => {
   if (!p) return undefined;
   return /^\d{3}$/.test(p.no) ? `${import.meta.env.BASE_URL}v02/portraits/${p.no}.webp` : imgUrl(p);
 };
+
+/** Only request the trait images bundled with this build. */
+export const TRAIT_ICONS = new Set(['arcanist', 'ascendant', 'bruiser', 'commander', 'dawnforged', 'duelist', 'elemental', 'kingdom', 'mystic', 'ranger', 'vanguard', 'wildkin', 'wyrmblood']);

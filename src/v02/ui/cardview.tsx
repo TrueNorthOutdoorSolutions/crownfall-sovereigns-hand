@@ -3,7 +3,7 @@ import { CARDS, DECKS, ORIGIN_COLORS, isChampionCard, isEdictCard, isRelicCard }
 import type { Card, ChampionCard } from '../content/cards';
 import { guard, hasKeyword, might, top } from '../rules/engine';
 import type { ChampionInPlay, GameState } from '../rules/types';
-import { cardImage } from './cardart';
+import { cardImage, TRAIT_ICONS } from './cardart';
 import { cardText } from './text';
 
 export const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V'];
@@ -110,7 +110,7 @@ function ChampionFace({ c, size, live }: { c: ChampionCard; size: 'sm' | 'md' | 
         {asc && <span className="cf-ascband">{'★'.repeat(c.star)} Ascension</span>}
       </div>
       <div className="cf-tribe">
-        {[...c.line.origins, ...c.line.classes].map((t) => <img key={t} src={traitUrl(t)} alt="" title={cap(t)} onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />)}
+        {[...c.line.origins, ...c.line.classes].filter(t => TRAIT_ICONS.has(t)).map((t) => <img key={t} src={traitUrl(t)} alt="" title={cap(t)} onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />)}
         <span>Tier {ROMAN[c.line.tier]} · {c.line.origins.map(cap).join(' · ')} · {c.line.classes.map(cap).join(' · ')}</span>
       </div>
       <div className="cf-text">

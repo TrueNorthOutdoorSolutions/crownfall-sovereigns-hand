@@ -2,7 +2,7 @@
 @font-face{font-family:Hall;src:url('/v02/fonts/barlow-400.woff2') format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:Hall;src:url('/v02/fonts/barlow-600.woff2') format('woff2');font-weight:600;font-display:swap}
 @font-face{font-family:Hall;src:url('/v02/fonts/barlow-700.woff2') format('woff2');font-weight:700;font-display:swap}
-.court,.initiation,.match {
+.court,.initiation,.match,.hall {
   --display:Regal,Georgia,serif; --ui:Hall,system-ui,sans-serif; --num:var(--ui);
   --brass:#c9a563; --ice:#9febe4; --mist:#c1d3d9; --glass:#081726ef;
   --line:#957f584f; --muted:#b3c3ce; --faint:#94aebe;

@@ -1,4 +1,5 @@
 // Achievements screen (PROPOSED 2026-10-11). Renders inside the 1600×900 stage like Collection and Decks.
+import { Sigil } from '../Regalia';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useProfile } from '../../economy/profile';
 import { CATEGORY_INFO, CATEGORY_ORDER, RARITY_COLOR, RARITY_LABEL, describe, evaluate, roman } from '../../progress/achievements';
@@ -9,7 +10,7 @@ import { Wallet } from '../collect/Shop';
 import './progress.css';
 
 export const ribbonUrl = (file: string) => `${import.meta.env.BASE_URL}v02/ribbons/${file}.webp`;
-type Filter = AchievementCategory | 'all' | 'ready';
+type Filter = AchievementCategory | 'completed' | 'all' | 'ready';
 
 function Card({ st, onClaim }: { st: AchievementStatus; onClaim: (id: string) => void }) {
   const { def, value, done, claimable, pendingValor, next, secret } = st;
@@ -69,7 +70,7 @@ export function Achievements({ onBack }: { onBack: () => void }) {
   const [msg, setMsg] = useState<string | null>(null);
   useEffect(() => { if (!msg) return; const t = setTimeout(() => setMsg(null), 2600); return () => clearTimeout(t); }, [msg]);
 
-  const shown = ev.list.filter((s) => (filter === 'all' ? true : filter === 'ready' ? s.claimable > 0 : s.def.category === filter));
+  const shown = ev.list.filter((s) => (filter === 'completed' ? s.done === s.def.tiers.length : filter === 'all' ? true : filter === 'ready' ? s.claimable > 0 : s.def.category === filter));
   const counts = (c: AchievementCategory) => {
     const l = ev.list.filter((s) => s.def.category === c);
     return { done: l.filter((s) => s.done === s.def.tiers.length).length, total: l.length, ready: l.filter((s) => s.claimable > 0).length };
@@ -77,9 +78,9 @@ export function Achievements({ onBack }: { onBack: () => void }) {
   const claim = (id: string) => { const v = claimAchievement(id); if (v) setMsg(`Claimed ✧ ${v} Valor.`); };
 
   return (
-    <div className="screen pg-screen">
+    <div className="screen hall hall-achievements pg-screen">
       <div className="screen-top">
-        <button type="button" className="btn" onClick={onBack}>← Menu</button><h2>Achievements</h2><div className="spacer" />
+        <button type="button" className="btn" onClick={onBack}>← Menu</button><h2><Sigil name="achievements"/>Achievements</h2><div className="spacer" />
         <div className="pg-score"><b>{ev.score.toLocaleString()} / {ev.maxScore.toLocaleString()}</b><span>Achievement Score</span></div>
         <div className="pg-score"><b>{ev.titles.length}</b><span>Titles earned</span></div>
         <button type="button" className="btn gold" disabled={ev.claimable === 0} onClick={() => { const v = claimAllAchievements(); if (v) setMsg(`Claimed ✧ ${v} Valor.`); }}>
@@ -90,6 +91,7 @@ export function Achievements({ onBack }: { onBack: () => void }) {
         <nav className="pg-rail" aria-label="Achievement categories">
           <button type="button" className={`pg-cat ${filter === 'all' ? 'on' : ''}`} onClick={() => setFilter('all')}><i>✦</i><span>All</span><small>{ev.list.length}</small></button>
           <button type="button" className={`pg-cat ${filter === 'ready' ? 'on' : ''}`} onClick={() => setFilter('ready')}><i>✧</i><span>Ready to claim</span>{ev.claimable > 0 && <em>{ev.claimable}</em>}</button>
+          <button type="button" className={`pg-cat ${filter === 'completed' ? 'on' : ''}`} onClick={() => setFilter('completed')}><i>✓</i><span>Completed</span><small>{ev.list.filter(s => s.done === s.def.tiers.length).length}</small></button>
           {CATEGORY_ORDER.map((c) => {
             const n = counts(c);
             return (
@@ -99,7 +101,7 @@ export function Achievements({ onBack }: { onBack: () => void }) {
             );
           })}
         </nav>
-        <div className="pg-list">
+        <div className="pg-list" key={filter}>
           {shown.map((s) => <Card key={s.def.id} st={s} onClaim={claim} />)}
           {!shown.length && <div className="pg-empty">{filter === 'ready' ? 'Nothing to claim right now. Play a match, open a pack or clear a Bout.' : 'No achievements here yet.'}</div>}
         </div>

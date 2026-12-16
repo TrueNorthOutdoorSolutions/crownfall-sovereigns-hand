@@ -1,6 +1,8 @@
+import { Sigil } from '../Regalia';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ALL_LINES, ORIGIN_COLORS } from '../../content/cards';
 import type { ChampionLine } from '../../content/cards';
+import { TRAIT_ICONS, portraitImage } from '../cardart';
 import { CardFace, GLOSSARY, artUrl } from '../cardview';
 import { RulesModal } from '../Match';
 import { Wallet } from '../collect/Shop';
@@ -12,7 +14,7 @@ const LORE = import.meta.glob('../../../../prototype-v0.2/lore/champions/*.md', 
 const loreFile = (canonId: string) => Object.entries(LORE).find(([path]) => path.endsWith(`/${canonId}.md`))?.[1];
 
 const B = import.meta.env.BASE_URL;
-const TRAIT_ICONS = new Set(['arcanist', 'ascendant', 'bruiser', 'commander', 'dawnforged', 'duelist', 'elemental', 'kingdom', 'mystic', 'ranger', 'vanguard', 'wildkin', 'wyrmblood']);
+
 const nice = (s: string) => s.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
 const TIERS = [1, 2, 3, 4, 5] as const;
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V'];
@@ -37,9 +39,9 @@ export function Codex({ onBack }: { onBack: () => void }) {
   const [pick, setPick] = useState<string | null>(null);
   const [rules, setRules] = useState(false);
   return (
-    <div className="screen codex">
+    <div className="screen hall hall-codex codex">
       <div className="screen-top">
-        <button type="button" className="btn" onClick={pick ? () => setPick(null) : onBack}>{pick ? '← Codex' : '← Menu'}</button><h2>Codex</h2>
+        <button type="button" className="btn" onClick={pick ? () => setPick(null) : onBack}>{pick ? '← Codex' : '← Menu'}</button><h2><Sigil name="codex"/>Codex</h2>
         {!pick && <div className="cx-tabs">{(['champions', 'traits', 'rules'] as Tab[]).map((t) => <button type="button" key={t} className={`chip ${tab === t ? 'on' : ''}`} onClick={() => setTab(t)}>{t === 'champions' ? 'Champions' : t === 'traits' ? 'Origins & Classes' : 'Rules & Keywords'}</button>)}</div>}
         <div className="spacer" /><Wallet />
       </div>
@@ -52,13 +54,15 @@ export function Codex({ onBack }: { onBack: () => void }) {
 }
 
 function ChampionGrid({ onPick }: { onPick: (id: string) => void }) {
+  const [query, setQuery] = useState('');
   const [tier, setTier] = useState<number | 0>(0);
   const [origin, setOrigin] = useState('');
   const origins = useMemo(() => [...new Set(CHAMPIONS.flatMap((c) => c.s1.origins))].sort(), []);
-  const list = CHAMPIONS.filter((c) => (!tier || c.s1.tier === tier) && (!origin || c.s1.origins.includes(origin)));
+  const list = CHAMPIONS.filter((c) => (c.s1.name + ' ' + c.s1.title).toLowerCase().includes(query.trim().toLowerCase()) && (!tier || c.s1.tier === tier) && (!origin || c.s1.origins.includes(origin)));
   return (
     <>
       <div className="coll-filters">
+        <input type="search" placeholder="Champion or title" aria-label="Find a champion" value={query} onChange={e => setQuery(e.target.value)} />
         <button type="button" className={`chip ${tier === 0 ? 'on' : ''}`} onClick={() => setTier(0)}>All tiers</button>
         {TIERS.map((t) => <button type="button" key={t} className={`chip ${tier === t ? 'on' : ''}`} onClick={() => setTier(t)}>Tier {ROMAN[t]}</button>)}
         <span style={{ width: 16 }} />
@@ -69,9 +73,10 @@ function ChampionGrid({ onPick }: { onPick: (id: string) => void }) {
         <span className="cx-count">{list.length} of {CHAMPIONS.length} champions</span>
       </div>
       <div className="cx-grid">
+        {!list.length && <p>No champions match these filters.</p>}
         {list.map((c) => (
           <button type="button" key={c.id} className="cx-champ" onClick={() => onPick(c.id)} style={{ ['--oc' as string]: ORIGIN_COLORS[c.s1.origins[0]] ?? '#c9a24a' }}>
-            <span className="cx-portrait" style={{ backgroundImage: `url(${artUrl(c.id, 1)})` }} />
+            <span className="cx-portrait" style={{ backgroundImage: `url(${portraitImage(c.id) ?? artUrl(c.id, 1)})` }} />
             <b>{c.s1.name}</b><small>{c.s1.title}</small>
             <span className="cx-meta">Tier {ROMAN[c.s1.tier]} · {c.s1.origins.map(nice).join(' / ')}</span>
           </button>
@@ -94,7 +99,7 @@ function ChampionPage({ id }: { id: string }) {
   return (
     <div className="cx-page">
       <header className="cx-head" style={{ ['--oc' as string]: ORIGIN_COLORS[c.s1.origins[0]] ?? '#c9a24a' }}>
-        <span className="cx-portrait big" style={{ backgroundImage: `url(${artUrl(c.id, 3)})` }} />
+        <span className="cx-portrait big" style={{ backgroundImage: `url(${portraitImage(c.id + '-3') ?? artUrl(c.id, 3)})` }} />
         <div>
           <h3>{c.s1.name}</h3><div className="cx-title">{c.s1.title}</div>
           <div className="cx-tags">
@@ -105,14 +110,18 @@ function ChampionPage({ id }: { id: string }) {
           </div>
         </div>
       </header>
+      <section>
       <div className="section-h">The Shattered Crown · Set 1</div>
       <div className="cx-cards">{ids(c.s1).map((cid) => <CardFace key={cid} id={cid} size="md" />)}</div>
       {c.s2 && <>
         <div className="section-h">Beneath the Arena · Set 2 <small className="cx-note">{c.s2.title}</small></div>
         <div className="cx-cards">{ids(c.s2).map((cid) => <CardFace key={cid} id={cid} size="md" />)}</div>
       </>}
+      </section>
+      <article>
       <div className="section-h">Story</div>
       {lore === null ? <p className="note">Opening the archive…</p> : lore ? <Lore text={lore} /> : <p className="note">This champion's story has not been written yet.</p>}
+      </article>
     </div>
   );
 }

@@ -1,3 +1,5 @@
+import { announce } from '../audio';
+import { Sigil } from '../Regalia';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { CARDS, RULES_VERSION, isChampionCard } from '../../content/cards';
 import { FINISH_NAMES } from '../../economy/odds';
@@ -20,8 +22,8 @@ export function Settings({ onBack }: { onBack: () => void }) {
   const cleared = Object.keys(profile.campaign ?? {}).length;
 
   return (
-    <div className="screen settings">
-      <div className="screen-top"><button type="button" className="btn" onClick={onBack}>← Menu</button><h2>Settings</h2><div className="spacer" /><Wallet /></div>
+    <div className="screen hall hall-settings settings">
+      <div className="screen-top"><button type="button" className="btn" onClick={onBack}>← Menu</button><h2><Sigil name="settings"/>Settings</h2><div className="spacer" /><Wallet /></div>
       <div className="screen-body">
         <div className="st-cols">
           <div>
@@ -45,7 +47,15 @@ export function Settings({ onBack }: { onBack: () => void }) {
               </Row>
             </Section>
             <Section title="Sound">
-              <p className="st-note">Voice-overs, music and sound effects arrive with the recorded voice pack. Their volume controls will appear here.</p>
+              <Row label="Sound" help="Music and Arena Announcer">
+                <Switch on={!s.muted} onChange={(v) => setSetting('muted', !v)} label="Sound" />
+              </Row>
+              {(['music', 'voice'] as const).map(key => <label key={key} className="sound-level">
+                {key === 'music' ? 'Music' : 'Announcer'}
+                <input type="range" min="0" max="100" value={s[key]} disabled={s.muted} onChange={e => setSetting(key, Number(e.target.value))}/>
+                <output>{s[key]}%</output>
+              </label>)}
+              <button className="btn" disabled={s.muted || !s.voice} onClick={() => announce('match.welcome.03', true)}>Hear announcer</button>
             </Section>
           </div>
           <div>

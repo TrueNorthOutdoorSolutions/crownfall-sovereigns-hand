@@ -1,10 +1,12 @@
 // Challenges screen (PROPOSED 2026-10-11): 3 daily + 3 weekly challenges, one reroll a day, and the permanent
 // Champion Challenges for the Tier V legends. Renders inside the 1600×900 stage like Collection and Decks.
+import { Sigil } from '../Regalia';
 import React, { useEffect, useState } from 'react';
 import { CHAMPION_CHALLENGES, activeChallenges, challengeText, championTiersDone, championValue } from '../../progress/challenges';
 import type { ActiveChallenge } from '../../progress/challenges';
 import { canReroll, claimChallenge, claimChampionChallenge, rerollChallenge } from '../../progress/claim';
 import { useProgress } from '../../progress/stats';
+import { portraitImage } from '../cardart';
 import { artUrl } from '../cardview';
 import { Wallet } from '../collect/Shop';
 import './progress.css';
@@ -35,11 +37,13 @@ export function Challenges({ onBack }: { onBack: () => void }) {
   const daily = active.filter((a) => a.def.category === 'daily'), weekly = active.filter((a) => a.def.category === 'weekly');
   const rerollOk = canReroll(now);
 
-  const card = (a: ActiveChallenge) => {
+  const card = (a: ActiveChallenge, index: number) => {
+    const art = (a.def.category === 'daily' ? ['rowan', 'kael', 'fen'] : ['sol', 'aurex', 'noctara'])[index];
     const prog = Math.min(p.ch.progress[a.instance] ?? 0, a.def.target);
     const claimed = !!p.ch.claimed[a.instance], ready = !claimed && prog >= a.def.target;
     return (
       <div key={a.instance} className={`pg-ch ${a.def.category} ${ready ? 'ready' : ''} ${claimed ? 'claimed' : ''}`}>
+        <div className="quest-art" aria-hidden="true" style={{backgroundImage: `url("${portraitImage(art + '-3') ?? artUrl(art, 3)}")`}}/>
         <h4>{a.def.name}</h4>
         <p>{challengeText(a.def.desc, a.def.target)}</p>
         <div className="pg-barline">
@@ -58,9 +62,9 @@ export function Challenges({ onBack }: { onBack: () => void }) {
   };
 
   return (
-    <div className="screen pg-screen">
+    <div className="screen hall hall-challenges pg-screen">
       <div className="screen-top">
-        <button type="button" className="btn" onClick={onBack}>← Menu</button><h2>Challenges</h2><div className="spacer" />
+        <button type="button" className="btn" onClick={onBack}>← Menu</button><h2><Sigil name="challenges"/>Challenges</h2><div className="spacer" />
         <div className="pg-score"><b>{rerollOk ? '1' : '0'}</b><span>Reroll left today</span></div>
         <Wallet />
       </div>
