@@ -4,7 +4,8 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ALL_LINES, ORIGIN_COLORS } from '../../content/cards';
 import type { ChampionLine } from '../../content/cards';
 import { TRAIT_ICONS, portraitImage } from '../cardart';
-import { CardFace, GLOSSARY, artUrl } from '../cardview';
+import { CardShelf } from '../CardReader';
+import { GLOSSARY, artUrl } from '../cardview';
 import { RulesModal } from '../Match';
 import { Wallet } from '../collect/Shop';
 import './codex.css';
@@ -115,10 +116,10 @@ function ChampionPage({ id }: { id: string }) {
       </header>
       <section>
       <div className="section-h">The Shattered Crown · Set 1</div>
-      <div className="cx-cards">{ids(c.s1).map((cid) => <CardFace key={cid} id={cid} size="md" />)}</div>
+      <div className="cx-cards"><CardShelf ids={ids(c.s1)} label="Set 1" size="md"/></div>
       {c.s2 && <>
         <div className="section-h">Beneath the Arena · Set 2 preview <small className="cx-note">{c.s2.title}</small></div>
-        <div className="cx-cards">{ids(c.s2).map((cid) => <CardFace key={cid} id={cid} size="md" />)}</div>
+        <div className="cx-cards"><CardShelf ids={ids(c.s2)} label="Set 2" size="md"/></div>
       </>}
       </section>
       <article>

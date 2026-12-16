@@ -2,7 +2,7 @@ import { checkpoint, type Resume, type Ticket } from './session';
 import { DEV_TOOLS } from '../devtools';
 import { Crest, Sigil } from './Regalia';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { CARDS, DECKS, champion, isChampionCard, isSpellCard } from '../content/cards';
+import { CARDS, DECKS, champion, isChampionCard } from '../content/cards';
 import {
   actor, apply, ascendBlockReason, newGame, legalActions, zonesFor, attackBlockReason, canAttack, canBlock, findChampion, guard, handPlayability, might, nextAscension,
   predictClash, round, top, SCHEME_ZONES, unblockedShards,
@@ -11,7 +11,9 @@ import type { Action, ChampionInPlay, GameState, LogEntry, PlayerIndex } from '.
 import { chooseAction } from '../ai/bot';
 import { Guide } from './Training';
 import { guidedAction, lesson, matchesMove } from './trainingPlan';
+import { CardReader, CardShelf, KeywordHelp } from './CardReader';
 import { CardFace, ChampionToken, GLOSSARY } from './cardview';
+import { eventText, ReviewButton } from './MatchReview';
 import { humanize } from './text';
 import { announce, stopVoice } from './audio';
 import { AscendFx } from './AscendFx';
@@ -31,10 +33,26 @@ const champLabel = (c: ChampionInPlay) => `${top(c).name} ${'★'.repeat(top(c).
 
 type Inspect = { kind: 'card'; id: string; live?: { might: number; guard: number } } | null;
 
-function predictionText(s: GameState, a: ChampionInPlay, d: ChampionInPlay, blocking = false) {
-  const r = predictClash(s, a, d, { blocking });
-  return `${champLabel(a)} ⚔${r.am} vs ${champLabel(d)} ⛨${r.dg} → ${r.defenderFalls ? `${top(d).name} falls` : d.shield && r.am >= r.dg ? `${top(d).name}'s Shield breaks` : `${top(d).name} holds`}. `
-    + `${top(d).name} ⚔${r.dm} vs ⛨${r.ag} → ${r.attackerFalls ? `${top(a).name} falls` : r.ambush && r.defenderFalls ? `no strike back (Ambush)` : a.shield && r.dm > 0 && r.dm >= r.ag ? `${top(a).name}'s Shield breaks` : `${top(a).name} holds`}.`;
+function Forecast({ game, attacker, defender, blocking = false }: {
+  game: GameState; attacker: ChampionInPlay; defender: ChampionInPlay; blocking?: boolean;
+}) {
+  const r = predictClash(game, attacker, defender, { blocking });
+  const ambushed = r.ambush && r.defenderFalls;
+  const row = (unit: ChampionInPlay, falls: boolean, hit: number, defense: number, stopped = false) => {
+    const shield = unit.shield && !stopped && hit > 0 && hit >= defense;
+    const outcome = falls ? 'Falls' : shield ? 'Shield breaks' : 'Survives';
+    const detail = stopped ? 'Ambush prevents the return strike' : `${hit} Might vs ${defense} Guard`;
+    return <span title={detail}>
+      <span>{unit.owner === ME ? 'You' : 'Rival'} · {top(unit).name}</span>
+      <em className={falls ? 'falls' : shield ? 'shield' : ''}>{outcome}</em>
+    </span>;
+  };
+  const att = row(attacker, r.attackerFalls, r.dm, r.ag, ambushed);
+  const def = row(defender, r.defenderFalls, r.am, r.dg);
+  return <span className="forecast" aria-label="Predicted outcome">
+    {attacker.owner === ME ? <>{att}{def}</> : <>{def}{att}</>}
+    {ambushed && <small>Ambush prevents a return strike.</small>}
+  </span>;
 }
 
 function phaseHint(s: GameState): string {
@@ -467,21 +485,16 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
         const leaveGuide = !!action && !followsGuide(action);
         const verb = prompt ? prompt.label : !pl?.action ? null : pl.action === 'deploy' ? 'Deploy to the field' : pl.action === 'cast' ? `Cast ${c.name}` : pl.action === 'setScheme' ? 'Set face-down in a Scheme Zone' : pl.action === 'equip' ? 'Attach to a champion…' : 'Proclaim this Edict';
         return (
-          <div className="overlay" onClick={() => setViewing(null)}>
-            <div className="card-view" role="dialog" aria-label={c.name} onClick={(e) => e.stopPropagation()}>
-              <CardFace id={viewing.id} size="lg" live={viewing.live} />
-              <div className="cv-side">
-                <h2>{c.name}</h2>
-                <KeywordHelp id={viewing.id} />
-                {pl && <p className={`cv-reason ${action ? 'ok' : ''}`}>{prompt?.reason ?? pl.reason}</p>}
-                {leaveGuide && <p className="cv-guide">This play ends the hints. You’ll keep playing the same match.</p>}
-                <div className="cv-btns">
-                  {verb && i !== undefined && <button type="button" className={leaveGuide ? 'secondary' : 'primary'} onClick={() => playViewed(i, leaveGuide)}>{leaveGuide ? verb + ' · Leave guide' : verb}</button>}
-                  <button type="button" className="secondary" onClick={() => setViewing(null)}>{leaveGuide ? 'Back to training' : verb && !prompt ? 'Keep in hand' : 'Close'}</button>
-                </div>
-              </div>
-            </div>
-          </div>
+          <CardReader id={c.id} live={viewing.live} onClose={() => setViewing(null)}
+            browse={i !== undefined && !pend ? { index: i, length: me.hand.length, label: 'Your hand',
+              select: index => setViewing({ id: me.hand[index], handIndex: index }) } : undefined}
+            closeLabel={leaveGuide ? 'Back to training' : verb && !prompt ? 'Keep in hand' : 'Close'}>
+            {pl && <p className={`cv-reason ${action ? 'ok' : ''}`}>{prompt?.reason ?? pl.reason}</p>}
+            {leaveGuide && <p className="cv-guide">This play ends the hints. You’ll keep playing the same match.</p>}
+            {verb && i !== undefined && <div className="cv-btns">
+              <button type="button" className={leaveGuide ? 'secondary' : 'primary'} onClick={() => playViewed(i, leaveGuide)}>{leaveGuide ? verb + ' · Leave guide' : verb}</button>
+            </div>}
+          </CardReader>
         );
       })()}
       {!viewing && !showRules && !view && inspect && <div className="inspector"><CardFace id={inspect.id} size="lg" live={inspect.live} /><KeywordHelp id={inspect.id} /></div>}
@@ -508,7 +521,8 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
             {campaign && <p className="deal-goal">{objectiveText(campaign.objective)}</p>}
             {coaching && <p>Break all five rival shards to win. Keep this hand to follow the gold highlights.</p>}
             <p>{game.first === ME ? 'You go first (no draw on your first turn).' : 'Your rival goes first. You start with 6 cards and +1 Command on your first turn.'} {!coaching && 'You may shuffle this hand back and draw the same number once.'}</p>
-            <div className="mull-hand">{me.hand.map((id, i) => <CardFace key={i} id={id} size="sm" />)}</div>
+            <small className="deal-tip">Select any card to read it before deciding.</small>
+            <div className="mull-hand"><CardShelf ids={me.hand} label="Opening hand"/></div>
             <div className="btnrow center"><button type="button" className="primary" onClick={() => act({ type: 'mulligan', redraw: false })}>Keep hand</button>
               {coaching ? <button className="secondary" onClick={() => { checkpoint(ticket, { actions: [], step, guided }, true); onExit(); }}>Skip training</button> : <button type="button" className="secondary" onClick={() => act({ type: 'mulligan', redraw: true })}>Redraw</button>}</div>
           </div>
@@ -521,6 +535,7 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
         <h1>{game.winner === ME ? 'Victory' : 'Defeat'}</h1>
         <p>{game.winner === ME ? 'The rival Crown has fallen.' : 'Your last shard broke. Try a new plan in your next battle.'}</p>
         <p>You broke {game.stats.shardsBroken[ME]} rival shards. Your rival broke {game.stats.shardsBroken[AI]}.</p>
+        <ReviewButton game={game}/>
         <div className="btnrow center">
           <button className="primary" onClick={() => finishTraining('arena')}>Play vs AI</button>
           <button className="secondary" onClick={() => finishTraining('collection')}>Explore collection</button>
@@ -606,11 +621,12 @@ function SelectedPanel({ game, c, act, onAttackCrown, onClear, onView }: { game:
         <div className="targets">
           <button type="button" className="tgt" onClick={onAttackCrown}>
             <b>Attack the Crown</b>
-            <span>{blockers.length ? `Rival can block with ${blockers.map(champLabel).join(', ')}.` : `No ready blocker: ${loss} shard${loss > 1 ? 's' : ''} will break (unless a Scheme answers).`}</span>
+            <span>{loss} shard{loss === 1 ? '' : 's'} at risk if unblocked. {blockers.length ? `Can block with ${blockers.map(champLabel).join(', ')}.` : 'No ready blocker. A response can still stop this attack.'}</span>
           </button>
+          {!!them.field.length && <small className="forecast-caption">Predictions before responses</small>}
           {them.field.map((t) => (
             <button type="button" key={t.uid} className="tgt" onClick={() => act({ type: 'attack', uid: c.uid, target: t.uid })}>
-              <b>Attack {champLabel(t)}{t.exhausted ? ' (sideways)' : ''}</b><span>{predictionText(game, c, t)}</span>
+              <b>Attack {champLabel(t)}{t.exhausted ? ' (sideways)' : ''}</b><Forecast game={game} attacker={c} defender={t}/>
             </button>
           ))}
         </div>
@@ -637,8 +653,8 @@ function DecisionPanel({ game, pend, act, setInspect }: { game: GameState; pend:
   const def = game.combat?.defender != null ? findChampion(game, game.combat.defender) : null;
   const context = att ? (
     <p className="ctx">{`${att.owner === ME ? 'Your' : "Rival's"} ${champLabel(att)} (⚔${might(game, att)} ⛨${guard(game, att)}) is attacking `}
-      {def ? `${def.owner === ME ? 'your' : 'their'} ${champLabel(def)} (⚔${might(game, def)} ⛨${guard(game, def)}).` : game.combat?.target === 'crown' ? 'your Crown.' : '.'}
-      {att && def && <><br /><span className="pred">Right now: {predictionText(game, att, def)}</span></>}
+      {def ? `${def.owner === ME ? 'your' : 'their'} ${champLabel(def)} (⚔${might(game, def)} ⛨${guard(game, def)}).` : game.combat?.target === 'crown' ? (att.owner === ME ? 'the rival Crown.' : 'your Crown.') : '.'}
+      {att && def && <Forecast game={game} attacker={att} defender={def} blocking={game.combat?.target === 'crown'}/>}
     </p>
   ) : null;
   switch (pend.kind) {
@@ -649,9 +665,10 @@ function DecisionPanel({ game, pend, act, setInspect }: { game: GameState; pend:
         <div className="decision">
           <h3>Block?</h3>{context}
           <div className="block-outcome"><Sigil name="challenges"/> A block protects every shard, even if your champion falls.</div>
+          <small className="forecast-caption">Predictions before responses</small>
           {pend.options.map((uid) => {
             const b = findChampion(game, uid)!;
-            return <button type="button" key={uid} className="opt" onClick={() => act({ type: 'block', uid })}><b>Block with {champLabel(b)}</b><span>{predictionText(game, a, b, true)}</span></button>;
+            return <button type="button" key={uid} className="opt" onClick={() => act({ type: 'block', uid })}><b>Block with {champLabel(b)}</b><Forecast game={game} attacker={a} defender={b} blocking/></button>;
           })}
           <button type="button" className="opt warn" onClick={() => act({ type: 'block', uid: null })}><b>Don't block</b><span>{`${loss} shard${loss === 1 ? '' : 's'} will break unless you respond.`}</span></button>
         </div>
@@ -696,25 +713,12 @@ function DecisionPanel({ game, pend, act, setInspect }: { game: GameState; pend:
   }
 }
 
-function KeywordHelp({ id }: { id: string }) {
-  const c = CARDS[id];
-  const words = new Set<string>();
-  if (isChampionCard(c)) c.keywords.forEach((k) => words.add(k));
-  for (const k of Object.keys(GLOSSARY)) if (c.text.includes(k)) words.add(k);
-  if (isSpellCard(c) && c.shardfall) words.add('Shardfall');
-  if (isSpellCard(c) && c.swift) words.add('Swift');
-  if (c.kind === 'relic') { words.add('Relic'); (c.keywords ?? []).forEach((k) => GLOSSARY[k] && words.add(k)); }
-  if (c.kind === 'edict') words.add('Edict');
-  if (!words.size) return null;
-  return <dl className="kwhelp">{[...words].map((w) => <React.Fragment key={w}><dt>{w}</dt><dd>{GLOSSARY[w]}</dd></React.Fragment>)}</dl>;
-}
-
 function LogPanel({ log }: { log: LogEntry[] }) {
   const items = log.slice(-60).reverse();
   return (
     <div className="log" aria-live="polite">
       <h4>Battle log</h4>
-      <ol>{items.map((e) => <li key={e.n} className={`k-${e.kind} ${e.player === ME ? 'me' : e.player === AI ? 'ai' : ''}`}>{humanize(e.text)}</li>)}</ol>
+      <ol>{items.map((e) => <li key={e.n} className={`k-${e.kind} ${e.player === ME ? 'me' : e.player === AI ? 'ai' : ''}`}>{eventText(e)}</li>)}</ol>
     </div>
   );
 }
@@ -727,7 +731,7 @@ function PileView({ game, view, onClose }: { game: GameState; view: 'myFallen' |
       <div className="modal wide" onClick={(e) => e.stopPropagation()}>
         <h2>{title}</h2>
         {view === 'myAsc' && <p>These forms are never drawn. Ascend a champion that was on the field when your turn began: pay its ↑ cost, place the next form on top, and turn it sideways.</p>}
-        <div className="pile">{ids.length ? ids.map((id, i) => <CardFace key={i} id={id} size="sm" />) : <p>Empty.</p>}</div>
+        <div className="pile">{ids.length ? <CardShelf ids={ids} label={title}/> : <p>Empty.</p>}</div>
         <div className="btnrow center"><button type="button" className="secondary" onClick={onClose}>Close</button></div>
       </div>
     </div>
@@ -774,7 +778,7 @@ function rewardOnce(seed: number, won: boolean) {
 function Results({ game, onRematch, onExit, campaign }: { game: GameState; onRematch: (swap: boolean) => void; onExit: () => void; campaign?: Verdict }) {
   const won = campaign?.done ? campaign.won : game.winner === ME;
   const reason = humanize(game.endReason ?? '');
-  const lastClashes = game.log.filter((e) => e.kind === 'shard' || e.kind === 'ascend' || e.kind === 'scheme').slice(-5);
+  const lastMoves = game.log.filter(e => ['attack', 'clash', 'scheme', 'shard', 'ascend'].includes(e.kind) || (e.kind === 'effect' && e.text.includes('(clash)'))).slice(-5);
   const [reward] = useState(() => (campaign ? null : rewardOnce(game.seed, won)));
   return (
     <div className="overlay results">
@@ -789,8 +793,11 @@ function Results({ game, onRematch, onExit, campaign }: { game: GameState; onRem
           <div><b>{game.stats.schemes[ME]}</b><span>Schemes you sprang</span></div>
         </div>
         {reward && <div className="valor-reward" aria-label="Valor earned"><b>+{reward.total} ✧ Valor</b>{reward.lines.map(([l, n]) => <span key={l}>{l} +{n}</span>)}</div>}
-        <h3>How it ended</h3>
-        <ol className="res-log">{lastClashes.map((e) => <li key={e.n}>{humanize(e.text)}</li>)}</ol>
+        {!!lastMoves.length && <>
+          <h3>Last moves</h3>
+          <ol className="res-log">{lastMoves.map(e => <li key={e.n}>{eventText(e)}</li>)}</ol>
+        </>}
+        <ReviewButton game={game}/>
         <div className="btnrow center">
           {campaign ? <>
             <button type="button" className="primary big" onClick={onExit}>{won ? 'Continue' : 'Back to the campaign'}</button>
@@ -801,7 +808,7 @@ function Results({ game, onRematch, onExit, campaign }: { game: GameState; onRem
             <button type="button" className="secondary" onClick={onExit}>Menu</button>
           </>}
         </div>
-        <p className="note">Seed {game.seed} · rules {game.rulesVersion}</p>
+        {DEV_TOOLS && <p className="note">Seed {game.seed} · rules {game.rulesVersion}</p>}
       </div>
     </div>
   );

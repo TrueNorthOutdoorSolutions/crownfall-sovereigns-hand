@@ -11,7 +11,8 @@ const VERBS: Record<string, string> = {
 
 export function humanize(text: string): string {
   return text
-    .replace(/\bP1's\b/g, 'Your')
+    .replace(/^P1's Crown Shard breaks.*$/, line => line.replace('returns to their hand', 'returns to your hand'))
+    .replace(/\bP1's\b/g, (match, index: number) => index && !/[.!?] $/.test(text.slice(0,index)) ? 'your' : 'Your')
     .replace(/\bP2's\b/g, "Rival's")
     .replace(/\bP2\b/g, 'Rival')
     .split(/(?<=[.:!]) /)
