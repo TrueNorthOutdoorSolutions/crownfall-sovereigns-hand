@@ -265,13 +265,13 @@ function runItem(s: GameState, item: QueueItem) {
   }
 }
 
-function breakShard(s: GameState, player: PlayerIndex, reason: 'attack' | 'breakthrough' | 'stall' | 'deckout' | 'sacrifice') {
+function breakShard(s: GameState, player: PlayerIndex, reason: 'attack' | 'stall' | 'deckout' | 'sacrifice') {
   const pl = s.players[player];
   const c = pl.crown.pop();
   if (c === undefined) return;
   pl.hand.push(c);
-  if (reason === 'attack' || reason === 'breakthrough') s.stats.shardsBroken[rival(player)]++;
-  const why = { attack: 'an unblocked attack', breakthrough: 'Breakthrough', stall: 'the round-10 rule', deckout: 'an empty deck', sacrifice: 'a Void sacrifice' }[reason];
+  if (reason === 'attack') s.stats.shardsBroken[rival(player)]++;
+  const why = { attack: 'an unblocked attack', stall: 'the round-10 rule', deckout: 'an empty deck', sacrifice: 'a Void sacrifice' }[reason];
   log(s, 'shard', `${P(player)}'s Crown Shard breaks (${why}). ${pl.crown.length} left. It returns to their hand: ${CARDS[c].name}.`, player);
   if (!pl.crown.length) {
     gameOver(s, rival(player), reason === 'stall' || reason === 'deckout' || reason === 'sacrifice'
@@ -279,7 +279,7 @@ function breakShard(s: GameState, player: PlayerIndex, reason: 'attack' | 'break
     return;
   }
   const rule = edictRule(s);
-  if (rule.attackShardCommand && (reason === 'attack' || reason === 'breakthrough') && s.bannerTurn !== s.turn) {
+  if (rule.attackShardCommand && reason === 'attack' && s.bannerTurn !== s.turn) {
     s.bannerTurn = s.turn;
     s.players[rival(player)].command += 1;
     log(s, 'effect', `War Banners: ${P(rival(player))} gains 1 Command for breaking a shard.`, rival(player));
@@ -845,15 +845,20 @@ function stepCombat(s: GameState) {
   }
 }
 
+/** Unblocked damage, including the Blade bonus and the Heart cap. Shared with combat previews. */
+export function unblockedShards(s: GameState, att: ChampionInPlay): number {
+  const defenders = s.players[rival(att.owner)].field;
+  return Math.min(top(att).crown + (relicOf(att)?.extraCrown ?? 0), ...defenders.map(c => relicOf(c)?.crownCap ?? Infinity));
+}
+
 function resolveClash(s: GameState, att: ChampionInPlay) {
   const cbt = s.combat!;
   const q = rival(cbt.attackerOwner);
   const def = cbt.defender !== null ? findChampion(s, cbt.defender) : null;
   if (!def) {
-    if (cbt.target === 'crown') {
-      // Fallen King's Blade adds shards; Titan's Last Heart caps them (the cap wins).
-      const cap = Math.min(Infinity, ...s.players[q].field.map((c) => relicOf(c)?.crownCap ?? Infinity));
-      const n = Math.min(cap, top(att).crown + (relicOf(att)?.extraCrown ?? 0));
+    // A declared block still counts if a response removes the blocker before the clash.
+    if (cbt.target === 'crown' && cbt.defender === null) {
+      const n = unblockedShards(s, att);
       log(s, 'clash', `${champName(att)} is unblocked and strikes ${P(q)}'s Crown: ${n} shard${n > 1 ? 's' : ''} break${n > 1 ? '' : 's'}.`, att.owner);
       for (let k = 0; k < n; k++) s.queue.push({ kind: 'breakShard', player: q, reason: 'attack' });
     }
@@ -861,10 +866,10 @@ function resolveClash(s: GameState, att: ChampionInPlay) {
   }
   const am = might(s, att), ag = guard(s, att), dm = might(s, def), dg = guard(s, def);
   const ambush = hasKeyword(att, 'Ambush') && cbt.target !== 'crown' && cbt.targetWasExhausted;
-  let dDies = am > 0 && am >= dg;
+  const dDies = am > 0 && am >= dg;
   let aDies = dm > 0 && dm >= ag;
   const notes: string[] = [];
-  const report: ClashReport = { n: s.log.length + 1, attacker: champName(att), defender: champName(def), attackerMight: am, attackerGuard: ag,
+  const report: ClashReport = { blocked: cbt.target === 'crown', n: s.log.length + 1, attacker: champName(att), defender: champName(def), attackerMight: am, attackerGuard: ag,
     defenderMight: dm, defenderGuard: dg, attackerDefeated: false, defenderDefeated: false, notes };
   log(s, 'clash', `Clash: ${champName(att)} Might ${am} vs ${champName(def)} Guard ${dg} → ${dDies ? `${champName(def)} falls` : `${champName(def)} holds`}; `
     + `${champName(def)} Might ${dm} vs ${champName(att)} Guard ${ag} → ${aDies ? `${champName(att)} falls` : `${champName(att)} holds`}.`, att.owner);
@@ -881,14 +886,9 @@ function resolveClash(s: GameState, att: ChampionInPlay) {
   if (dDies && !dGone) notes.push(`${report.defender}'s Shield saved it.`);
   if (aDies && !report.attackerDefeated && !(ambush && dGone)) notes.push(`${report.attacker}'s Shield saved it.`);
   report.defenderDefeated = dGone;
-  dDies = dGone;
   const attAlive = s.players[att.owner].field.includes(att);
   if (dGone && attAlive) queueEffects(s, triggers(att, 'defeats'), { controller: att.owner, source: att.stack[att.stack.length - 1], self: att.uid });
-  if (dGone && attAlive && cbt.target === 'crown') {
-    notes.push('Breakthrough: 1 shard breaks.');
-    log(s, 'clash', `Breakthrough: ${report.attacker} beat its blocker and survived, so 1 shard breaks.`, att.owner);
-    s.queue.push({ kind: 'breakShard', player: q, reason: 'breakthrough' });
-  }
+  if (cbt.target === 'crown') log(s, 'clash', `${report.defender} blocked the attack. The Crown is safe.`, q);
   s.lastClash = report;
 }
 

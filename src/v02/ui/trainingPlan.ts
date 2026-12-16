@@ -4,7 +4,7 @@ import type { Action, GameState } from '../rules/types';
 // A normal Banner vs Ember shuffle. The match always runs through apply.
 // PROPOSED announcer copy. Card names and faces come from the catalogue.
 export const TRAINING_SEED = 565;
-type Beat = { side: 0 | 1; move: Action['type']; optional?: boolean; card?: string; title: string; line: string; cue: string };
+type Beat = { side: 0 | 1; move: Action['type']; card?: string; title: string; line: string; cue: string };
 const teach = (move: Beat['move'], title: string, line: string, cue: string, card?: string): Beat =>
   ({ side: 0, move, card, title, line, cue });
 const rival = (move: Beat['move'], card?: string): Beat =>
@@ -20,10 +20,9 @@ export const lesson: Beat[] = [
   teach('deploy', 'Reinforcements', 'Your Command refills and grows each turn. This champion can Ascend later.', 'Deploy', 'kael'),
   teach('endTurn', 'Hold the line', 'Attacking turns a champion sideways. Keep both standing so you can choose a blocker.', 'End turn'),
   rival('deploy', 'mirella'), rival('toBattle'), rival('attack', 'fen'),
-  teach('block', 'First clash', 'Compare orange Might against blue Guard both ways. Each has enough Might to defeat the other. The rival’s Shield will save it.', 'Block with', 'rowan'),
-  teach('shardfall', 'Breakthrough', 'Your blocker fell and a shard broke. Set the second copy now to defend twice, or keep it for later.', 'Set it free or keep it'),
+  teach('block', 'First clash', 'The attacker has a Shield. Your blocker will fall, but the block protects all five shards.', 'Block with', 'rowan'),
   rival('endTurn'),
-  teach('toBattle', 'Strike back', 'Your Scheme lies hidden. Now take the fight to the rival Crown.', 'To battle'),
+  teach('toBattle', 'Strike back', 'Your blocker fell, but all five shards are safe. Now it’s your turn to attack.', 'To battle'),
   teach('attack', 'Choose a target', 'You can challenge a champion or go for shards. Select your champion, then attack the rival Crown.', 'Attack with', 'kael'),
   rival('block'),
   teach('endBattle', 'One shard down', 'Your champion has already attacked. End battle for a second chance to Ascend.', 'End battle'),
@@ -32,7 +31,7 @@ export const lesson: Beat[] = [
   rival('toBattle'), rival('attack', 'fen'),
   teach('respond', 'Spring the Scheme', 'The attack is unblocked. Tap the glowing Scheme on the board to bring your champion back into the fight.', 'Spring the Scheme'),
   rival('attack', 'mirella'),
-  { ...teach('respond', 'One more attack', 'Your second Scheme can stop this attack too. You can also pass and save it.', 'Spring or pass'), optional: true },
+  teach('shardfall', 'Shardfall', 'The next attack went unblocked. Your broken shard revealed another Scheme. Set it now for free or save it for later.', 'Set it free or keep it'),
   rival('endTurn'),
   teach('ascend', 'The third star', 'Your champion survived. Ascend again now to threaten two shards on your next turn.', 'Ascend', 'kael'),
   teach('deploy', 'Protect the Crown', 'Your three-star champion can’t block this turn. Spend your remaining Command on a defender.', 'Deploy', 'solenne'),

@@ -24,7 +24,16 @@
 .court-top,.court-dock,.duel-foot { display:flex; align-items:center; padding:0 64px; gap:36px; border-color:#d7bc8155; background:#06111dc9 }
 .court-top { height:88px; border-bottom:1px solid #e8b86355 }
 .court-top .wallet { margin-left:auto }
-.court-top .wallet .coin { background:none; box-shadow:none; border:0; padding:6px }
+/* A shared balance display in the court, shop and player screens. */
+.wallet { display:flex; flex:none; align-items:center; gap:20px; color:#fff0c9; font-family:Hall, sans-serif }
+.wallet .balance { display:flex; align-items:center; gap:9px; line-height:1; min-width:118px }
+.wallet .balance + .balance { border-left:1px solid #c799555c; padding-left:20px }
+.wallet svg { width:39px; height:43px; filter:drop-shadow(0 0 7px #4eb9ef59) }
+.wallet .stones svg { filter:drop-shadow(0 0 7px #ca72ff66) }
+.wallet .balance small { display:block; color:#a2dfef; font:600 13px/1 Hall,sans-serif; letter-spacing:.16em; text-transform:uppercase; margin:0 0 4px }
+.wallet .stones small { color:#dbbaf8 }
+.wallet .balance b { display:block; color:#fff0cb; font:600 23px/1 Hall,sans-serif; font-variant-numeric:tabular-nums }
+.shopx-wallet .wallet { background:#06121ee6; padding:9px 18px; border-block:1px solid #d8b27580 }
 .court button { transition:color .18s,transform .2s,filter .2s,background-color .2s,border-color .2s }
 .court button:hover { filter:brightness(1.17) }
 .court .court-link,.duel-foot button { display:flex; align-items:center; gap:14px; background:none; padding:10px 0; color:#f4d69e; font:600 19px var(--display); border:0 }
@@ -209,3 +218,12 @@
   padding:4px 12px; border:1px solid #97e6da; border-radius:3px; box-shadow:0 3px 8px #000b; pointer-events:none }
 .match .scheme-tag + .hc-reason { top:auto; bottom:calc(100% + 18px) }
 .match .cv-guide { margin:0; color:#ffdda0; font-size:17px }
+
+.match .block-outcome {
+  display:flex; align-items:center; justify-content:center; gap:10px;
+  color:#aff3e2; background:linear-gradient(90deg,transparent,#164348b3,transparent);
+  border-block:1px solid #8ae5c346; padding:8px 10px; margin:0 0 12px; font:600 16px/1.24 var(--ui);
+}
+.match .block-outcome svg { width:25px; height:25px; flex:none; color:#e7c281 }
+.match .clash .block-outcome { font:600 18px var(--display); color:#d1fff3 }
+.match .clash-why { font:400 16px var(--ui); color:var(--mist) }

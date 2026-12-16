@@ -32,9 +32,6 @@
 .screen-top { display: flex; align-items: center; gap: 18px; padding: 18px 32px; border-bottom: 1px solid rgba(240,201,90,.25); background: rgba(8,6,12,.6) }
 .screen-top h2 { font-family: 'Cinzel', serif; font-size: 30px; margin: 0; color: #f0c95a; letter-spacing: .04em }
 .screen-top .spacer { flex: 1 }
-.wallet { display: flex; gap: 14px; font-weight: 700; font-size: 18px }
-.wallet span { padding: 6px 14px; border-radius: 999px; background: rgba(0,0,0,.45); border: 1px solid rgba(255,255,255,.15) }
-.wallet .valor { color: #9ad7ff } .wallet .stones { color: #e7a6ff }
 .screen-body { flex: 1; overflow: auto; padding: 22px 32px }
 .btn { border: 0; border-radius: 10px; padding: 10px 18px; font-weight: 700; font-size: 16px; cursor: pointer; background: #2b2438; color: #efe6d2; border: 1px solid rgba(255,255,255,.18) }
 .btn:hover:not(:disabled) { border-color: #f0c95a }
@@ -198,8 +195,7 @@
 .shopx-title .crown { font-size: 46px }
 .shopx-title .orn { font-size: 18px; vertical-align: middle; letter-spacing: 0 }
 .shopx-wallet { right: 40px; top: 20px; display: flex; gap: 12px }
-.shopx-wallet span { padding: 7px 22px; font-family: var(--display); font-size: 18px; border: 2px solid #c9a24a; border-radius: 22px; background: linear-gradient(180deg, #141a30, #0a0c18); box-shadow: 0 0 10px rgba(0,0,0,.6) }
-.shopx-wallet .valor { color: #cfe3ff } .shopx-wallet .stones { color: #f0d4ff }
+
 
 .shopx-feature { left: 110px; top: 84px; width: 300px; height: 628px; border: 3px solid #d7ad4e; border-radius: 8px; overflow: hidden; background: #0b0a12;
   box-shadow: inset 0 0 0 4px rgba(10,10,16,.85), inset 0 0 0 5px rgba(242,213,138,.5), 0 0 34px rgba(255,190,80,.35) }
@@ -271,23 +267,8 @@
 .sx-hot.stone:not(:disabled):hover, .sx-hot.stone:focus-visible { box-shadow: 0 0 16px rgba(200,140,255,.9) }
 .sx-hot:disabled { background: rgba(6,6,12,.5); cursor: not-allowed }
 .sx-foot { margin-top: 2px }
-/* currency badges (owner reference, 2026-10-11): navy plaque, gold frame with pointed ends, gem icon */
-.wallet { gap: 12px; font-weight: 600 }
-.wallet .coin { position: relative; display: inline-flex; align-items: center; gap: 9px; padding: 6px 22px 6px 16px; font-family: var(--display); font-size: 18px; letter-spacing: .01em;
-  border: 0; border-radius: 0; background: linear-gradient(180deg, #c9a24a, #f6dd8f 45%, #a9792a);
-  clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 12px 100%, 0 50%) }
-.wallet .coin::before { content: ''; position: absolute; inset: 2px; z-index: 0; background: linear-gradient(180deg, #121a33, #070b18);
-  clip-path: polygon(11px 0, calc(100% - 11px) 0, 100% 50%, calc(100% - 11px) 100%, 11px 100%, 0 50%) }
-.wallet .coin > * { position: relative; z-index: 1 }
-.wallet .coin { isolation: isolate }
-.wallet .valor { color: #bfe6ff } .wallet .stones { color: #f1cfff }
-.wallet .gem { width: 24px; height: 24px; flex: none; filter: drop-shadow(0 0 5px rgba(120,190,255,.9)) }
-.wallet .stones .gem { filter: drop-shadow(0 0 5px rgba(200,120,255,.95)) }
-.shopx-wallet span { padding: 0; border: 0; background: none; box-shadow: none; border-radius: 0 }
-.shopx-wallet .wallet .coin { padding: 7px 24px 7px 18px; font-size: 19px }
-.wallet .coin b { font-weight: 600 }
+/* Shop backdrop */
 .shopx-bg::after { background: radial-gradient(ellipse 60% 70% at 62% 55%, rgba(6,8,18,.35), rgba(4,5,12,.6)) }
-.wallet .coin { font-family: Georgia, 'Times New Roman', serif; font-size: 19px } .wallet .gem { width: 27px; height: 27px }
 /* shop title (owner reference): crown, big gold "Shop", long gold lines with diamond rings */
 .shopx-title { top: 2px; gap: 18px; font-size: 58px }
 .sx-crownimg { width: 74px; height: auto; filter: drop-shadow(0 2px 4px rgba(0,0,0,.8)) drop-shadow(0 0 10px rgba(255,200,90,.35)) }

@@ -33,7 +33,7 @@ node prototype-v0.2/tools/build-print.mjs   # print kit + PDFs
 | Attacks / blocks / Schemes sprung / Shardfalls per game | 14.8 / 3.9 / 2.8 / 0.6 | — |
 
 **Variants tested** (full numbers in `sim-results.json`):
-- Without Breakthrough, the stall rule fires in 16.1% of games instead of 11.5%. Breakthrough stays.
+- In the original simulation, removing Breakthrough raised the share of games reaching the stall rule from 11.5% to 16.1%. The current game uses full blocks. These historical results describe the earlier build.
 - Without the second player's extra card, the first player wins 57.8%. Without the second player's extra Command, 58.1%. Both compensations stay.
 - Tier V and evolution variants are covered in DESIGN_ANSWERS.md.
 
@@ -57,7 +57,7 @@ node prototype-v0.2/tools/build-print.mjs   # print kit + PDFs
 3. **Ascendant visibility.** With one copy in 30 cards, each player deploys theirs in only about 35% of games. Should an Ascendant be findable (for example, never placed as a Crown Shard, or a search card)?
 4. **★★★ rate is 42%** with a cautious bot. If humans also land below about 50%, lower the ★★★ Ascend costs by 1.
 5. **Shardfall fires about 0.6 times per game.** Is that enough for the comeback moments to be felt, or should each deck have more Shardfall cards?
-6. **Breakthrough** adds a rule. Do new players understand it on first read?
+6. Do new players understand that a block saves all shards even when the blocker falls?
 
 ## 5. Digital vertical slice (added with the playable V0.2)
 

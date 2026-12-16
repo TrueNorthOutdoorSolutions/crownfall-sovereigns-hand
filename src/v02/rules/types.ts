@@ -70,7 +70,7 @@ export interface EffectContext { attacker?: number; defender?: number }
 /** A step waiting in the effect queue: a card effect, or an internal turn step. */
 export type QueueItem =
   | { kind: 'effect'; effect: Effect; controller: PlayerIndex; source: string; self?: number; ctx?: EffectContext }
-  | { kind: 'breakShard'; player: PlayerIndex; reason: 'attack' | 'breakthrough' | 'stall' | 'deckout' | 'sacrifice' }
+  | { kind: 'breakShard'; player: PlayerIndex; reason: 'attack' | 'stall' | 'deckout' | 'sacrifice' }
   | { kind: 'draw'; player: PlayerIndex }
   | { kind: 'refill'; player: PlayerIndex }
   | { kind: 'enterMain' };
@@ -91,6 +91,7 @@ export type LogKind = 'turn' | 'play' | 'ascend' | 'attack' | 'clash' | 'shard' 
 export interface LogEntry { n: number; turn: number; player: PlayerIndex | null; kind: LogKind; text: string; card?: string }
 
 export interface ClashReport {
+  blocked: boolean;
   n: number;
   attacker: string;
   defender: string;

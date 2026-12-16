@@ -4,7 +4,7 @@ import { CARDS, DECKS, champion, isChampionCard, isSpellCard } from '../content/
 import type { DeckId } from '../content/cards';
 import {
   actor, apply, ascendBlockReason, newGame, legalActions, zonesFor, attackBlockReason, canAttack, canBlock, findChampion, guard, handPlayability, might, nextAscension,
-  predictClash, round, top, SCHEME_ZONES,
+  predictClash, round, top, SCHEME_ZONES, unblockedShards,
 } from '../rules/engine';
 import type { Action, ChampionInPlay, GameState, LogEntry, PlayerIndex } from '../rules/types';
 import { chooseAction } from '../ai/bot';
@@ -58,10 +58,8 @@ export function Match({ decks, seed, onExit, onRematch, campaign, training, fini
   const earlyScheme = expected?.type === 'deploy' && next?.move === 'setScheme' ? guidedAction(game, next) : undefined;
   const alreadySet = next?.move === 'setScheme' && game.players[ME].schemes.some(sc => sc.card === next.card);
   const coaching = guided && (!!expected || step === lesson.length);
-  const advance = (state: GameState) => {
-    // A second response only exists if the player set both copies.
-    const skip = alreadySet || (next?.optional && !guidedAction(state, next));
-    if (expected) setStep(step + (skip ? 2 : 1));
+  const advance = () => {
+    if (expected) setStep(step + (alreadySet ? 2 : 1));
     else if (guided) setGuided(false);
   };
   const [verdict, setVerdict] = useState<Verdict>({ done: false });
@@ -187,7 +185,7 @@ export function Match({ decks, seed, onExit, onRematch, campaign, training, fini
           if (open?.handIndex !== undefined && state.players[ME].hand[open.handIndex] !== open.id) return null;
           return open;
         });
-        advance(state);
+        advance();
         setGame(state);
       }
     }, delay);
@@ -200,7 +198,7 @@ export function Match({ decks, seed, onExit, onRematch, campaign, training, fini
     if (!expected || matchesMove(expected, a) || (earlyScheme && matchesMove(earlyScheme, a))) return true;
     if (expected.type === 'shardfall' && a.type === 'shardfall') return true;
     if (expected.type === 'respond' && a.type === 'respond') {
-      if (a.key === null) return !!lesson[step].optional;
+      if (a.key === null) return false;
       const source = (key: string | null) => game.players[ME].schemes.find(sc => key === `s:${sc.sid}`)?.card;
       return !!source(expected.key) && source(expected.key) === source(a.key);
     }
@@ -215,7 +213,7 @@ export function Match({ decks, seed, onExit, onRematch, campaign, training, fini
     if (r.error) setToast(r.error);
     else {
       if (leaveGuide) setGuided(false);
-      else if (!earlyScheme || !matchesMove(earlyScheme, a)) advance(r.state);
+      else if (!earlyScheme || !matchesMove(earlyScheme, a)) advance();
       setGame(r.state);
       setInspect(null);
       setEquipping(null);
@@ -460,6 +458,7 @@ export function Match({ decks, seed, onExit, onRematch, campaign, training, fini
       {!viewing && !showRules && !view && inspect && <div className="inspector"><CardFace id={inspect.id} size="lg" live={inspect.live} /><KeywordHelp id={inspect.id} /></div>}
       {clash && (
         <div className="clash" key={clash.n}>
+          {clash.blocked && <div className="block-outcome"><Sigil name="challenges"/> Crown protected · 0 shards lost</div>}
           <div className="clash-row">
             <div className={`fighter ${clash.attackerDefeated ? 'fallen' : ''}`}><b>{clash.attacker}</b><span>⚔ {clash.attackerMight} · ⛨ {clash.attackerGuard}</span><em>{clash.attackerDefeated ? 'DEFEATED' : 'survives'}</em></div>
             <div className="vs">VS</div>
@@ -567,6 +566,7 @@ function SelectedPanel({ game, c, act, onAttackCrown, onClear, onView }: { game:
   const next = nextAscension(game, c);
   const ascWhy = ascendBlockReason(game, c);
   const attackWhy = game.phase === 'battle' ? attackBlockReason(game, c) : null;
+  const loss = Math.min(them.crown.length, unblockedShards(game, c));
   const blockers = them.field.filter((b) => !b.exhausted && canBlock(b, c));
   return (
     <div className="selpanel">
@@ -576,7 +576,7 @@ function SelectedPanel({ game, c, act, onAttackCrown, onClear, onView }: { game:
         <div className="targets">
           <button type="button" className="tgt" onClick={onAttackCrown}>
             <b>Attack the Crown</b>
-            <span>{blockers.length ? `Rival can block with ${blockers.map(champLabel).join(', ')}.` : `No ready blocker: ${top(c).crown} shard${top(c).crown > 1 ? 's' : ''} will break (unless a Scheme answers).`}</span>
+            <span>{blockers.length ? `Rival can block with ${blockers.map(champLabel).join(', ')}.` : `No ready blocker: ${loss} shard${loss > 1 ? 's' : ''} will break (unless a Scheme answers).`}</span>
           </button>
           {them.field.map((t) => (
             <button type="button" key={t.uid} className="tgt" onClick={() => act({ type: 'attack', uid: c.uid, target: t.uid })}>
@@ -614,14 +614,16 @@ function DecisionPanel({ game, pend, act, setInspect }: { game: GameState; pend:
   switch (pend.kind) {
     case 'block': {
       const a = att!;
+      const loss = Math.min(game.players[ME].crown.length, unblockedShards(game, a));
       return (
         <div className="decision">
           <h3>Block?</h3>{context}
+          <div className="block-outcome"><Sigil name="challenges"/> A block protects every shard, even if your champion falls.</div>
           {pend.options.map((uid) => {
             const b = findChampion(game, uid)!;
             return <button type="button" key={uid} className="opt" onClick={() => act({ type: 'block', uid })}><b>Block with {champLabel(b)}</b><span>{predictionText(game, a, b, true)}</span></button>;
           })}
-          <button type="button" className="opt warn" onClick={() => act({ type: 'block', uid: null })}><b>Don't block</b><span>{`${top(a).crown} of your shards will break unless you respond.`}</span></button>
+          <button type="button" className="opt warn" onClick={() => act({ type: 'block', uid: null })}><b>Don't block</b><span>{`${loss} shard${loss === 1 ? '' : 's'} will break unless you respond.`}</span></button>
         </div>
       );
     }
@@ -721,7 +723,7 @@ export function RulesModal({ onClose }: { onClose: () => void }) {
             <li>Crown attacks can be <b>blocked</b> by one ready champion (it turns sideways unless Bulwark).</li>
             <li><b>Respond</b>: defender springs one Scheme or Swift Tactic, then the attacker may cast one Swift Tactic.</li>
             <li><b>Clash</b>: Might ≥ Guard defeats, both ways at once. No damage stays.</li>
-            <li>Unblocked: <b>1 shard</b> breaks (★★★: 2). Beat the blocker and survive: <b>Breakthrough</b>, 1 shard.</li></ol></section>
+            <li>Unblocked: <b>1 shard</b> breaks (★★★: 2). A block protects <b>all shards</b> even if the blocker falls.</li></ol></section>
           <section><h3>Ascension</h3><p>★★ and ★★★ forms wait in your Ascension Pile; you never draw them. Once per turn, before or after battle: choose a champion that was on the field when your turn began, pay ↑, place the next form on top and <b>turn it sideways</b> (no attack or block until your next turn).</p>
             <h3>Shards</h3><p>A broken shard goes to its owner's hand. <b>Shardfall</b> cards can be played free at once. You lose when your last shard breaks.</p></section>
         </div>

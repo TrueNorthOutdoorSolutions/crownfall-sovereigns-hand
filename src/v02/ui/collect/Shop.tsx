@@ -10,30 +10,39 @@ const oneIn = (x: number) => `1 in ${Math.round(1 / x).toLocaleString()}`;
 export function Wallet() {
   const p = useProfile();
   return (
-    <div className="wallet">
-      <span className="coin valor" title="Valor: earned by playing"><ValorGem /><b>{p.valor.toLocaleString()} Valor</b></span>
-      <span className="coin stones" title="Starstones: premium currency"><StarstoneGem /><b>{p.starstones.toLocaleString()} Starstones</b></span>
+    <div className="wallet" role="group" aria-label="Balances">
+      <div className="balance valor" title="Valor earned by playing">
+        <ValorGem /><div><small>Valor</small><b>{p.valor.toLocaleString()}</b></div>
+      </div>
+      <div className="balance stones" title="Starstones · premium currency">
+        <StarstoneGem /><div><small>Starstones</small><b>{p.starstones.toLocaleString()}</b></div>
+      </div>
     </div>
   );
 }
 
-/** Valor: a faceted blue crystal. */
 export const ValorGem = () => (
-  <svg className="gem" viewBox="0 0 32 32" aria-hidden="true">
-    <path d="M16 1 L27 16 L16 31 L5 16 Z" fill="#1d6fe0" />
-    <path d="M16 1 L27 16 L16 16 Z" fill="#7fd0ff" /><path d="M16 1 L5 16 L16 16 Z" fill="#3b9cff" />
-    <path d="M5 16 L16 31 L16 16 Z" fill="#1450b0" /><path d="M27 16 L16 31 L16 16 Z" fill="#2a7ae8" />
-    <path d="M16 6 L20 16 L16 26 L12 16 Z" fill="#c9f0ff" opacity=".55" />
+  <svg viewBox="0 0 44 48" aria-hidden="true">
+    <path d="M22 2 40 21 22 46 4 21Z" fill="#604121" stroke="#efc278"/>
+    <path d="M22 2 4 21 22 14 40 21Z" fill="#ffe5a3"/>
+    <path d="M22 6 36 21 22 42 8 21Z" fill="#217ab1" stroke="#152942" strokeWidth="2"/>
+    <path d="M22 6 8 21 17 19ZM22 6 27 19 36 21Z" fill="#87e8ff"/>
+    <path d="M8 21 17 19 22 42Z" fill="#18447f"/>
+    <path d="M36 21 27 19 22 42Z" fill="#29a8db"/>
+    <path d="M22 6 17 19 22 32 27 19Z" fill="#c8ffff"/>
+    <path d="M17 19 22 32 27 19Z" fill="#57cfec"/>
+    <path d="M4 21 22 46 40 21 22 41Z" fill="#dda75d"/>
+    <path d="M22 46 40 21 22 41Z" fill="#fff2b6"/>
   </svg>
 );
 
-/** Starstones: a four-pointed violet star gem. */
 export const StarstoneGem = () => (
-  <svg className="gem" viewBox="0 0 32 32" aria-hidden="true">
-    <path d="M16 1 L19.5 12.5 L31 16 L19.5 19.5 L16 31 L12.5 19.5 L1 16 L12.5 12.5 Z" fill="#9b3df0" />
-    <path d="M16 1 L19.5 12.5 L16 16 L12.5 12.5 Z" fill="#f2c4ff" /><path d="M31 16 L19.5 12.5 L16 16 L19.5 19.5 Z" fill="#c77bff" />
-    <path d="M1 16 L12.5 12.5 L16 16 L12.5 19.5 Z" fill="#b25cff" /><path d="M16 31 L12.5 19.5 L16 16 L19.5 19.5 Z" fill="#6a1fb8" />
-    <circle cx="16" cy="16" r="2.4" fill="#fff" opacity=".9" />
+  <svg viewBox="0 0 44 48" aria-hidden="true">
+    <path d="M10 11 22 17 34 11 28 24 34 37 22 31 10 37 16 24Z" stroke="#dca765" fill="#5d398c"/>
+    <path d="M22 1 28 18 43 24 28 30 22 47 16 30 1 24 16 18Z" fill="#5c2b9a" stroke="#ffdc8a" strokeLinejoin="round"/>
+    <path d="M22 4 22 24 16 18ZM4 24 22 24 16 30ZM22 44 22 24 28 30ZM40 24 22 24 28 18Z" fill="#b178fc"/>
+    <path d="M22 4 28 18 22 24 16 18 4 24 22 24Z" fill="#eacaff"/>
+    <path d="M22 13 24 22 32 24 24 26 22 35 20 26 12 24 20 22Z" fill="white"/>
   </svg>
 );
 
