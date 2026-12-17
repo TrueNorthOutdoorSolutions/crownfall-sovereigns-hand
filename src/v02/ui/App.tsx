@@ -20,6 +20,7 @@ import { Decks } from './collect/Decks';
 import { Opening } from './collect/Opening';
 import { Shop, Wallet } from './collect/Shop';
 import './collect/collect.css';
+import './phone.css';
 import { AscendFx } from './AscendFx';
 import { getProfile } from '../economy/profile';
 import type { Pack } from '../economy/packs';
@@ -29,16 +30,48 @@ import { Settings } from './settings/Settings';
 
 const W = 1600, H = 900;
 
-/** Fixed 1600×900 stage scaled to fit the window, so the battlefield layout never breaks. */
+/** Fixed 1600×900 stage scaled to fit the window, so the battlefield layout never breaks.
+ *  Phones (2026-12-16): a phone held sideways is wider than 16:9, so during a match the stage stretches to the
+ *  phone's full width and the side panel uses the extra room to draw its text larger (phone.css). A phone held
+ *  upright is asked to turn sideways. */
 function Stage({ children }: { children: React.ReactNode }) {
-  const [scale, setScale] = useState(1);
+  const [view, setView] = useState({ scale: 1, wide: W, phone: false, upright: false });
+  const [stayUpright, setStayUpright] = useState(false);
   useEffect(() => {
-    const fit = () => setScale(Math.min(window.innerWidth / W, window.innerHeight / H));
+    const fit = () => {
+      const w = window.innerWidth, h = window.innerHeight;
+      const scale = Math.min(w / W, h / H);
+      const phone = Math.min(w, h) <= 500;
+      setView({ scale, wide: phone ? Math.min(W * 1.3, w / scale) : W, phone, upright: h > w && w <= 600 });
+    };
     fit();
     window.addEventListener('resize', fit);
     return () => window.removeEventListener('resize', fit);
   }, []);
-  return <div className="viewport"><div className="stage" style={{ transform: `translate(-50%, -50%) scale(${scale})` }}>{children}<AchievementToast /></div></div>;
+  const sidePx = view.wide - 1280;
+  const vars = { '--wide': `${view.wide}px`, '--side-px': `${sidePx}px`, '--side-zoom': String(Math.max(1, Math.min(2, sidePx / 320))) } as React.CSSProperties;
+  return <div className="viewport">
+    <div className={view.phone ? 'stage phone' : 'stage'} style={{ ...vars, transform: `translate(-50%, -50%) scale(${view.scale})` }}>{children}<AchievementToast /></div>
+    {view.upright && !stayUpright && <TurnSideways onStay={() => setStayUpright(true)} />}
+  </div>;
+}
+
+/** Shown on a phone held upright: the arena is built for a sideways screen. */
+function TurnSideways({ onStay }: { onStay: () => void }) {
+  const canFull = typeof document !== 'undefined' && !!document.fullscreenEnabled;
+  const goFull = async () => {
+    try {
+      await document.documentElement.requestFullscreen();
+      await (screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> }).lock?.('landscape');
+    } catch { /* not supported: the player turns the phone by hand */ }
+  };
+  return <div className="turn-sideways" role="dialog" aria-modal="true" aria-labelledby="turn-title">
+    <div className="ts-phone" aria-hidden="true"><span /></div>
+    <h2 id="turn-title">Turn your phone sideways</h2>
+    <p>The arena is built for a sideways screen, so your cards and choices have room to breathe.</p>
+    {canFull && <button type="button" className="primary" onClick={goFull}>Play full screen</button>}
+    <button type="button" className="ghost" onClick={onStay}>Stay upright</button>
+  </div>;
 }
 
 const FACE: Record<DeckId, [string, number]> = { banner: ['sol', 3], ember: ['aurex', 3], iron: ['grimm', 3], veil: ['noctara', 3], vault: ['atlas', 3], brood: ['unwritten', 3] };

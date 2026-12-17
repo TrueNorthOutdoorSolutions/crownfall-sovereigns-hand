@@ -1,0 +1,33 @@
+/* Phones (2026-12-16). Two cases:
+   1. Held sideways (.stage.phone): during a match the stage widens to the phone's own shape (App.tsx sets --wide,
+      --side-px and --side-zoom) and the side panel fills the extra width, drawn up to twice as large so the
+      announcer, choices and battle log can be read and tapped.
+   2. Held upright: the "Turn your phone sideways" screen (.turn-sideways). */
+
+.stage.phone:has(> .match) { width: var(--wide) }
+.stage.phone .match .side { width: calc(var(--side-px) / var(--side-zoom)); zoom: var(--side-zoom) }
+.stage.phone .match .arena-bg { right: calc(var(--side-px) - 6px) }
+.stage.phone .match .banner { right: var(--side-px) }
+.stage.phone .match .inspector { right: calc(var(--side-px) + 18px) }
+
+.turn-sideways { position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 32px; text-align: center;
+  background: radial-gradient(ellipse at 50% 35%, #16273c 0%, #070b14 75%); color: #f3e7c9 }
+.turn-sideways h2 { margin: 0; font: 600 24px var(--display, serif); letter-spacing: .06em; color: #ffe1a6 }
+.turn-sideways p { margin: 0; max-width: 300px; font-size: 16px; line-height: 1.45; color: #d9ccae }
+.turn-sideways .primary { min-height: 48px; padding: 0 28px; font-size: 16px }
+.turn-sideways .ghost { min-height: 44px; padding: 0 20px; font-size: 15px; background: none; border: none; color: #bfae86; text-decoration: underline }
+.ts-phone { width: 64px; height: 108px; border: 3px solid #f1cb7a; border-radius: 12px; position: relative; animation: ts-turn 2.4s ease-in-out infinite }
+.ts-phone span { position: absolute; left: 50%; bottom: 7px; width: 14px; height: 4px; margin-left: -7px; border-radius: 2px; background: #f1cb7a }
+@keyframes ts-turn { 0%, 25% { transform: rotate(0) } 55%, 85% { transform: rotate(-90deg) } 100% { transform: rotate(0) } }
+@media (prefers-reduced-motion: reduce) { .ts-phone { animation: none; transform: rotate(-90deg) } }
+
+/* The enlarged side panel is short, so a decision always gets its full height and the battle log takes what is
+   left (the log scrolls; the whole panel scrolls if a decision is taller than the screen). */
+.stage.phone .match .side { gap: 10px; padding: 10px 12px }
+.stage.phone .match .side-title { display: none }
+.stage.phone .match .side .decision { flex-shrink: 0; max-height: none; overflow: visible }
+.stage.phone .match .side .log { min-height: 0; overflow: auto }
+
+/* Touch screens have no mouse to move away, so a hover preview would stick over the board. Tapping a card already
+   opens it full size in the card reader. */
+@media (hover: none) { .match .inspector { display: none } }
