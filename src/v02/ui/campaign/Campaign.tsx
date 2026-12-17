@@ -1,3 +1,6 @@
+import { AchievementToast } from '../progress/AchievementToast';
+import type { Destination } from './AfterBout';
+import './journey.css';
 import { scene } from './portraits';
 import { STUDIO } from '../../studio';
 import { prizes } from '../../economy/unlocks';
@@ -29,44 +32,75 @@ function Lines({ lines }: { lines: StoryLine[] }) {
 }
 
 /** Act I map: chapters, Trials and Bouts. Bouts unlock in order; the Crowning comes last. */
-export function Campaign({ onBack, onStart }: { onBack: () => void; onStart: (s: StartBout) => void }) {
+export function Campaign({ destination, onBack, onStart }: { destination?: Destination; onBack: () => void; onStart: (s: StartBout) => void }) {
   const profile = useProfile();
   const cleared = (id: string) => !!profile.campaign?.[id];
   // A chapter opens once the previous chapter's Crowning is won; the screen opens on the furthest open chapter.
   const chapterOpen = (i: number) => i === 0 || cleared(ACT_I.chapters[i - 1].bouts.at(-1)!.id);
-  const [chapterIdx, setChapterIdx] = useState(() => { let i = 0; while (i + 1 < ACT_I.chapters.length && chapterOpen(i + 1)) i++; return i; });
+  const [chapterIdx, setChapterIdx] = useState(() => {
+    const target = destination?.chapter;
+    if (target !== undefined && ACT_I.chapters[target] && (STUDIO || chapterOpen(target))) return target;
+    let i = 0;
+    while (i + 1 < ACT_I.chapters.length && chapterOpen(i + 1)) i++;
+    return i;
+  });
+  const activeTab = React.useRef<HTMLButtonElement>(null);
+  React.useLayoutEffect(() => {
+    const tab = activeTab.current;
+    const tabs = tab?.parentElement;
+    if (tab && tabs && tabs.scrollWidth > tabs.clientWidth) {
+      tabs.scrollLeft = tab.offsetLeft - tabs.offsetLeft - 8;
+    }
+  }, [chapterIdx]);
   const chapter: Chapter = ACT_I.chapters[chapterIdx];
-  const [open, setOpen] = useState<Bout | null>(null);
-  const [introFor, setIntroFor] = useState<number | null>(() => (chapter.bouts.some((b) => cleared(b.id)) ? null : chapterIdx));
-  const intro = introFor === chapterIdx;
-  const setIntro = (v: boolean) => setIntroFor(v ? chapterIdx : null);
   const unlocked = (b: Bout) => { const i = chapter.bouts.indexOf(b); return i === 0 || cleared(chapter.bouts[i - 1].id); };
+  const next = chapter.bouts.find(b => !cleared(b.id) && unlocked(b));
+  const [open, setOpen] = useState<Bout | null>(() =>
+    chapter.bouts.find(b => b.id === destination?.open && (STUDIO || unlocked(b))) ?? null);
+  const [intro, setIntro] = useState(() => destination ? !!destination.prologue : !chapter.bouts.some(b => cleared(b.id)));
+  React.useEffect(() => {
+    if (!open && !intro) return;
+    const close = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { setOpen(null); setIntro(false); }
+    };
+    window.addEventListener('keydown', close);
+    return () => window.removeEventListener('keydown', close);
+  }, [open, intro]);
   const done = chapter.bouts.filter((b) => cleared(b.id)).length;
   const act2Done = STUDIO; // Masterwork and Omega Crownings reopen once Act II is complete.
 
   return (
     <div className="screen campaign">
       <div className="camp-bg" aria-hidden="true" />
-      <div className="screen-top"><button type="button" className="btn" onClick={onBack}>← Menu</button>
+      <div inert={intro || !!open} className="screen-top"><button type="button" className="btn" onClick={onBack}>← Menu</button>
         <h2>{STUDIO && 'Sandbox · '}Act I · {ACT_I.title}</h2><div className="spacer" /><Wallet /></div>
-      <div className="screen-body camp-body">
+      <div inert={intro || !!open} className="screen-body camp-body">
         <div className="camp-chapter">
           <div className="camp-tabs">
             {ACT_I.chapters.map((c, i) => (
-              <button type="button" key={c.id} className={`chip ${i === chapterIdx ? 'on' : ''}`} disabled={!STUDIO && !chapterOpen(i)}
-                onClick={() => { setChapterIdx(i); if (!c.bouts.some((b) => cleared(b.id))) setIntroFor(i); }}>
+              <button type="button" key={c.id} ref={i === chapterIdx ? activeTab : undefined} aria-pressed={i === chapterIdx}
+                className={`chip ${i === chapterIdx ? 'on' : ''}`} disabled={!STUDIO && !chapterOpen(i)}
+                onClick={() => { setChapterIdx(i); setIntro(!c.bouts.some(b => cleared(b.id))); }}>
                 Chapter {c.numeral} · {c.title}{STUDIO || chapterOpen(i) ? '' : ' 🔒'}</button>
             ))}
           </div>
-          <div className="camp-head">
-            <span className="camp-num">Chapter {chapter.numeral}</span>
-            <h3>{chapter.title}</h3>
-            <span className="note">{done} / {chapter.bouts.length} Bouts · the Crowning: {CARDS[chapter.legend].name}</span>
-            <button type="button" className="btn" onClick={() => setIntro(true)}>Prologue</button>
-          </div>
-          {prizes[chapterIdx] && <div className="chapter-reward">
-            {cleared(chapter.bouts.at(-1)!.id) || profile.previousClears?.includes(chapter.bouts.at(-1)!.id) ? 'Unlocked' : 'Win the Crowning to unlock'} · {DECKS[prizes[chapterIdx]].name}
-          </div>}
+          <section className="chapter-banner" style={{ backgroundImage: 'url(' + portraitImage(chapter.legend + '-3') + ')' }}>
+            <div>
+              <span className="camp-num">Chapter {chapter.numeral} · {done} / {chapter.bouts.length} bouts</span>
+              <h3>{chapter.title}</h3>
+              <progress aria-label="Chapter progress" value={done} max={chapter.bouts.length}/>
+              <span>The Crowning · {CARDS[chapter.legend].name}</span>
+              {prizes[chapterIdx] && <span className="chapter-reward">
+                {cleared(chapter.bouts.at(-1)!.id) || profile.previousClears?.includes(chapter.bouts.at(-1)!.id) ? 'Unlocked' : 'Win the Crowning to unlock'} · {DECKS[prizes[chapterIdx]].name}
+              </span>}
+            </div>
+            <div>
+              {next ? <button type="button" className="btn gold" onClick={() => setOpen(next)}>Next · {next.title}</button> :
+                <strong>{chapterIdx === ACT_I.chapters.length - 1 ? 'Act I complete' : 'Chapter complete'}</strong>}
+              <button type="button" className="btn" onClick={() => setIntro(true)}>Prologue</button>
+            </div>
+          </section>
+          {!intro && !open && <AchievementToast />}
           {[1, 2, 3, 4].map((t) => (
             <div key={t} className="camp-trial">
               <div className="camp-trial-name">{t <= 3 ? `Trial ${t} · ${chapter.trials[t - 1]}` : 'The Crowning'}</div>
@@ -74,10 +108,10 @@ export function Campaign({ onBack, onStart }: { onBack: () => void; onStart: (s:
                 {chapter.bouts.filter((b) => b.trial === t).map((b) => {
                   const ok = STUDIO || unlocked(b), won = cleared(b.id);
                   return (
-                    <button type="button" key={b.id} className={`camp-node ${won ? 'won' : ''} ${ok ? '' : 'locked'} ${b.crowning ? 'crowning' : ''}`} disabled={!ok} onClick={() => setOpen(b)}
+                    <button type="button" key={b.id} aria-current={next === b ? 'step' : undefined} className={`camp-node ${won ? 'won' : ''} ${ok ? '' : 'locked'} ${b.crowning ? 'crowning' : ''}`} disabled={!ok} onClick={() => setOpen(b)}
                       aria-label={`${label(b)}: ${b.title}${won ? ', cleared' : ok ? '' : ', locked'}`}>
                       <span className="cn-art" style={{ backgroundImage: `url(${portraitImage(scene.get(b.id)!)})` }} />
-                      <span className="cn-label">{label(b)}</span>
+                      <span className="cn-label">{next === b && 'Next · '}{label(b)}</span>
                       <b>{b.title}</b>
                       {won && <span className="cn-done">✓</span>}
                       {!ok && <span className="cn-lock">🔒</span>}
@@ -93,8 +127,8 @@ export function Campaign({ onBack, onStart }: { onBack: () => void; onStart: (s:
 
       {intro && (
         <div className="modal-back" onClick={() => setIntro(false)}>
-          <div className="story-panel" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Prologue">
-            <div className="sp-art wide" style={{ backgroundImage: `url(${import.meta.env.BASE_URL}v02/menu-bg.webp)` }} />
+          <div className="story-panel" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Prologue">
+            <div className="sp-art wide" style={{ backgroundImage: 'url(' + portraitImage(chapter.legend + '-3') + ')' }} />
             <div className="sp-text"><span className="camp-num">Act I · Chapter {chapter.numeral}</span><h3>{chapter.title}</h3><Lines lines={chapter.intro} />
               <button type="button" className="btn gold" onClick={() => setIntro(false)}>Begin</button></div>
           </div>
@@ -103,9 +137,10 @@ export function Campaign({ onBack, onStart }: { onBack: () => void; onStart: (s:
 
       {open && (
         <div className="modal-back" onClick={() => setOpen(null)}>
-          <div className="story-panel" onClick={(e) => e.stopPropagation()} role="dialog" aria-label={open.title}>
+          <div className="story-panel" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={open.title}>
             <div className="sp-art portrait" style={{ ['--pic' as string]: `url(${portraitImage(scene.get(open.id)!)})` }}><img src={portraitImage(scene.get(open.id)!)} alt="" /></div>
             <div className="sp-text">
+              <button type="button" className="btn to-map" onClick={() => setOpen(null)}>← Campaign map</button>
               <span className="camp-num">{label(open)}</span>
               <h3>{open.title}</h3>
               <Lines lines={open.story} />

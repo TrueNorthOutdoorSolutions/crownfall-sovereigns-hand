@@ -1,0 +1,42 @@
+import React, { useState } from 'react';
+import { ACT_I, type Bout } from '../../campaign/act1';
+import { CARDS, isChampionCard } from '../../content/cards';
+import { getProfile } from '../../economy/profile';
+import { CardReader } from '../CardReader';
+import { portraitImage } from '../cardart';
+
+export type Destination = { chapter: number; open?: string; prologue?: boolean };
+
+export function followUp(bout: Bout) {
+  const chapter = ACT_I.chapters.findIndex(c => c.bouts.some(b => b.id === bout.id));
+  const current = ACT_I.chapters[chapter];
+  const next = current.bouts[current.bouts.findIndex(b => b.id === bout.id) + 1];
+  const later = ACT_I.chapters[chapter + 1];
+  if (next && !getProfile().campaign?.[next.id]) {
+    return { label: 'Next bout · ' + next.title, to: { chapter, open: next.id } };
+  }
+  if (bout.crowning && later && !getProfile().campaign?.[later.bouts[0].id]) {
+    return { label: 'Chapter ' + later.numeral + ' · ' + later.title, to: { chapter: chapter + 1, prologue: true } };
+  }
+}
+
+export function AfterBout({ bout, first, unlock }: { bout: Bout; first: boolean; unlock?: string }) {
+  const [reading, read] = useState<string>();
+  const last = ACT_I.chapters.at(-1)!.bouts.at(-1)!.id === bout.id;
+  return <section className="bout-loot" aria-label="Campaign rewards">
+    <div role="status">
+      <small>{last ? 'Act I complete' : bout.crowning ? 'Chapter complete' : 'Bout cleared'}</small>
+      <strong>{first ? '+' + bout.reward.valor + ' Valor' : 'Reward already claimed'}</strong>
+      {unlock && <span>Deck unlocked · {unlock}</span>}
+    </div>
+    {first && bout.reward.cards?.map(id => {
+      const card = CARDS[id];
+      const name = card.name + (isChampionCard(card) ? ' ' + '★'.repeat(card.star) : '');
+      return <button type="button" key={id} aria-label={'Inspect reward ' + name} onClick={() => read(id)}>
+        <img alt="" src={portraitImage(id)} />
+        <span>{name}<small>View card ›</small></span>
+      </button>;
+    })}
+    {reading && <CardReader id={reading} onClose={() => read(undefined)} closeLabel="Back to rewards"/>}
+  </section>;
+}

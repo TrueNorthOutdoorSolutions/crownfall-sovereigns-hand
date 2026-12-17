@@ -1,3 +1,5 @@
+import { AchievementToast } from './progress/AchievementToast';
+import { AfterBout, followUp, type Destination } from './campaign/AfterBout';
 import { canStartDuel } from './deckAccess';
 import { getProfile } from '../economy/profile';
 import { deckLock, prizes } from '../economy/unlocks';
@@ -32,7 +34,7 @@ import type { AscendMoment } from './AscendFx';
 import { rewardMatch } from '../economy/profile';
 import { applySetup, judge, objectiveText } from '../campaign/setup';
 import type { Verdict } from '../campaign/setup';
-import type { BoutSetup, Objective } from '../campaign/act1';
+import type { Bout, BoutSetup, Objective } from '../campaign/act1';
 import { commitMatch, summarizeMatch, trackField } from '../progress/stats';
 import type { FieldTracker } from '../progress/stats';
 
@@ -77,7 +79,7 @@ function phaseHint(s: GameState): string {
   return 'After battle: you may Ascend a champion that was here when your turn began (even if it attacked). Then end your turn.';
 }
 
-export interface CampaignHooks { setup?: BoutSetup; objective: Objective; rivalName: string; onResult: (won: boolean) => void }
+export interface CampaignHooks { setup?: BoutSetup; objective: Objective; rivalName: string; onWin: () => boolean; advance: (target: Destination) => void }
 // Stay upright when the underlying card turns sideways. Always show the
 // difference from the printed form, including auras and temporary effects.
 function FieldBonus({ game, unit }: { game: GameState; unit: ChampionInPlay }) {
@@ -124,14 +126,17 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
     const prize = prizes.find((_, i) => ticket.bout?.bout.id === 'c' + (i + 1) + '-crowning');
     return prize && deckLock(getProfile(), prize) ? DECKS[prize].name : undefined;
   });
+  const [firstClear, setFirstClear] = useState(false);
+  const judged = useRef(false);
   const [verdict, setVerdict] = useState<Verdict>({ done: false });
   // Campaign objectives: judged after every change; a met survive goal ends the match as a win.
   useEffect(() => {
     if (!campaign || verdict.done) return;
     const v = judge(game, campaign.objective);
-    if (!v.done) return;
+    if (!v.done || judged.current) return;
+    judged.current = true;
     setVerdict(v);
-    if (!assisted.current) campaign.onResult(v.won);
+    if (v.won && !assisted.current) setFirstClear(campaign.onWin());
     if (game.phase !== 'over') setGame({ ...game, phase: 'over', winner: 0, endReason: v.reason, pending: null, combat: null });
   }, [game, campaign, verdict.done]);
   const heard = useRef(new Set<string>());
@@ -639,7 +644,7 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
           <button className="secondary" onClick={onExit}>Menu</button>
         </div>
       </div></div>}
-      {game.phase === 'over' && !training && (!campaign || verdict.done) && <Results unlock={unlock} game={game} commands={commands.current} onRematch={onRematch} onExit={onExit} campaign={campaign ? verdict : undefined} assisted={assisted.current} />}
+      {game.phase === 'over' && !training && (!campaign || verdict.done) && <Results bout={ticket.bout?.bout} advance={campaign?.advance} firstClear={firstClear} unlock={unlock} game={game} commands={commands.current} onRematch={onRematch} onExit={onExit} campaign={campaign ? verdict : undefined} assisted={assisted.current} />}
     </div>
   );
 }
@@ -872,8 +877,13 @@ function rewardOnce(seed: number, won: boolean) {
   return rewarded.get(seed)!;
 }
 
-function Results({ unlock, game, commands, onRematch, onExit, campaign, assisted = false }: { unlock?: string; game: GameState; commands: CommandChange[]; onRematch: (swap: boolean) => void; onExit: () => void; campaign?: Verdict; assisted?: boolean }) {
+function Results({ bout, advance, firstClear, unlock, game, commands, onRematch, onExit, campaign, assisted = false }: {
+  bout?: Bout; advance?: CampaignHooks['advance']; firstClear: boolean; unlock?: string;
+  game: GameState; commands: CommandChange[]; onRematch: (swap: boolean) => void;
+  onExit: () => void; campaign?: Verdict; assisted?: boolean;
+}) {
   const won = campaign?.done ? campaign.won : game.winner === ME;
+  const next = bout && won && !assisted && advance ? followUp(bout) : undefined;
   const reason = humanize(game.endReason ?? '');
   const lastMoves = game.log.filter(e => ['attack', 'clash', 'scheme', 'shard', 'ascend'].includes(e.kind) || (e.kind === 'effect' && e.text.includes('(clash)'))).slice(-5);
   // Pay Valor after the screen has drawn, never during render (paying updates the profile the toast is watching).
@@ -883,8 +893,8 @@ function Results({ unlock, game, commands, onRematch, onExit, campaign, assisted
     <div className="overlay results">
       <div className={`modal ${won ? 'victory' : 'defeat'}`}>
         <h1>{won ? 'Victory' : 'Defeat'}</h1>
-        <p className="lead">{campaign?.done ? campaign.reason : reason}</p>
-        {won && !assisted && unlock && <p className="chapter-reward" role="status">Deck unlocked · {unlock}</p>}
+        <p className="lead">{campaign?.done ? campaign.reason === 'Victory.' ? bout?.title : campaign.reason : reason}</p>
+        {bout && won && !assisted && <AfterBout bout={bout} first={firstClear} unlock={unlock}/>}
         <div className="res-stats">
           <div><b>{round(game)}</b><span>rounds</span></div>
           <div><b>{game.stats.shardsBroken[ME]}</b><span>shards you broke</span></div>
@@ -894,14 +904,16 @@ function Results({ unlock, game, commands, onRematch, onExit, campaign, assisted
         </div>
         {assisted && <p className="note">Test aids played part of this match, so it earns no Valor or progress.</p>}
         {reward && <div className="valor-reward" aria-label="Valor earned"><b>+{reward.total} ✧ Valor</b>{reward.lines.map(([l, n]) => <span key={l}>{l} +{n}</span>)}</div>}
-        {!!lastMoves.length && <>
-          <h3>Last moves</h3>
+        <AchievementToast />
+        {!!lastMoves.length && <details className="recent-moves" open={!campaign}>
+          <summary>Last moves</summary>
           <ol className="res-log">{lastMoves.map(e => <li key={e.n}>{eventText(e)}</li>)}</ol>
-        </>}
+        </details>}
         <ReviewButton game={game} commands={commands}/>
         <div className="btnrow center">
           {campaign ? <>
-            <button type="button" className="primary big" onClick={onExit}>{won ? 'Continue' : 'Back to the campaign'}</button>
+            {next && advance && <button type="button" className="primary big" onClick={() => advance(next.to)}>{next.label}</button>}
+            <button type="button" className={next ? 'secondary' : 'primary big'} onClick={onExit}>Campaign map</button>
             <button type="button" className="secondary" onClick={() => onRematch(false)}>Retry Bout</button>
           </> : <>
             {canStartDuel(game.players[0].deckId) && <button type="button" className="primary big" onClick={() => onRematch(false)}>Rematch</button>}

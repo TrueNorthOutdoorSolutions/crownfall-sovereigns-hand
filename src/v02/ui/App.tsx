@@ -1,3 +1,5 @@
+import type { Destination } from './campaign/AfterBout';
+import { ACT_I } from '../campaign/act1';
 import { canStartDuel } from './deckAccess';
 import './showroom.css';
 import { STUDIO } from '../studio';
@@ -38,7 +40,7 @@ const Studio = STUDIO ? React.lazy(() => import('./Studio').then(m => ({ default
 const W = 1600, H = 900;
 
 /** Scale the desktop mat. Small screens switch to the scrolling layout in mobile.css. */
-function Stage({ children }: { children: React.ReactNode }) {
+function Stage({ children, ribbons = true }: { children: React.ReactNode; ribbons?: boolean }) {
   const [scale, setScale] = useState(1);
   useEffect(() => {
     const fit = () => setScale(Math.min(window.innerWidth / W, window.innerHeight / H));
@@ -46,7 +48,7 @@ function Stage({ children }: { children: React.ReactNode }) {
     window.addEventListener('resize', fit);
     return () => window.removeEventListener('resize', fit);
   }, []);
-  return <div className="viewport"><div className="stage" style={{ transform: `translate(-50%, -50%) scale(${scale})` }}>{children}<AchievementToast /></div></div>;
+  return <div className="viewport"><div className="stage" style={{ transform: `translate(-50%, -50%) scale(${scale})` }}>{children}{ribbons && <AchievementToast />}</div></div>;
 }
 
 /** Both orientations work. Full screen is an optional player action. */
@@ -81,6 +83,7 @@ export function App() {
 
 function Game() {
   const ask = useConfirm();
+  const [destination, navigate] = useState<Destination>();
   const [match, setMatch] = useState<(Ticket & { resume?: Resume }) | null>(null);
   const [saved, setSaved] = useState(loadMatch);
   const [welcome, setWelcome] = useState(() => !STUDIO && !saved && offerTraining());
@@ -126,17 +129,19 @@ function Game() {
   }
   if (match) {
     return (
-      <Stage>
+      <Stage ribbons={false}>
         <Match ticket={match} finishTraining={screen => { setMatch(null); setScreen(screen); }} key={match.seed} onExit={() => {
           const pending = loadMatch();
           setSaved(pending);
           if (pending || !match.bout) setScreen('menu');
+          else navigate({ chapter: ACT_I.chapters.findIndex(c => c.bouts.some(b => b.id === match.bout!.bout.id)) });
           setMatch(null);
         }}
           campaign={match.bout ? {
             setup: setupFor(match.bout),
             objective: match.bout.bout.objective, rivalName: match.bout.bout.rival,
-            onResult: (won) => { if (won) clearBout(match.bout!.bout.id, match.bout!.bout.reward); },
+            onWin: () => clearBout(match.bout!.bout.id, match.bout!.bout.reward).first,
+            advance: target => { navigate(target); setSaved(null); setMatch(null); setScreen('campaign'); },
           } : undefined}
           onRematch={(swap) => {
             if (!match.bout && !canStartDuel(match.decks[swap ? 1 : 0])) return;
@@ -155,7 +160,7 @@ function Game() {
   if (screen === 'history') return <Stage><History back={() => setScreen('menu')} rematch={decks => begin({ decks, seed: newSeed() })}/></Stage>;
   if (screen === 'shop') return <Stage><Shop onBack={() => setScreen('menu')} onOpened={setOpening} /></Stage>;
   if (screen === 'collection') return <Stage><Collection recent={recent} onBack={() => { showRecent(false); setScreen('menu'); }} /></Stage>;
-  if (screen === 'campaign') return <Stage><Campaign onBack={() => setScreen('menu')} onStart={(b) => begin({ decks: [b.playerDeck, b.bout.crowning ? b.bout.crowning[b.difficulty].deck : b.bout.deck], seed: newSeed(), bout: b })} /></Stage>;
+  if (screen === 'campaign') return <Stage ribbons={false}><Campaign destination={destination} onBack={() => { navigate(undefined); setScreen('menu'); }} onStart={(b) => begin({ decks: [b.playerDeck, b.bout.crowning ? b.bout.crowning[b.difficulty].deck : b.bout.deck], seed: newSeed(), bout: b })} /></Stage>;
   if (screen === 'achievements') return <Stage><Achievements onBack={() => setScreen('menu')} /></Stage>;
   if (screen === 'challenges') return <Stage><Challenges onBack={() => setScreen('menu')} /></Stage>;
   if (screen === 'settings') return <Stage><Settings onBack={() => { setSaved(loadMatch()); setScreen('menu'); }} /></Stage>;
