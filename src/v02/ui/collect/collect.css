@@ -301,3 +301,41 @@
 .forge-table td { padding: 5px 6px; border-bottom: 1px solid rgba(255,255,255,.06) }
 .forge-table .btn { padding: 5px 9px; font-size: 13px }
 .forge-table .fg-buy { display: flex; gap: 6px }
+
+.pool-tabs,.pool-actions { display:flex; gap:8px; align-items:center; color:#c0dfe8; font:600 16px var(--ui) }
+.pool-tabs { flex-wrap:wrap; margin-bottom:14px; padding-bottom:12px; border-bottom:1px solid #ad925866 }
+.pool-tabs span { margin-left:auto }
+.pool-tabs button,.pool-actions button { color:#fce3ab; border:1px solid #968359; background:linear-gradient(#15374a,#0a1c2b); border-radius:5px; font:inherit; padding:10px 14px }
+.pool-tabs button[aria-pressed=true],.pool-tabs button:hover:enabled,.pool-actions button:hover:enabled { color:#c5fff4; border-color:#6bdac9; background:#12484e }
+.pool-tabs button:disabled,.pool-actions button:disabled { opacity:.4; cursor:default }
+.pool-actions { width:100%; justify-content:space-between; gap:2px; margin:4px 0 10px; text-align:center; font-size:14px }
+.pool-actions small { display:block; color:#adbbc8; font-size:13px }
+.pool-actions button { width:36px; height:38px; padding:0; font-size:22px }
+@media (max-width:940px),(orientation:portrait) {
+  .pool-tabs { gap:5px }
+  .pool-tabs button { font-size:14px; padding:10px 7px }
+  .pool-tabs span { font-size:13px }
+  .pool-actions { font-size:13px }
+}
+.deck-switch { display:none }
+.decklist-panel .deck-state { font:600 17px var(--ui); color:#f6d690; padding:5px 0 12px }
+.decklist-panel .row.short-copy { background:#5b2634; color:#ffe7dc; border-left:3px solid #ff9785 }
+.pool .cx-select { margin-left:auto; border-radius:6px; cursor:pointer; color:#ffe7b5; font:500 16px var(--ui); padding:7px 9px }
+.pool .cx-select option { color:#fbe8bc; background:#0c2034 }
+.pool .coll-filters .search { margin-left:0; width:190px; font:500 16px var(--ui); padding:8px 10px; color:#ecf6ff }
+@media (max-width:940px),(max-width:1100px) and (max-height:550px),(orientation:portrait) and (max-width:1200px) {
+  .stage .editing .deckname { order:2; width:100%; padding:6px 10px; font-size:17px }
+  .stage .editing .screen-top { justify-content:space-between }
+  .stage .editing .deck-switch { display:flex; flex:none; padding:4px 8px; gap:6px }
+  .deck-switch button { flex:auto; white-space:nowrap; padding:10px 5px; background:#081b29; border:1px solid #587482; border-radius:5px; font:600 15px var(--ui); color:#bfd4dd }
+  .deck-switch button[aria-pressed=true] { background:#144545; color:#fff1ba; border-color:#e0c180 }
+  .stage .editing .builder { flex:1; min-height:0; grid-template-rows:minmax(0,1fr); gap:0 }
+  .stage .editing .pool { max-height:none }
+  .stage .cards-view .decklist-panel,.stage .list-view .pool { display:none }
+  .stage .pool .coll-filters { gap:5px; margin-bottom:10px }
+  .stage .pool .coll-filters .search { flex:1; min-width:120px }
+  .stage .pool .cx-select { margin-left:0 }
+  .stage .pool .pool-tabs { margin:0 0 8px; padding-bottom:8px }
+  .stage .pool .chip { font-size:14px; padding:7px }
+  .stage .pool-actions button { height:42px; width:39px }
+}

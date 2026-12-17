@@ -1,3 +1,4 @@
+import { canStartDuel } from './deckAccess';
 import { getProfile } from '../economy/profile';
 import { deckLock, prizes } from '../economy/unlocks';
 import { commandChanges, type CommandChange } from './commandReview';
@@ -903,8 +904,8 @@ function Results({ unlock, game, commands, onRematch, onExit, campaign, assisted
             <button type="button" className="primary big" onClick={onExit}>{won ? 'Continue' : 'Back to the campaign'}</button>
             <button type="button" className="secondary" onClick={() => onRematch(false)}>Retry Bout</button>
           </> : <>
-            {!deckLock(getProfile(), game.players[0].deckId) && <button type="button" className="primary big" onClick={() => onRematch(false)}>Rematch</button>}
-            {!deckLock(getProfile(), game.players[1].deckId) && <button type="button" className="secondary" onClick={() => onRematch(true)}>Rematch with decks swapped</button>}
+            {canStartDuel(game.players[0].deckId) && <button type="button" className="primary big" onClick={() => onRematch(false)}>Rematch</button>}
+            {canStartDuel(game.players[1].deckId) && <button type="button" className="secondary" onClick={() => onRematch(true)}>Rematch with decks swapped</button>}
             <button type="button" className="secondary" onClick={onExit}>Menu</button>
           </>}
         </div>

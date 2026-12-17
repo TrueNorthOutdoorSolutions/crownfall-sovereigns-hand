@@ -1,4 +1,5 @@
-import { holdAchievementToasts } from '../progress/AchievementToast';
+import { useConfirm } from '../Confirm';
+import { useDeferredRibbons } from '../progress/AchievementToast';
 import { SetPreview } from './SetPreview';
 import { Sigil } from '../Regalia';
 import { VoicePreview } from '../VoicePreview';
@@ -7,7 +8,7 @@ import { CARDS, isChampionCard, isEdictCard } from '../../content/cards';
 import type { Printing, Rarity } from '../../content/printings';
 import { FINISH_NAMES, RARITIES, RARITY_NAMES } from '../../economy/odds';
 import type { Finish } from '../../economy/odds';
-import { PLAYSET, forge, forgePrice, ownKey, salvageExtras, salvageOne, salvageValue, useProfile } from '../../economy/profile';
+import { copiesOfCard, extraSalvagePlan, PLAYSET, forge, forgePrice, ownKey, salvageExtras, salvageOne, salvageValue, useProfile } from '../../economy/profile';
 import { PRINTINGS } from '../cardart';
 import { FoilCard } from './FoilCard';
 import { Wallet } from './Shop';
@@ -18,6 +19,7 @@ const typeOf = (p: Printing) => { const c = CARDS[p.cardId]; return isChampionCa
 
 export function Collection({ onBack, recent }: { recent?: boolean; onBack: () => void }) {
   const profile = useProfile();
+  const ask = useConfirm();
   const [preview, setPreview] = useState(false);
   const [query, setQuery] = useState('');
   const [group, setGroup] = useState<Group>(recent && profile.recent ? 'recent' : 'base');
@@ -29,14 +31,39 @@ export function Collection({ onBack, recent }: { recent?: boolean; onBack: () =>
   const [msg, setMsg] = useState<string | null>(null);
   useEffect(() => { if (!msg) return; const t = setTimeout(() => setMsg(null), 2600); return () => clearTimeout(t); }, [msg]);
 
+  const reviewExtras = () => {
+    const { gained, count } = extraSalvagePlan();
+    if (!count) return setMsg('No extra copies to salvage.');
+    ask({
+      title: 'Salvage extra copies?',
+      detail: `Exchange ${count} standard ${count === 1 ? 'copy' : 'copies'} for ${gained.toLocaleString()} Valor. Keep two of each, all foils and all special editions.`,
+      accept: 'Salvage extras', cancel: 'Keep cards',
+      proceed: () => setMsg(`Salvaged extras for ${salvageExtras().toLocaleString()} Valor.`),
+    });
+  };
+  const reviewCopy = (p: Printing, finish: Finish) => {
+    const left = copiesOfCard(profile, p.cardId) - 1;
+    const affected = profile.decks.filter(d =>
+      d.main.some(([id,n]) => id === p.cardId && n > left) ||
+      d.ascension.filter(id => id === p.cardId).length > left);
+    const warning = affected.length ? ' You’ll be short a copy in ' +
+      affected.map(d => '“' + d.name + '”').join(', ') + '. You can edit those decks to play again.' : '';
+    const amount = salvageValue(p.rarity, finish).toLocaleString();
+    const name = CARDS[p.cardId].name;
+    ask({
+      title: affected.length ? 'Used in a saved deck' : 'Salvage this copy?',
+      detail: `Exchange one ${FINISH_NAMES[finish]} ${name} (#${p.no}) for ${amount} Valor. You’ll have ${left} left across all finishes and editions.${warning}`,
+      accept: 'Salvage for ' + amount + ' Valor', cancel: 'Keep card',
+      proceed: () => {
+        const result = salvageOne(p.id, finish);
+        setMsg(typeof result === 'number' ? `Salvaged ${FINISH_NAMES[finish]} ${name} for ${result.toLocaleString()} Valor.` : result);
+      },
+    });
+  };
+
   const owned = (p: Printing, f?: Finish) => (f ? profile.owned[ownKey(p.id, f)] ?? 0 : FINISHES.reduce((n, x) => n + (profile.owned[ownKey(p.id, x)] ?? 0), 0));
   const latest = group === 'recent';
-  // Leave the last-opening controls unobstructed. Pending ribbons resume on exit.
-  React.useLayoutEffect(() => {
-    if (!latest) return;
-    holdAchievementToasts(true);
-    return () => holdAchievementToasts(false);
-  }, [latest]);
+  useDeferredRibbons();
   const received = (p: Printing) => latest ? profile.recent?.[p.id] : undefined;
   const cover = (p: Printing) => {
     const pull = received(p);
@@ -64,7 +91,7 @@ export function Collection({ onBack, recent }: { recent?: boolean; onBack: () =>
       <div className="screen-top">
         <button type="button" className="btn" onClick={onBack}>← Menu</button><h2><Sigil name="collection"/>Collection</h2><div className="spacer" />
         <button className="btn gold" onClick={() => setPreview(true)}>Set 2 preview</button>
-        <button type="button" className="btn" title={`Turn standard copies beyond ${PLAYSET} of a card into Valor`} onClick={() => { const v = salvageExtras(); setMsg(v ? `Salvaged extra copies for ${v} Valor.` : 'No extra copies to salvage.'); }}>Salvage extras</button>
+        <button type="button" className="btn" title={`Turn standard copies beyond ${PLAYSET} of a card into Valor`} onClick={reviewExtras}>Salvage extras</button>
         <Wallet />
       </div>
       <div className="screen-body">
@@ -140,7 +167,7 @@ export function Collection({ onBack, recent }: { recent?: boolean; onBack: () =>
                               <button type="button" className="btn gold" disabled={profile.valor < pr.valor} onClick={() => { const e = forge(open.id, f, 'valor'); setMsg(e ?? `Forged ${FINISH_NAMES[f]} ${name}.`); }}>✧ {pr.valor.toLocaleString()}</button>
                               <button type="button" className="btn stone" disabled={profile.starstones < pr.starstones} onClick={() => { const e = forge(open.id, f, 'starstones'); setMsg(e ?? `Forged ${FINISH_NAMES[f]} ${name}.`); }}>✦ {pr.starstones.toLocaleString()}</button>
                             </td>
-                            <td><button type="button" className="btn" disabled={n === 0} title={`Turn one ${FINISH_NAMES[f]} copy into Valor`} onClick={() => { const r = salvageOne(open.id, f); setMsg(typeof r === 'number' ? `Salvaged ${FINISH_NAMES[f]} ${name} for ${r.toLocaleString()} Valor.` : r); }}>+✧ {salvageValue(open.rarity, f).toLocaleString()}</button></td>
+                            <td><button type="button" className="btn" disabled={n === 0} title={`Turn one ${FINISH_NAMES[f]} copy into Valor`} aria-label={`Salvage ${FINISH_NAMES[f]} ${name}`} onClick={() => reviewCopy(open, f)}>+✧ {salvageValue(open.rarity, f).toLocaleString()}</button></td>
                           </tr>
                         );
                       })}

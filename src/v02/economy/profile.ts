@@ -181,16 +181,21 @@ export function salvageOne(printing: string, finish: Finish): number | string {
 }
 
 /** Turn standard base copies beyond a playset into Valor. Foils and special printings are never salvaged. */
-export function salvageExtras(): number {
-  let gained = 0;
+export function extraSalvagePlan() {
+  let gained = 0, count = 0;
   const owned = { ...current.owned };
   for (const [k, n] of Object.entries(owned)) {
     const [id, finish] = k.split('|');
     const p = PRINT[id];
     if (!p || p.kind !== 'base' || finish !== 'normal' || n <= PLAYSET) continue;
+    count += n - PLAYSET;
     gained += (n - PLAYSET) * SALVAGE_VALUE[p.rarity];
     owned[k] = PLAYSET;
   }
+  return { gained, count, owned };
+}
+export function salvageExtras(): number {
+  const { gained, owned } = extraSalvagePlan();
   if (gained) {
     save({ ...current, valor: current.valor + gained, owned });
     record({ sum: { salvage_valor: gained, valor_earned: gained } });

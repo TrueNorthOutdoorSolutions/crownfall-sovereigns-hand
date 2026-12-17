@@ -1,3 +1,4 @@
+import { canStartDuel } from './deckAccess';
 import './showroom.css';
 import { STUDIO } from '../studio';
 import { deckLock } from '../economy/unlocks';
@@ -84,7 +85,7 @@ function Game() {
   const [saved, setSaved] = useState(loadMatch);
   const [welcome, setWelcome] = useState(() => !STUDIO && !saved && offerTraining());
   const begin = (ticket: Ticket) => {
-    if (!ticket.bout && deckLock(getProfile(), ticket.decks[0])) return;
+    if (!ticket.bout && !canStartDuel(ticket.decks[0])) return;
     const start = () => { setSaved(null); setMatch(ticket); };
     if (!saved) return start();
     ask({
@@ -138,7 +139,7 @@ function Game() {
             onResult: (won) => { if (won) clearBout(match.bout!.bout.id, match.bout!.bout.reward); },
           } : undefined}
           onRematch={(swap) => {
-            if (!match.bout && deckLock(getProfile(), match.decks[swap ? 1 : 0])) return;
+            if (!match.bout && !canStartDuel(match.decks[swap ? 1 : 0])) return;
             setMatch({ decks: swap && !match.bout ? [match.decks[1], match.decks[0]] : match.decks, seed: newSeed(), bout: match.bout }); }} />
       </Stage>
     );

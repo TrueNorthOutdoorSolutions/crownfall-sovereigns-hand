@@ -13,6 +13,13 @@ import './progress.css';
 let held = false;
 const holdListeners = new Set<() => void>();
 export function holdAchievementToasts(on: boolean) { if (held !== on) { held = on; holdListeners.forEach((l) => l()); } }
+// Queue ribbons until the player leaves a collection or deck management screen.
+export function useDeferredRibbons() {
+  React.useLayoutEffect(() => {
+    holdAchievementToasts(true);
+    return () => holdAchievementToasts(false);
+  }, []);
+}
 const useHeld = () => useSyncExternalStore((cb) => { holdListeners.add(cb); return () => holdListeners.delete(cb); }, () => held, () => held);
 
 /** Number of achievement tiers ready to claim, for a badge on the home tile. */
