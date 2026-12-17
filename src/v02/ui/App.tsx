@@ -104,6 +104,7 @@ function Game() {
   const chBadge = useChallengeBadge();
   // A pack opening interrupted by a refresh resumes where it left off.
   const { lastOpening, reveal } = getProfile();
+  const [recent, showRecent] = useState(false);
   const [opening, setOpening] = useState<Pack[] | null>(() => reveal?.paused ? null : lastOpening);
   // The AI plays another starter deck of the same set: its partner first (Banner/Ember, Iron/Veil, Vault/Brood),
   // and "Change rival" steps through the rest.
@@ -149,10 +150,10 @@ function Game() {
     return <Stage><div className="menu"><div className="arena-bg menu-bg" /><AscendFx m={{ key: 1, cardId: fxPreview, star, mine: true }} fast={false} hold onDone={() => { location.hash = ''; location.reload(); }} /></div></Stage>;
   }
   if (Studio && screen === 'studio') return <Stage><React.Suspense fallback="Loading studio…"><Studio campaign={() => setScreen('campaign')} home={() => setScreen('menu')}/></React.Suspense></Stage>;
-  if (opening) return <Stage><Opening packs={opening} onLeave={destination => { setOpening(null); setScreen(destination); }} /></Stage>;
+  if (opening) return <Stage><Opening packs={opening} onLeave={destination => { showRecent(destination === 'collection'); setOpening(null); setScreen(destination); }} /></Stage>;
   if (screen === 'history') return <Stage><History back={() => setScreen('menu')} rematch={decks => begin({ decks, seed: newSeed() })}/></Stage>;
   if (screen === 'shop') return <Stage><Shop onBack={() => setScreen('menu')} onOpened={setOpening} /></Stage>;
-  if (screen === 'collection') return <Stage><Collection onBack={() => setScreen('menu')} /></Stage>;
+  if (screen === 'collection') return <Stage><Collection recent={recent} onBack={() => { showRecent(false); setScreen('menu'); }} /></Stage>;
   if (screen === 'campaign') return <Stage><Campaign onBack={() => setScreen('menu')} onStart={(b) => begin({ decks: [b.playerDeck, b.bout.crowning ? b.bout.crowning[b.difficulty].deck : b.bout.deck], seed: newSeed(), bout: b })} /></Stage>;
   if (screen === 'achievements') return <Stage><Achievements onBack={() => setScreen('menu')} /></Stage>;
   if (screen === 'challenges') return <Stage><Challenges onBack={() => setScreen('menu')} /></Stage>;

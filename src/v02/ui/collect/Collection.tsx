@@ -1,3 +1,4 @@
+import { holdAchievementToasts } from '../progress/AchievementToast';
 import { SetPreview } from './SetPreview';
 import { Sigil } from '../Regalia';
 import { VoicePreview } from '../VoicePreview';
@@ -12,14 +13,14 @@ import { FoilCard } from './FoilCard';
 import { Wallet } from './Shop';
 
 const FINISHES: Finish[] = ['normal', 'holo', 'gilded', 'prismatic', 'rainbow'];
-type Group = 'base' | 'alt' | 'special';
+type Group = 'base' | 'alt' | 'special' | 'recent';
 const typeOf = (p: Printing) => { const c = CARDS[p.cardId]; return isChampionCard(c) ? 'champion' : isEdictCard(c) ? 'edict' : 'spell'; };
 
-export function Collection({ onBack }: { onBack: () => void }) {
+export function Collection({ onBack, recent }: { recent?: boolean; onBack: () => void }) {
   const profile = useProfile();
   const [preview, setPreview] = useState(false);
   const [query, setQuery] = useState('');
-  const [group, setGroup] = useState<Group>('base');
+  const [group, setGroup] = useState<Group>(recent && profile.recent ? 'recent' : 'base');
   const [special, editionFilter] = useState<'all' | 'masterwork' | 'omega'>('all');
   const [rarity, setRarity] = useState<Rarity | 'all'>('all');
   const [kind, setKind] = useState<'all' | 'champion' | 'spell' | 'edict'>('all');
@@ -29,7 +30,20 @@ export function Collection({ onBack }: { onBack: () => void }) {
   useEffect(() => { if (!msg) return; const t = setTimeout(() => setMsg(null), 2600); return () => clearTimeout(t); }, [msg]);
 
   const owned = (p: Printing, f?: Finish) => (f ? profile.owned[ownKey(p.id, f)] ?? 0 : FINISHES.reduce((n, x) => n + (profile.owned[ownKey(p.id, x)] ?? 0), 0));
-  const edition = PRINTINGS.filter(p => group === 'special' ? p.kind === 'masterwork' || p.kind === 'omega' : p.kind === group);
+  const latest = group === 'recent';
+  // Leave the last-opening controls unobstructed. Pending ribbons resume on exit.
+  React.useLayoutEffect(() => {
+    if (!latest) return;
+    holdAchievementToasts(true);
+    return () => holdAchievementToasts(false);
+  }, [latest]);
+  const received = (p: Printing) => latest ? profile.recent?.[p.id] : undefined;
+  const cover = (p: Printing) => {
+    const pull = received(p);
+    return (['rainbow', 'prismatic', 'gilded', 'holo'] as Finish[])
+      .find(f => (pull ? pull.finishes[f] ?? 0 : owned(p, f)) > 0) ?? 'normal';
+  };
+  const edition = latest ? PRINTINGS.filter(p => received(p)) : PRINTINGS.filter(p => group === 'special' ? p.kind === 'masterwork' || p.kind === 'omega' : p.kind === group);
   const term = query.trim().toLowerCase();
   const matches = edition.filter(p => (kind === 'all' || typeOf(p) === kind)
     && (p.no + ' ' + CARDS[p.cardId].name).toLowerCase().includes(term)
@@ -40,8 +54,9 @@ export function Collection({ onBack }: { onBack: () => void }) {
   const count = (key: string) => <span className="pool-count" aria-hidden="true">
     {matches.filter(p => category(p) === key).length}
   </span>;
-  const completed = edition.length > 0 && edition.every(p => owned(p) > 0);
-  const have = edition.filter((p) => owned(p) > 0).length;
+  const have = edition.filter(p => owned(p) > 0).length;
+  const completed = !latest && have > 0 && have === edition.length;
+  const total = latest ? edition.reduce((n,p) => n + (received(p)?.count ?? 0), 0) : 0;
 
   if (preview) return <SetPreview back={() => setPreview(false)}/>;
   return (
@@ -55,12 +70,17 @@ export function Collection({ onBack }: { onBack: () => void }) {
       <div className="screen-body">
         <aside className="shelves">
           <input type="search" placeholder="Card name or number" aria-label="Find a card" value={query} onChange={e => setQuery(e.target.value)} />
-          <span className="coll-stats">{have} / {edition.length} collected in edition</span>
+          <span className="coll-stats">{latest
+            ? total + ' cards · ' + edition.length + ' distinct printings'
+            : have + ' / ' + edition.length + ' collected in edition'}</span>
           {completed && <strong className="edition-complete"><Sigil name="achievements"/> Edition complete</strong>}
-          <progress aria-label="Collected cards" value={have} max={edition.length || 1}/>
+          {!latest && <progress aria-label="Collected cards" value={have} max={edition.length || 1}/>}
           <h3>Edition</h3>
+          {profile.recent && <button className={'chip ' + (latest ? 'on' : '')} aria-pressed={latest} onClick={() => {
+            setGroup('recent'); setKind('all'); setRarity('all'); setShow('all'); setQuery('');
+          }}>Last opening</button>}
           {(['base', 'alt', 'special'] as Group[]).map((g) => <button type="button" key={g} className={`chip ${group === g ? 'on' : ''}`} onClick={() => { setGroup(g); setRarity('all'); setKind('all'); editionFilter('all'); }}>{g === 'base' ? 'Set 1 (248)' : g === 'alt' ? 'Alternate Art (52)' : 'Masterworks & Omegas (20)'}</button>)}
-          {group === 'special' ? <>
+          {latest ? <p className="receipt-note">Copies pulled in your last completed opening. Select a card to see its finishes.</p> : group === 'special' ? <>
             <h3>Special printing</h3>
             {(['all','masterwork','omega'] as const).map(k => <button key={k} className={'chip ' + (special === k ? 'on' : '')} aria-pressed={special === k} onClick={() => editionFilter(k)}>{k === 'all' ? 'Both editions' : k === 'omega' ? 'Omega' : 'Masterwork'}{k !== 'all' && count(k)}</button>)}
           </> : <>
@@ -78,11 +98,12 @@ export function Collection({ onBack }: { onBack: () => void }) {
           {!visible.length && <p className="note">No cards match these filters.</p>}
           {visible.map((p) => {
             const n = owned(p), foils = n - owned(p, 'normal');
-            const best = (['rainbow', 'prismatic', 'gilded', 'holo'] as Finish[]).find((f) => owned(p, f) > 0) ?? 'normal';
+            const pull = received(p);
             return (
               <div key={p.id} className={`coll-item ${n ? '' : 'missing'}`}>
-                <FoilCard printing={p.id} finish={best} width={184} onClick={() => setOpen(p)} />
-                <div className="cnt">{p.no} · {n ? '×' + n : 'Missing'}{foils > 0 && <span className="fo">{foils} foil</span>}</div>
+                <FoilCard printing={p.id} finish={cover(p)} width={184} onClick={() => setOpen(p)} />
+                {pull?.first && <span className="new-print">New</span>}
+                {pull ? <div className="cnt">{p.no} · Pulled ×{pull.count}</div> : <div className="cnt">{p.no} · {n ? '×' + n : 'Missing'}{foils > 0 && <span className="fo">{foils} foil</span>}</div>}
               </div>
             );
           })}
@@ -91,10 +112,12 @@ export function Collection({ onBack }: { onBack: () => void }) {
       {open && (
         <div className="modal-back" onClick={() => setOpen(null)}>
           <div className="detail" onClick={(e) => e.stopPropagation()} role="dialog" aria-label={CARDS[open.cardId].name}>
-            <FoilCard printing={open.id} finish={(['rainbow', 'prismatic', 'gilded', 'holo'] as Finish[]).find((f) => owned(open, f) > 0) ?? 'normal'} width={380} />
+            <FoilCard printing={open.id} finish={cover(open)} width={380} />
             <div className="info">
               <h3>{CARDS[open.cardId].name}</h3>
               <VoicePreview ids={[open.cardId]}/>
+              {latest && <p className="receipt-note">Last opening · {FINISHES.filter(f => received(open)?.finishes[f])
+                .map(f => FINISH_NAMES[f] + ' ×' + received(open)?.finishes[f]).join(' · ')}</p>}
               <div className="note">{open.no}{open.kind === 'base' ? '/248' : ''}{open.kind === 'base' ? ' · ' + RARITY_NAMES[open.rarity] : open.kind === 'alt' ? ' · Base rarity · ' + RARITY_NAMES[open.rarity] : ''}{open.kind === 'alt' ? ' · Alternate Art' : open.kind === 'masterwork' ? ' · Masterwork' : open.kind === 'omega' ? ' · Omega Masterwork' : ''}</div>
               {open.kind !== 'base' && <div className="finishes">
                 {FINISHES.filter((f) => (open.kind === 'masterwork' || open.kind === 'omega' ? f === 'gilded' : true)).map((f) => (

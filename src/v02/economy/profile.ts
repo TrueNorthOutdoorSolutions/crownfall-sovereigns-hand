@@ -63,6 +63,8 @@ export interface Profile {
   decks: SavedDeck[];
   /** Most recent pack opening, so a refresh mid-reveal does not lose it. */
   lastOpening: Pack[] | null;
+  /** One completed opening, grouped by printing. Paused openings stay private until finished. */
+  recent?: Record<string, { count: number; first: boolean; finishes: Partial<Record<Finish, number>> }>;
   reveal?: RevealProgress;
   earlierOpenings?: { packs: Pack[]; progress: RevealProgress }[];
   /** Running record of real-money purchases (simulated in development). */
@@ -137,7 +139,13 @@ export function buyPacks(count: number, currency: Currency, seed: number): { pac
   if (current[currency] < cost) return { error: `Not enough ${currency === 'valor' ? 'Valor' : 'Starstones'}.` };
   const packs = openBundle(seed, bundle);
   const owned = { ...current.owned };
-  for (const pk of packs) for (const c of pk) owned[ownKey(c.printing, c.finish)] = (owned[ownKey(c.printing, c.finish)] ?? 0) + 1;
+  const seen = new Set(Object.keys(owned).filter(key => owned[key] > 0).map(key => key.split('|')[0]));
+  for (const pk of packs) for (const c of pk) {
+    const key = ownKey(c.printing, c.finish);
+    if (!seen.has(c.printing)) c.newPrinting = true;
+    seen.add(c.printing);
+    owned[key] = (owned[key] ?? 0) + 1;
+  }
   // A second purchase must not replace the reveal the player put aside.
   const earlierOpenings = [...(current.earlierOpenings ?? [])];
   if (current.lastOpening && current.reveal?.paused) {
@@ -221,7 +229,14 @@ export function saveReveal(packs: Pack[], reveal: Profile['reveal']) {
 }
 export function clearLastOpening() {
   const [next, ...earlierOpenings] = current.earlierOpenings ?? [];
-  save({ ...current, lastOpening: next?.packs ?? null, reveal: next?.progress, earlierOpenings });
+  if (!current.lastOpening) return;
+  const recent: NonNullable<Profile['recent']> = {};
+  for (const pack of current.lastOpening) for (const pull of pack) {
+    const entry = recent[pull.printing] ??= { count: 0, first: !!pull.newPrinting, finishes: {} };
+    entry.count++;
+    entry.finishes[pull.finish] = (entry.finishes[pull.finish] ?? 0) + 1;
+  }
+  save({ ...current, recent, lastOpening: next?.packs ?? null, reveal: next?.progress, earlierOpenings });
 }
 /** Achievement and challenge rewards (progress/claim.ts). Valor only: progression never grants Starstones. */
 export function grantValor(n: number) {

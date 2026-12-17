@@ -89,3 +89,15 @@
 @media(max-width:365px) {
   .stage .vault footer button { font-size:14px; padding-inline:6px }
 }
+
+.pull-tile { position:relative }
+.new-print { position:absolute; top:27%; left:0; pointer-events:none; z-index:2;
+  background:linear-gradient(110deg,#074448,#0a6962); color:#edfff4; border:1px solid #ecc883;
+  border-left:0; padding:4px 11px 4px 7px; border-radius:0 12px 12px 0; box-shadow:0 2px 8px #020a14aa;
+  font:700 12px var(--ui); text-transform:uppercase; letter-spacing:.09em }
+.hall-collection .receipt-note { color:#a6e7df; font:500 16px/1.4 var(--ui); margin:10px 0 }
+@media(max-width:550px) {
+  .vault .new-print { font-size:10px; padding:2px 6px }
+  .stage .haul header nav { gap:6px }
+  .stage .haul header nav button { font-size:14px; padding:8px }
+}

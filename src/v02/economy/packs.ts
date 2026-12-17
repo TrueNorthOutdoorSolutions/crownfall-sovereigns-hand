@@ -4,7 +4,8 @@ import type { Printing, Rarity } from '../content/printings';
 import { ALT_FOIL_CHANCE, BUNDLES, COMMON_SLOTS, UNCOMMON_SLOTS, boosted } from './odds';
 import type { Bundle, Finish, Guarantee } from './odds';
 
-export interface Pull { printing: string; finish: Finish; slot: 'common' | 'uncommon' | 'hero' | 'foil' }
+// The profile marks the first copy of a printing only after the roll is complete.
+export interface Pull { newPrinting?: boolean; printing: string; finish: Finish; slot: 'common' | 'uncommon' | 'hero' | 'foil' }
 export type Pack = Pull[];
 
 /** Small fast seedable RNG (mulberry32). */

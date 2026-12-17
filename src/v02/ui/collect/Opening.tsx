@@ -59,14 +59,17 @@ export function Opening({ packs, onLeave, sandbox = false }: {
   const [tearing, setTearing] = useState(false);
   const [specials, setSpecials] = useState<Pull[]>([]);
   const [reading, read] = useState<number | null>(null);
-  const [highlights, filter] = useState(true);
+  const [view, filter] = useState<'highlights' | 'new' | 'all'>('highlights');
   const [page, turn] = useState(0);
   const scroll = useRef<HTMLDivElement>(null);
   const revealing = !summary && !!pack;
-  React.useLayoutEffect(() => { holdAchievementToasts(revealing); }, [revealing]);
-  useEffect(() => () => holdAchievementToasts(false), []);
+  React.useLayoutEffect(() => {
+    if (!revealing) return;
+    holdAchievementToasts(true);
+    return () => holdAchievementToasts(false);
+  }, [revealing]);
   useEffect(() => { if (!sandbox) saveReveal(packs, progress); }, [sandbox, packs, progress]);
-  React.useLayoutEffect(() => { if (scroll.current) scroll.current.scrollTop = 0; }, [index, open, summary, page, highlights]);
+  React.useLayoutEffect(() => { if (scroll.current) scroll.current.scrollTop = 0; }, [index, open, summary, page, view]);
   useEffect(() => {
     if (!tearing || !revealing) return;
     const quick = matchMedia('(prefers-reduced-motion: reduce)').matches || document.querySelector('.reduce-motion');
@@ -94,26 +97,31 @@ export function Opening({ packs, onLeave, sandbox = false }: {
   const all = React.useMemo(() => packs.flat(), [packs]);
   const best = React.useMemo(() => all.filter(c => isBig(c) || c.finish !== 'normal' ||
     PRINTING_BY_ID[c.printing].rarity === 'epic'), [all]);
-  const list = revealing ? pack.filter((_, k) => shown[k]) : highlights ? best : all;
+  const additions = React.useMemo(() => all.filter(c => c.newPrinting), [all]);
+  const list = revealing ? pack.filter((_, k) => shown[k]) : view === 'highlights' ? best : view === 'new' ? additions : all;
   const selected = reading === null ? undefined : list[reading];
   const printing = selected && PRINTING_BY_ID[selected.printing];
   const reader = selected && printing && reading !== null && <CardReader id={printing.cardId}
     artwork={<FoilCard printing={selected.printing} finish={selected.finish} width={360}/>}
     browse={{ index: reading, length: list.length, label: 'Revealed cards', select: read }} onClose={() => read(null)}>
-    <span>{printing.kind === 'base' ? RARITY_NAMES[printing.rarity] : bigTitle({...selected, finish:'normal'})} · {FINISH_NAMES[selected.finish]}</span>
+    <span>{selected.newPrinting && 'New to collection · '}{printing.kind === 'base' ? RARITY_NAMES[printing.rarity] : bigTitle({...selected, finish:'normal'})} · {FINISH_NAMES[selected.finish]}</span>
   </CardReader>;
 
   if (!revealing) return <div className="vault haul" ref={scroll}>
     <header><Crest/><small>{packs.length} {packs.length === 1 ? 'pack' : 'packs'} opened</small>
       <h1>{all.length} cards {sandbox ? 'previewed' : 'collected'}</h1>
       <nav>
-        <button aria-pressed={highlights} onClick={() => { filter(true); turn(0); }}>Highlights · {best.length}</button>
-        <button aria-pressed={!highlights} onClick={() => { filter(false); turn(0); }}>All cards · {all.length}</button>
+        <button aria-pressed={view === 'highlights'} onClick={() => { filter('highlights'); turn(0); }}>Highlights · {best.length}</button>
+        {!!additions.length && <button aria-pressed={view === 'new'} onClick={() => { filter('new'); turn(0); }}>New to collection · {additions.length}</button>}
+        <button aria-pressed={view === 'all'} onClick={() => { filter('all'); turn(0); }}>All cards · {all.length}</button>
       </nav>
     </header>
     <div className="haul-grid">
       {list.slice(page * 20, page * 20 + 20).map((c,k) =>
-        <FoilCard key={k} printing={c.printing} finish={c.finish} width={170} onClick={() => read(page * 20 + k)}/>)}
+        <div className="pull-tile" key={k}>
+          <FoilCard printing={c.printing} finish={c.finish} width={170} onClick={() => read(page * 20 + k)}/>
+          {c.newPrinting && <span className="new-print">New</span>}
+        </div>)}
     </div>
     <footer>
       {list.length > 20 && <>
@@ -144,6 +152,7 @@ export function Opening({ packs, onLeave, sandbox = false }: {
         return <button type="button" key={k} className={`flip ${shown[k] ? 'shown' : 'unseen'} r-${p.rarity} ${p.kind !== 'base' ? 'special' : ''}`}
           aria-label={shown[k] ? 'Inspect ' + CARDS[p.cardId].name : 'Reveal card ' + (k + 1)}
           onClick={() => shown[k] ? read(shown.slice(0,k).filter(Boolean).length) : reveal(k)}>
+          {shown[k] && c.newPrinting && <span className="new-print">New</span>}
           <div className="inner" aria-hidden="true">
             <div className="face back"><FoilCard printing={c.printing} faceDown width={186} tilt={false}/></div>
             <div className="face front"><FoilCard printing={c.printing} finish={c.finish} width={186}/></div>
