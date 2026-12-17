@@ -9,13 +9,28 @@
 .storefront small,.rehearsal small { font:600 17px var(--ui); text-transform:uppercase; letter-spacing:.18em; color:#9fe7d7 }
 .display-plinth { padding:28px 0; text-shadow:0 2px 6px #000,0 0 16px #000; background:radial-gradient(ellipse,#170c0240,#040d19ba 63%,transparent 72%) }
 .display-plinth h1,.rehearsal section h2 { color:#ffe2a2; font:600 44px/1.16 var(--display); margin:12px 0 0 }
-.pack-fan { display:grid; place-items:center; height:492px; background:radial-gradient(ellipse closest-side,#ffbb4559,transparent); animation:fan-in .36s ease-out }
-.pack-fan .packart { grid-area:1/1; box-shadow:0 16px 32px #02070bbf,0 0 46px #ffce6940; border-radius:13px; transform:rotate(-5deg); border:1px solid #dbb574 }
-.pack-fan .packart img { object-position:top }
-.pack-fan .packart:before { display:none }
-.pack-fan .packart:first-child:not(:last-child) { transform:translate(-44%,5%) rotate(-18deg) }
-.pack-fan .packart:nth-child(2) { transform:translate(44%,5%) rotate(18deg) }
-.pack-fan .packart:nth-child(3) { transform:none }
+.bundle-display { height:492px; display:grid; place-content:center; gap:14px; background:radial-gradient(ellipse closest-side,#ffbb4559,transparent); animation:fan-in .36s ease-out }
+.pack-tray { display:grid; grid-template-columns:repeat(5,var(--width)); grid-auto-rows:var(--stride); padding:10px 10px calc(10px + var(--width) * 1.475 - var(--stride)); gap:2px; border:2px solid #af8346; border-radius:9px; background:linear-gradient(130deg,#56371b,#100c0c 35%,#76572c); box-shadow:inset 0 0 0 4px #19120e,0 10px 24px #03050bc9 }
+.sealed-pack { display:block; width:var(--width); aspect-ratio:1/1.475; background:#14131c url('/v02/shop/info.webp') top center/cover; border:1px solid #dbb574; border-radius:5%; box-shadow:0 -2px 5px #0b0604c9 }
+.packs-25 { --width:104px; --stride:68px }
+.packs-50 { --width:55px; --stride:82px; grid-template-columns:repeat(2,auto) }
+.packs-100 { --width:45px; --stride:32px; grid-template-columns:repeat(2,auto) }
+.packs-100 .sealed-pack { background-position:center 40% }
+.packs-250 { --width:21px; --stride:31px; grid-template-columns:repeat(5,auto); gap:12px 6px }
+.packs-250 .pack-tray { padding:6px }
+.packs-250 .sealed-pack { border:0 }
+.bundle-display:is(.packs-1,.packs-5,.packs-10) .pack-tray { display:flex; align-items:center; justify-content:center; padding:0; border:0; gap:0; background:none; box-shadow:none }
+.bundle-display:is(.packs-1,.packs-5,.packs-10) .sealed-pack { box-shadow:0 16px 32px #02070bbf,0 0 25px #ffce6926 }
+.packs-1 { --width:278px; transform:rotate(-5deg) }
+.packs-5 { --width:212px; padding-bottom:40px }
+.packs-10 { --width:134px; gap:28px }
+.packs-10 .sealed-pack { margin:0 -12px }
+.packs-5 .sealed-pack { margin:0 -60px }
+.packs-5 .sealed-pack:nth-child(1) { transform:translateY(15%) rotate(-20deg) }
+.packs-5 .sealed-pack:nth-child(2) { transform:translateY(5%) rotate(-10deg); z-index:1 }
+.packs-5 .sealed-pack:nth-child(3) { z-index:2 }
+.packs-5 .sealed-pack:nth-child(4) { transform:translateY(5%) rotate(10deg); z-index:1 }
+.packs-5 .sealed-pack:nth-child(5) { transform:translateY(15%) rotate(20deg) }
 @keyframes fan-in { from { transform:translateY(10px) scale(.96); opacity:.5 } }
 .storefront b { font:600 23px var(--display); color:#ffdfa0 }
 .market .storefront p,.rehearsal p { color:#d1e2ed; font:400 18px/1.4 var(--ui) }
@@ -50,15 +65,16 @@
 .prize-halo i:nth-child(3n+1):before { animation-delay:-1.6s }
 @keyframes prize-turn { to { transform:rotate(360deg) } }
 @keyframes spark-out { from { transform:translateY(-12vh) rotate(45deg) } to { transform:translateY(-70vh) rotate(160deg); opacity:0 } }
-.reduce-motion :is(.pack-fan,.prize-halo),.reduce-motion .prize-halo i:before { animation:none }
-@media(prefers-reduced-motion:reduce) { .pack-fan,.prize-halo,.prize-halo i:before { animation:none } }
+.reduce-motion :is(.bundle-display,.prize-halo),.reduce-motion .prize-halo i:before { animation:none }
+@media(prefers-reduced-motion:reduce) { .bundle-display,.prize-halo,.prize-halo i:before { animation:none } }
 @media(max-width:940px),(max-height:550px) and (max-width:1100px),(orientation:portrait) and (max-width:1200px) {
   .stage .storefront,.stage .rehearsal .screen-body { display:block; padding:10px 12px 24px }
   .rehearsal .screen-body>.foilcard { display:none }
   .display-plinth { padding:10px 0 }
   .display-plinth h1,.rehearsal section h2 { font-size:25px; margin:4px 0 }
   .storefront small,.rehearsal small { font-size:12px }
-  .pack-fan { height:480px; zoom:.4 }
+  .bundle-display { height:480px; zoom:.4 }
+  .hall-collection .coll-item .foilcard { max-width:100%; height:auto!important; aspect-ratio:1/1.395 }
   .display-plinth b,.order .promise h3 { font-size:18px }
   .market .storefront p { font-size:15px; margin:5px 0 }
   .order,.rehearsal section { padding:20px 16px }
@@ -76,3 +92,6 @@
 .storefront p { text-wrap:balance }
 .prize-omega .foilcard { box-shadow:0 0 65px #b673ff99 }
 .prize-masterwork .foilcard { box-shadow:0 0 65px #68ead899 }
+
+.hall-collection .shelves .chip .pool-count { margin-left:6px; color:#a0dddb; font-variant-numeric:tabular-nums }
+.hall-collection .shelves .chip.on .pool-count { color:inherit }

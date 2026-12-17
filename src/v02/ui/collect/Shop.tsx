@@ -50,9 +50,21 @@ export const StarstoneGem = () => (
 export const PackArt = ({ width = 300 }: { width?: number }) => (
   <div className="packart" style={{ width, height: Math.round(width * 1.475) }}>
     <img src={`${import.meta.env.BASE_URL}v02/shop/info.webp`} alt="" />
-
   </div>
 );
+
+// A fan of five for small orders, then sealed trays with five rows of five.
+// Reuse one cover texture without running hundreds of foil animations.
+function BundleDisplay({ count }: { count: number }) {
+  const capacity = count >= 25 ? 25 : 5;
+  return <div className={'bundle-display packs-' + count} aria-hidden="true">
+    {Array.from({ length: Math.ceil(count / capacity) }, (_, tray) =>
+      <div className="pack-tray" key={tray}>
+        {Array.from({ length: Math.min(capacity, count - tray * capacity) }, (_, i) =>
+          <i className="sealed-pack" key={i}/>)}
+      </div>)}
+  </div>;
+}
 
 export function Shop({ onBack, onOpened }: { onBack: () => void; onOpened: (packs: Pack[]) => void }) {
   const profile = useProfile();
@@ -93,11 +105,8 @@ export function Shop({ onBack, onOpened }: { onBack: () => void; onOpened: (pack
         <div className="display-plinth">
           <small>Set I &nbsp; ◆ &nbsp; Booster packs</small>
           <h1>The Shattered Crown</h1>
-          <div key={bundle.packs} className="pack-fan" aria-hidden="true">
-            {bundle.packs > 1 && <><PackArt width={250}/><PackArt width={250}/></>}
-            <PackArt width={278}/>
-          </div>
-          <b>{PACK_SIZE} cards in every pack</b>
+          <BundleDisplay key={bundle.packs} count={bundle.packs}/>
+          <b aria-live="polite">{bundle.packs} {bundle.packs === 1 ? 'pack' : 'packs'} · {PACK_SIZE} cards each</b>
           <p>{COMMON_SLOTS} Commons · {UNCOMMON_SLOTS} Uncommons · 1 Hero or special printing · 1 foil</p>
         </div>
         <section className="order">

@@ -21,14 +21,15 @@ Rarity is set per card, and for champions per star form, by what the card does i
 
 | Rarity | Rubric target | Set 2 | Set 1 digital | Set 1 printed (tier) |
 | --- | --- | --- | --- | --- |
-| Common | 95–105 (38%) | 99 (001–099) | 74 | 61 |
-| Uncommon | 75–85 (30%) | 78 (100–177) | 94 | 67 |
-| Elite | 45–55 (19%) | 50 (178–227) | 36 | 36 |
-| Epic | 20–26 (9%) | 22 (228–249) | 30 | 51 |
-| Mythic | 10–14 (4.5%) | 17 (250–266) | 14 | 33 |
+| Common | 95–105 (38%) | 88 | 90 | 61 |
+| Uncommon | 75–85 (30%) | 76 | 77 | 67 |
+| Elite | 45–55 (19%) | 58 | 44 | 36 |
+| Epic | 20–26 (9%) | 29 | 25 | 51 |
+| Mythic | 10–14 (4.5%) | 15 | 12 | 33 |
 
-- **Set 2** is numbered in rarity blocks. Printed cards (001–033, 118, 251, 252) keep their numbers, so the Mythic block is 17 cards (a documented exception).
-- **Set 1's printed cards keep their old footer letters** (tier I–V = C/U/E/P/M) until a reprint. The digital pack opener and collection use the rubric rarity instead. Set 1 stays Uncommon-heavy because only the Tactics the audit named were moved.
+- Set 1 digital counts come from `data/set1-digital-rarity.json`. The 248 standard cards include 12 Mythics and 25 Epics. The 52 Alternate Art versions include 11 of those Mythics and 12 of those Epics. Masterworks and Omegas have separate filters.
+- Set 1 printed cards keep their old tier-based footer letters until a reprint. The digital pack opener and collection use the rubric rarity.
+- Set 2 counts come from the 266 numbered cards in `master-card-list-set2.csv`. Use each card’s listed rarity, since earlier print runs retain their numbers. Neither set counts tokens toward these totals.
 
 ## Returning champions are different cards
 

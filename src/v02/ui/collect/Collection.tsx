@@ -1,7 +1,7 @@
 import { SetPreview } from './SetPreview';
 import { Sigil } from '../Regalia';
 import { VoicePreview } from '../VoicePreview';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { CARDS, isChampionCard, isEdictCard } from '../../content/cards';
 import type { Printing, Rarity } from '../../content/printings';
 import { FINISH_NAMES, RARITIES, RARITY_NAMES } from '../../economy/odds';
@@ -29,14 +29,19 @@ export function Collection({ onBack }: { onBack: () => void }) {
   useEffect(() => { if (!msg) return; const t = setTimeout(() => setMsg(null), 2600); return () => clearTimeout(t); }, [msg]);
 
   const owned = (p: Printing, f?: Finish) => (f ? profile.owned[ownKey(p.id, f)] ?? 0 : FINISHES.reduce((n, x) => n + (profile.owned[ownKey(p.id, x)] ?? 0), 0));
-  const list = useMemo(() => PRINTINGS.filter((p) => p.kind !== 'token')
-    .filter((p) => (group === 'base' ? p.kind === 'base' : group === 'alt' ? p.kind === 'alt' : p.kind === 'masterwork' || p.kind === 'omega'))
-    .filter((p) => group === 'special' ? special === 'all' || p.kind === special : rarity === 'all' || p.rarity === rarity)
-    .filter((p) => kind === 'all' || typeOf(p) === kind), [group, special, rarity, kind]);
-  const visible = list.filter(p => (p.no + ' ' + CARDS[p.cardId].name).toLowerCase().includes(query.trim().toLowerCase())).filter((p) => (show === 'owned' ? owned(p) > 0 : show === 'missing' ? owned(p) === 0 : true));
   const edition = PRINTINGS.filter(p => group === 'special' ? p.kind === 'masterwork' || p.kind === 'omega' : p.kind === group);
+  const term = query.trim().toLowerCase();
+  const matches = edition.filter(p => (kind === 'all' || typeOf(p) === kind)
+    && (p.no + ' ' + CARDS[p.cardId].name).toLowerCase().includes(term)
+    && (show === 'all' || (show === 'owned') === (owned(p) > 0)));
+  const category = (p: Printing) => group === 'special' ? p.kind : p.rarity;
+  const active = group === 'special' ? special : rarity;
+  const visible = matches.filter(p => active === 'all' || category(p) === active);
+  const count = (key: string) => <span className="pool-count" aria-hidden="true">
+    {matches.filter(p => category(p) === key).length}
+  </span>;
   const completed = edition.length > 0 && edition.every(p => owned(p) > 0);
-  const have = list.filter((p) => owned(p) > 0).length;
+  const have = edition.filter((p) => owned(p) > 0).length;
 
   if (preview) return <SetPreview back={() => setPreview(false)}/>;
   return (
@@ -50,18 +55,18 @@ export function Collection({ onBack }: { onBack: () => void }) {
       <div className="screen-body">
         <aside className="shelves">
           <input type="search" placeholder="Card name or number" aria-label="Find a card" value={query} onChange={e => setQuery(e.target.value)} />
-          <span className="coll-stats">{have} / {list.length} collected</span>
+          <span className="coll-stats">{have} / {edition.length} collected in edition</span>
           {completed && <strong className="edition-complete"><Sigil name="achievements"/> Edition complete</strong>}
-          <progress aria-label="Collected cards" value={have} max={list.length || 1}/>
+          <progress aria-label="Collected cards" value={have} max={edition.length || 1}/>
           <h3>Edition</h3>
           {(['base', 'alt', 'special'] as Group[]).map((g) => <button type="button" key={g} className={`chip ${group === g ? 'on' : ''}`} onClick={() => { setGroup(g); setRarity('all'); setKind('all'); editionFilter('all'); }}>{g === 'base' ? 'Set 1 (248)' : g === 'alt' ? 'Alternate Art (52)' : 'Masterworks & Omegas (20)'}</button>)}
-           {group === 'special' ? <>
+          {group === 'special' ? <>
             <h3>Special printing</h3>
-            {(['all','masterwork','omega'] as const).map(k => <button key={k} className={'chip ' + (special === k ? 'on' : '')} onClick={() => editionFilter(k)}>{k === 'all' ? 'Both editions' : k === 'omega' ? 'Omega' : 'Masterwork'}</button>)}
+            {(['all','masterwork','omega'] as const).map(k => <button key={k} className={'chip ' + (special === k ? 'on' : '')} aria-pressed={special === k} onClick={() => editionFilter(k)}>{k === 'all' ? 'Both editions' : k === 'omega' ? 'Omega' : 'Masterwork'}{k !== 'all' && count(k)}</button>)}
           </> : <>
           <h3>{group === 'alt' ? 'Base card rarity' : 'Rarity'}</h3>
-          <button type="button" className={`chip ${rarity === 'all' ? 'on' : ''}`} onClick={() => setRarity('all')}>All rarities</button>
-          {RARITIES.map((r) => <button type="button" key={r} className={`chip ${rarity === r ? 'on' : ''}`} onClick={() => setRarity(r)}>{RARITY_NAMES[r]}</button>)}
+          <button type="button" className={`chip ${rarity === 'all' ? 'on' : ''}`} aria-pressed={rarity === 'all'} onClick={() => setRarity('all')}>All rarities</button>
+          {RARITIES.map((r) => <button type="button" key={r} className={`chip ${rarity === r ? 'on' : ''}`} aria-pressed={rarity === r} onClick={() => setRarity(r)}>{RARITY_NAMES[r]}{count(r)}</button>)}
           <h3>Type</h3>
           {(['all', 'champion', 'spell', 'edict'] as const).map((k) => <button type="button" key={k} className={`chip ${kind === k ? 'on' : ''}`} onClick={() => setKind(k)}>{k === 'all' ? 'All types' : k === 'champion' ? 'Champions' : k === 'spell' ? 'Tactics & Schemes' : 'Edicts'}</button>)}
           </>}
@@ -69,7 +74,7 @@ export function Collection({ onBack }: { onBack: () => void }) {
           {(['all', 'owned', 'missing'] as const).map((k) => <button type="button" key={k} className={`chip ${show === k ? 'on' : ''}`} onClick={() => setShow(k)}>{k === 'all' ? 'Owned + missing' : k === 'owned' ? 'Owned' : 'Missing'}</button>)}
           <button className="clear-shelf" onClick={() => { setQuery(''); setGroup('base'); setKind('all'); setRarity('all'); setShow('all'); }}>Reset filters</button>
         </aside>
-        <div className="coll-grid" key={[group, rarity, kind, show, query].join('|')}>
+        <div className="coll-grid" aria-label={visible.length + ' matching cards'} key={[group, active, kind, show, query].join('|')}>
           {!visible.length && <p className="note">No cards match these filters.</p>}
           {visible.map((p) => {
             const n = owned(p), foils = n - owned(p, 'normal');
