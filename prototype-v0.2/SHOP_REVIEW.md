@@ -16,7 +16,9 @@ Run `npx tsx scripts/v02-economy.ts` from the repository root. The comparison us
 | 100 | 234.97 | 567.55 | 55.19 |
 | 250 | 236.28 | 600.54 | 58.49 |
 
-The trial divides each existing individual payout by ten, rounded down. This returns about 28% to 39% of pack cost on average. It leaves prices, drop rates and match income alone. It also makes unwanted cards less useful for forging, so test how long it takes new players to build a chosen deck before adopting it. Apply any approved change consistently to individual and bulk salvage. No payout change is active.
+The trial divides each existing individual payout by ten, rounded down. This returns about 28% to 39% of pack cost on average. It leaves prices, drop rates and match income alone. It also makes unwanted cards less useful for forging, so test how long it takes new players to build a chosen deck before adopting it. Apply any approved change consistently to individual and bulk salvage.
+
+**Update 2026-12-16 (Claude, at Jerian's request; numbers PROPOSED):** salvage now pays about 1/25 of the forge price (Common 2, Uncommon 4, Elite 10, Epic 25, Mythic 60, times the same finish steps), for individual and bulk salvage alike. On average a pack now salvages for 49% of its price as a single pack and 66% in the 250-pack bundle, so the loop always loses Valor. About 7–14% of packs still repay themselves, almost always through a high foil, which is intended. Forge prices, drop rates and match income are unchanged. Achievement and challenge targets for salvage were not changed.
 
 ## What players would get
 

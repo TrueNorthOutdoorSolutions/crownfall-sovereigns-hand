@@ -15,11 +15,13 @@ import { ALL_BOUTS } from '../campaign/act1';
 export const VALOR_EARN = { match: 30, win: 30, firstWinOfDay: 100 };
 /** Forge: buy one standard copy of any base card directly, so nothing is ever only obtainable by chance. */
 export const FORGE_PRICE: Record<Rarity, number> = { common: 40, uncommon: 100, elite: 250, epic: 600, mythic: 1500 };
-/** Salvage: standard copies beyond the 2 a deck can use turn back into Valor. */
-export const SALVAGE_VALUE: Record<Rarity, number> = { common: 10, uncommon: 25, elite: 60, epic: 150, mythic: 400 };
+/** Salvage: a copy turns back into Valor at about 1/25 of its forge price (PROPOSED 2026-12-16, replacing 1/4).
+ *  At 1/4 every pack salvaged for 3-4 times its price, so packs paid for themselves forever. Now a pack salvages for
+ *  about half its price on average (49% single packs, 66% in the 250-pack bundle). Check with scripts/v02-economy.ts. */
+export const SALVAGE_VALUE: Record<Rarity, number> = { common: 2, uncommon: 4, elite: 10, epic: 25, mythic: 60 };
 export const PLAYSET = 2;
 /** Forge and salvage any finish (owner 2026-10-13, PROPOSED prices): each step up costs more, steeply, but every finish
- *  of every standard card can be bought directly. Salvage returns a quarter of the forge price. */
+ *  of every standard card can be bought directly. Salvage uses the same finish steps on top of SALVAGE_VALUE. */
 export const FINISH_MULT: Record<Exclude<Finish, never>, number> = { normal: 1, holo: 3, gilded: 6, prismatic: 12, rainbow: 30 };
 /** Valor per Starstone when paying with Starstones (a pack is 150 Valor or 15 Starstones). */
 export const VALOR_PER_STONE = PACK_PRICE.valor / PACK_PRICE.starstones;
