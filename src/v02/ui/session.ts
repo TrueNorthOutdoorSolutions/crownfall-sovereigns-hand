@@ -18,7 +18,7 @@ export interface Ticket {
   training?: boolean;
   bout?: StartBout;
 }
-interface Moves { actions: Action[]; step: number; guided: boolean }
+interface Moves { actions: Action[]; step: number; guided: boolean; assisted?: boolean }
 export interface Resume extends Moves { game: GameState; tracker: FieldTracker }
 interface Journal extends Moves {
   rules: string;
@@ -85,7 +85,7 @@ export function loadMatch(): (Ticket & { resume: Resume }) | null {
       tracker = trackField(tracker, game);
     }
     if (game.phase === 'over' || (bout && judge(game, bout.bout.objective).done)) return null;
-    return { decks, seed, training, bout, resume: { game, tracker, actions, step, guided } };
+    return { decks, seed, training, bout, resume: { game, tracker, actions, step, guided, assisted: data.assisted === true } };
   } catch { return null; }
 }
 

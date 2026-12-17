@@ -91,6 +91,7 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
     if (expected) setStep(step + (alreadySet ? 2 : 1));
     else if (guided) setGuided(false);
   };
+  const assisted = useRef(resume?.assisted ?? false);
   const [verdict, setVerdict] = useState<Verdict>({ done: false });
   // Campaign objectives: judged after every change; a met survive goal ends the match as a win.
   useEffect(() => {
@@ -98,7 +99,7 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
     const v = judge(game, campaign.objective);
     if (!v.done) return;
     setVerdict(v);
-    campaign.onResult(v.won);
+    if (!assisted.current) campaign.onResult(v.won);
     if (game.phase !== 'over') setGame({ ...game, phase: 'over', winner: 0, endReason: v.reason, pending: null, combat: null });
   }, [game, campaign, verdict.done]);
   const heard = useRef(new Set<string>());
@@ -125,11 +126,11 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
   // Progression (achievements / challenges): follow the player's field, record the match once when it ends.
   const tracked = useRef<FieldTracker>(resume?.tracker ?? {});
   React.useLayoutEffect(() => {
-    setSaved(checkpoint(ticket, { actions: moves.current, step, guided }, game.phase === 'over'));
+    setSaved(checkpoint(ticket, { actions: moves.current, step, guided, assisted: assisted.current }, game.phase === 'over'));
   }, [ticket, game, step, guided]);
   useEffect(() => { tracked.current = trackField(tracked.current, game, ME); }, [game]);
   useEffect(() => {
-    if (training || game.phase !== 'over' || (campaign && !verdict.done)) return;
+    if (training || assisted.current || game.phase !== 'over' || (campaign && !verdict.done)) return;
     const won = verdict.done ? verdict.won : game.winner === ME;
     commitMatch(game.seed, summarizeMatch(game, tracked.current, { me: ME, won, deckId: decks[0], mode: campaign ? 'campaign' : 'ai' }));
   }, [game, verdict, campaign, decks, training]);
@@ -211,6 +212,7 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
       const action = expected ?? chooseAction(game, who);
       const r = apply(game, who, action);
       if (!r.error) {
+        if (who === ME && autoplay) assisted.current = true;
         // Let the deal finish while a card is open. Never cover a new decision
         // or offer a play for a different card that moved into this hand slot.
         const state = r.state;
@@ -555,7 +557,7 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
           <button className="secondary" onClick={onExit}>Menu</button>
         </div>
       </div></div>}
-      {game.phase === 'over' && !training && (!campaign || verdict.done) && <Results game={game} onRematch={onRematch} onExit={onExit} campaign={campaign ? verdict : undefined} />}
+      {game.phase === 'over' && !training && (!campaign || verdict.done) && <Results game={game} onRematch={onRematch} onExit={onExit} campaign={campaign ? verdict : undefined} assisted={assisted.current} />}
     </div>
   );
 }
@@ -788,14 +790,13 @@ function rewardOnce(seed: number, won: boolean) {
   return rewarded.get(seed)!;
 }
 
-function Results({ game, onRematch, onExit, campaign }: { game: GameState; onRematch: (swap: boolean) => void; onExit: () => void; campaign?: Verdict }) {
+function Results({ game, onRematch, onExit, campaign, assisted = false }: { game: GameState; onRematch: (swap: boolean) => void; onExit: () => void; campaign?: Verdict; assisted?: boolean }) {
   const won = campaign?.done ? campaign.won : game.winner === ME;
   const reason = humanize(game.endReason ?? '');
   const lastMoves = game.log.filter(e => ['attack', 'clash', 'scheme', 'shard', 'ascend'].includes(e.kind) || (e.kind === 'effect' && e.text.includes('(clash)'))).slice(-5);
-  const [reward, setReward] = useState<ReturnType<typeof rewardMatch> | null>(null);
-  useEffect(() => {
-    if (!campaign) setReward(rewardOnce(game.seed, won));
-  }, [campaign, game.seed, won]);
+  // Pay Valor after the screen has drawn, never during render (paying updates the profile the toast is watching).
+  const [reward, setReward] = useState<ReturnType<typeof rewardOnce> | null>(null);
+  useEffect(() => { if (!campaign && !assisted) setReward(rewardOnce(game.seed, won)); }, [campaign, assisted, game.seed, won]);
   return (
     <div className="overlay results">
       <div className={`modal ${won ? 'victory' : 'defeat'}`}>
@@ -808,6 +809,7 @@ function Results({ game, onRematch, onExit, campaign }: { game: GameState; onRem
           <div><b>{game.stats.ascends[ME]}</b><span>your Ascensions</span></div>
           <div><b>{game.stats.schemes[ME]}</b><span>Schemes you sprang</span></div>
         </div>
+        {assisted && <p className="note">Test aids played part of this match, so it earns no Valor or progress.</p>}
         {reward && <div className="valor-reward" aria-label="Valor earned"><b>+{reward.total} ✧ Valor</b>{reward.lines.map(([l, n]) => <span key={l}>{l} +{n}</span>)}</div>}
         {!!lastMoves.length && <>
           <h3>Last moves</h3>
