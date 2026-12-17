@@ -15,7 +15,7 @@ import { ALL_BOUTS } from '../campaign/act1';
 export const VALOR_EARN = { match: 30, win: 30, firstWinOfDay: 100 };
 /** Forge: buy one standard copy of any base card directly, so nothing is ever only obtainable by chance. */
 export const FORGE_PRICE: Record<Rarity, number> = { common: 40, uncommon: 100, elite: 250, epic: 600, mythic: 1500 };
-/** Salvage: a copy turns back into Valor at about 1/25 of its forge price (PROPOSED 2026-12-16, replacing 1/4).
+/** Salvage: a copy turns back into Valor at about 1/25 of its forge price (approved by the owner 2026-12-16, replacing 1/4).
  *  At 1/4 every pack salvaged for 3-4 times its price, so packs paid for themselves forever. Now a pack salvages for
  *  about half its price on average (49% single packs, 66% in the 250-pack bundle). Check with scripts/v02-economy.ts. */
 export const SALVAGE_VALUE: Record<Rarity, number> = { common: 2, uncommon: 4, elite: 10, epic: 25, mythic: 60 };
