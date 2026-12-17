@@ -17,3 +17,7 @@
   .stage .match .spotlight { left:calc((100% - var(--controls))/2); top:50%; zoom:.55 }
 }
 @media (hover:none) { .match .inspector { display:none } }
+.arena-orientation { display:none }
+@media (orientation:portrait) and (max-width:940px) {
+  .court-link .arena-orientation { display:inline; font:13px var(--ui); color:var(--ice) }
+}

@@ -174,7 +174,7 @@ function Game() {
         <header className="court-top">
           {duel ? <button className="court-link" onClick={() => setScreen('menu')}>← &nbsp; Home</button> :
             <button className="court-link" aria-label="Arena of Ascension — Enter Arena" onClick={() => location.assign(import.meta.env.VITE_ARENA_URL || (import.meta.env.DEV ? location.protocol + '//' + location.hostname + ':3240/' : '/'))}>
-              <Crest/> Arena of Ascension <Sigil name="next"/>
+              <Crest/> Arena of Ascension <small className="arena-orientation">Landscape</small><Sigil name="next"/>
             </button>}
           {saved && <button className="resume-match" onClick={() => {
             const current = loadMatch();

@@ -38,3 +38,10 @@
 .cx-glossary { display: grid; grid-template-columns: 180px 1fr; gap: 10px 20px; max-width: 1000px }
 .cx-glossary dt { font-family: 'Cinzel', serif; color: #f0c95a; font-weight: 700 }
 .cx-glossary dd { margin: 0; color: #e6dccb }
+
+.cx-record { margin-left:auto; display:grid; gap:4px; padding:12px 20px; background:linear-gradient(110deg,#153240,#071929); border:1px solid #bc995d77; font:16px var(--ui) }
+.cx-record strong,.cx-medal,.edition-complete { display:flex; align-items:center; gap:6px; font:600 15px var(--display); color:#ffe1a2 }
+.cx-record [data-met=true] { color:#8ce6d4 }
+.cx-medal { position:absolute; top:5px; right:5px; background:#081520ea; border:1px solid #e3b362; padding:3px 7px; font-size:12px }
+.cx-record svg,.cx-medal svg,.edition-complete svg { width:20px; height:20px }
+@media(max-width:940px),(orientation:portrait) { .cx-record { margin:0; width:100% } }

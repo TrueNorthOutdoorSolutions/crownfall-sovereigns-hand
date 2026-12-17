@@ -32,6 +32,8 @@ export function Collection({ onBack }: { onBack: () => void }) {
     .filter((p) => rarity === 'all' || p.rarity === rarity)
     .filter((p) => kind === 'all' || typeOf(p) === kind), [group, rarity, kind]);
   const visible = list.filter(p => (p.no + ' ' + CARDS[p.cardId].name).toLowerCase().includes(query.trim().toLowerCase())).filter((p) => (show === 'owned' ? owned(p) > 0 : show === 'missing' ? owned(p) === 0 : true));
+  const edition = PRINTINGS.filter(p => group === 'special' ? p.kind === 'masterwork' || p.kind === 'omega' : p.kind === group);
+  const completed = edition.length > 0 && edition.every(p => owned(p) > 0);
   const have = list.filter((p) => owned(p) > 0).length;
 
   if (preview) return <SetPreview back={() => setPreview(false)}/>;
@@ -47,7 +49,8 @@ export function Collection({ onBack }: { onBack: () => void }) {
         <aside className="shelves">
           <input type="search" placeholder="Card name or number" aria-label="Find a card" value={query} onChange={e => setQuery(e.target.value)} />
           <span className="coll-stats">{have} / {list.length} collected</span>
-          <progress value={have} max={list.length || 1}/>
+          {completed && <strong className="edition-complete"><Sigil name="achievements"/> Edition complete</strong>}
+          <progress aria-label="Collected cards" value={have} max={list.length || 1}/>
           <h3>Edition</h3>
           {(['base', 'alt', 'special'] as Group[]).map((g) => <button type="button" key={g} className={`chip ${group === g ? 'on' : ''}`} onClick={() => setGroup(g)}>{g === 'base' ? 'Set 1 (248)' : g === 'alt' ? 'Alternate Art (52)' : 'Masterworks & Omegas (20)'}</button>)}
           <h3>Rarity</h3>

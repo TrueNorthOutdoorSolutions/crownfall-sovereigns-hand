@@ -48,11 +48,11 @@ export function Settings({ onBack }: { onBack: () => void }) {
               </Row>
             </Section>
             <Section title="Sound">
-              <Row label="Sound" help="Music and Arena Announcer">
+              <Row label="Sound" help="Music, voices and sound effects">
                 <Switch on={!s.muted} onChange={(v) => setSetting('muted', !v)} label="Sound" />
               </Row>
-              {(['music', 'voice'] as const).map(key => <label key={key} className="sound-level">
-                {key === 'music' ? 'Music' : 'Announcer'}
+              {(['music', 'voice', 'effects'] as const).map(key => <label key={key} className="sound-level">
+                {key === 'music' ? 'Music' : key === 'voice' ? 'Voices' : 'Sound effects'}
                 <input type="range" min="0" max="100" value={s[key]} disabled={s.muted} onChange={e => setSetting(key, Number(e.target.value))}/>
                 <output>{s[key]}%</output>
               </label>)}

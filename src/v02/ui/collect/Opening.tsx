@@ -1,3 +1,4 @@
+import { sound } from '../effects';
 import React, { useEffect, useState, useRef } from 'react';
 import { FINISH_NAMES, RARITY_NAMES } from '../../economy/odds';
 import type { Pack, Pull } from '../../economy/packs';
@@ -77,7 +78,9 @@ export function Opening({ packs, onLeave }: {
   const reveal = (single?: number) => {
     const next = shown.map((seen, k) => seen || single === undefined || k === single);
     update({ ...progress, shown: next });
-    setSpecials(pack.filter((c, k) => next[k] && !shown[k] && isBig(c)));
+    const special = pack.filter((c, k) => next[k] && !shown[k] && isBig(c));
+    sound(special.length ? 'foil' : 'reveal');
+    setSpecials(special);
   };
   const leave = (destination: 'menu' | 'collection' | 'shop') => {
     if (revealing) saveReveal(packs, { ...progress, paused: true });
@@ -130,7 +133,7 @@ export function Opening({ packs, onLeave }: {
       <p aria-live="polite">{open ? `${list.length} of ${pack.length} revealed · Select a revealed card to inspect it`
         : 'Cards added to your collection. Open now or resume from Home.'}</p>
     </header>
-    {!open ? <button className={tearing ? 'sealed tear' : 'sealed'} aria-label="Break the seal" disabled={tearing} onClick={() => setTearing(true)}>
+    {!open ? <button className={tearing ? 'sealed tear' : 'sealed'} aria-label="Break the seal" disabled={tearing} onClick={() => { sound('seal'); setTearing(true); }}>
       <PackArt width={280} />
     </button> : <div className="reveal-row">
       {pack.map((c, k) => {
@@ -147,7 +150,7 @@ export function Opening({ packs, onLeave }: {
     </div>}
     <footer className="controls">
       <button onClick={() => leave('menu')}>Home</button>
-      {!open ? <button className="gold" disabled={tearing} onClick={() => setTearing(true)}>Open pack</button>
+      {!open ? <button className="gold" disabled={tearing} onClick={() => { sound('seal'); setTearing(true); }}>Open pack</button>
         : list.length < pack.length ? <button className="gold" onClick={() => reveal()}>Reveal all</button>
         : index + 1 < packs.length ? <button className="gold" onClick={() => update(fresh(packs, index + 1))}>Next pack</button>
         : <button className="gold" onClick={results}>See results</button>}

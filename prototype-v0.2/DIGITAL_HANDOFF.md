@@ -41,6 +41,20 @@ The guided match now highlights the expected decision, including declining a blo
 
 Player builds exclude both autoplay shortcuts and disable Starstone pack spending. Developer builds can still simulate purchases. Match rewards run after the results screen renders and reuse the receipt for that match in memory. The local profile still needs server protection before taking payments.
 
+## Combat, sound and mastery
+
+- The two faces on a clash come from the field before resolution. The outcomes come from the engine report. The block forecast is a prediction before responses. A new block choice clears the earlier clash. Portrait phones scroll to the response panel and use a compact card announcement during decisions.
+- The seven ACT01 clips in public/v02/audio are from Arena’s public/audio/campaign/default/en. Kael, Rowan, Aurelia and General Varr have first-deployment lines. Kael, Rowan and Varr also have two-star lines. The announcer covers three stars. Dialogue can be skipped when another voice is speaking. Listen on device before approving the mix. The existing track speeds up as shards run low. Sound effects are synthesized locally.
+- Codex mastery is cosmetic. Deploy, win with the champion and reach three stars across completed matches. The Unmastered filter uses existing local records. Edition completion uses the entire edition, independent of search and rarity filters. Neither badge grants currency.
+- Browser checks covered the guided match to victory at 1600 × 900 and 390 × 844, opening a campaign bout, saved-game return through Arena, settings persistence, audio decoding and mute. The phone switched to landscape for Arena. Arena’s external Google Fonts request failed certificate validation in the test environment. Verify on the production host and check fallback type. The pack check covered a suspended opening, inspection and the collection exit.
+
+### PROPOSED next steps for a connected release
+
+1. Keep the paired build playable as a guest. On a shared test host, choose the account service with the Arena team. Use one player ID and separate saves for each game. Show both saves before letting players link or replace local progress. Verify sign-out, account recovery and conflicting changes on two devices.
+2. Make the server validate match actions, issue pack results and record ownership and rewards. Give each grant a unique receipt so reconnecting cannot repeat it. Test recovery after an interrupted opening and retrying a claim in two tabs. Keep local balances out of paid accounts until migration is reviewed.
+3. Pilot a cosmetic achievement earned in one game and displayed in the other. Check the same unlock after reconnecting and after the season changes. Use this path for seasonal events only after duplicate and expired grants are handled.
+4. For multiplayer, validate each move against the server’s current game and send each player only their own hand and public events. Test disconnects during a Scheme response. Keep solo and campaign saves separate. Review rival strategies and final boss presentation with the owner before changing encounter behavior.
+
 ## Match history
 
 Home → Match history saves the last ten AI and campaign games completed in this browser from this update onward. Guided and assisted games are excluded. Players can filter by mode, review shard losses and individual rounds, and inspect cards linked in the log. AI games between starter decks offer a fresh rematch with the usual warning if a save would be replaced. Reviewing a match grants no rewards. Resetting the profile clears history.

@@ -1,3 +1,4 @@
+import { useProgress } from '../../progress/stats';
 import { SetPreview } from '../collect/SetPreview';
 import { Sigil } from '../Regalia';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -57,12 +58,25 @@ export function Codex({ onBack }: { onBack: () => void }) {
   );
 }
 
+// Cosmetic milestones use completed matches already recorded by the profile.
+function useMastery() {
+  const { stats } = useProgress();
+  return (id: string) => {
+    const played = !!stats.set.champions_played?.includes(id);
+    const wins = stats.sum['wins_with.' + id] ?? 0;
+    const awakened = stats.sum['awaken.' + id] ?? 0;
+    return { played, wins, awakened, complete: played && wins > 0 && awakened > 0 };
+  };
+}
+
 function ChampionGrid({ onPick }: { onPick: (id: string) => void }) {
+  const mastery = useMastery();
+  const [unfinished, setUnfinished] = useState(false);
   const [query, setQuery] = useState('');
   const [tier, setTier] = useState<number | 0>(0);
   const [origin, setOrigin] = useState('');
   const origins = useMemo(() => [...new Set(CHAMPIONS.flatMap((c) => c.s1.origins))].sort(), []);
-  const list = CHAMPIONS.filter((c) => ([c.s1.name, c.s1.title, c.s2?.title].join(' ')).toLowerCase().includes(query.trim().toLowerCase()) && (!tier || c.s1.tier === tier) && (!origin || c.s1.origins.includes(origin)));
+  const list = CHAMPIONS.filter((c) => (!unfinished || !mastery(c.id).complete) && ([c.s1.name, c.s1.title, c.s2?.title].join(' ')).toLowerCase().includes(query.trim().toLowerCase()) && (!tier || c.s1.tier === tier) && (!origin || c.s1.origins.includes(origin)));
   return (
     <>
       <div className="coll-filters">
@@ -74,6 +88,7 @@ function ChampionGrid({ onPick }: { onPick: (id: string) => void }) {
           <option value="">Every Origin</option>
           {origins.map((o) => <option key={o} value={o}>{nice(o)}</option>)}
         </select>
+        <button className={'chip' + (unfinished ? ' on' : '')} aria-pressed={unfinished} onClick={() => setUnfinished(!unfinished)}>Unmastered</button>
         <span className="cx-count">{list.length} of {CHAMPIONS.length} champions</span>
       </div>
       <div className="cx-grid">
@@ -81,6 +96,7 @@ function ChampionGrid({ onPick }: { onPick: (id: string) => void }) {
         {list.map((c) => (
           <button type="button" key={c.id} className="cx-champ" onClick={() => onPick(c.id)} style={{ ['--oc' as string]: ORIGIN_COLORS[c.s1.origins[0]] ?? '#c9a24a' }}>
             <span className="cx-portrait" style={{ backgroundImage: `url(${portraitImage(c.id) ?? artUrl(c.id, 1)})` }} />
+            {mastery(c.id).complete && <span className="cx-medal"><Sigil name="achievements"/> Mastered</span>}
             <b>{c.s1.name}</b><small>{c.s1.title}</small>
             <span className="cx-meta">Tier {ROMAN[c.s1.tier]} · {c.s1.origins.map(nice).join(' / ')}</span>
           </button>
@@ -92,6 +108,7 @@ function ChampionGrid({ onPick }: { onPick: (id: string) => void }) {
 
 function ChampionPage({ id }: { id: string }) {
   const c = CHAMPIONS.find((x) => x.id === id)!;
+  const record = useMastery()(id);
   const [lore, setLore] = useState<string | null>(null);
   useEffect(() => {
     let live = true;
@@ -112,6 +129,12 @@ function ChampionPage({ id }: { id: string }) {
             {c.s1.classes.map((k) => <span key={k}>{nice(k)}</span>)}
             {c.s2 && <span className="s2">Set 2: {c.s2.classes.map(nice).join(' / ')}</span>}
           </div>
+        </div>
+        <div className="cx-record">
+          <strong><Sigil name="achievements"/> {record.complete ? 'Mastered' : 'Champion mastery'}</strong>
+          <span data-met={record.played}>{record.played ? '✓ Deployed' : 'Deploy in a match'}</span>
+          <span data-met={!!record.wins}>{record.wins ? '✓ Wins · ' + record.wins : 'Win after deploying'}</span>
+          <span data-met={!!record.awakened}>{record.awakened ? '✓ Awakenings · ' + record.awakened : 'Reach three stars'}</span>
         </div>
       </header>
       <section>

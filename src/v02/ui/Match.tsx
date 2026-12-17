@@ -17,9 +17,11 @@ import { CardReader, CardShelf, KeywordHelp } from './CardReader';
 import { CardFace, ChampionToken, GLOSSARY } from './cardview';
 import { eventText, ReviewButton } from './MatchReview';
 import { humanize } from './text';
-import { announce, stopVoice } from './audio';
+import { Clash, clashView } from './Clash';
+import { sound } from './effects';
+import { championVoice, announce, stopVoice, useBattleTempo } from './audio';
 import { AscendFx } from './AscendFx';
-import { cardBackUrl } from './cardart';
+import { cardBackUrl, portraitImage } from './cardart';
 import { getSettings, setSetting, useSettings } from '../settings';
 import type { AscendMoment } from './AscendFx';
 import { rewardMatch } from '../economy/profile';
@@ -54,7 +56,9 @@ function Forecast({ game, attacker, defender, blocking = false }: {
   return <span className="forecast" aria-label="Predicted outcome">
     {attacker.owner === ME ? <>{att}{def}</> : <>{def}{att}</>}
     {ambushed && <small>Ambush prevents a return strike.</small>}
-    {blocking && r.defenderFalls && !r.attackerFalls && <small>Breakthrough: 1 shard still breaks.</small>}
+    {blocking && (r.defenderFalls && !r.attackerFalls
+      ? <small>Breakthrough · 1 shard breaks</small>
+      : <small className="safe-block">Attack blocked · 0 shards lost</small>)}
   </span>;
 }
 
@@ -148,7 +152,9 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
   const [fast, setFast] = useState(() => getSettings().speed === 'fast');
   const [showRules, setShowRules] = useState(false);
   const [view, setView] = useState<null | 'myFallen' | 'aiFallen' | 'myAsc'>(null);
-  const [clash, setClash] = useState<GameState['lastClash']>(null);
+  const [clash, setClash] = useState<ReturnType<typeof clashView> | null>(null);
+  const previous = useRef(game);
+  useBattleTempo(Math.min(...game.players.map(p => p.crown.length)), game.phase === 'over');
   const [banner, setBanner] = useState<{ key: number; text: string; tone: 'ascend' | 'shard' | 'turn' | 'scheme' } | null>(null);
   const [flashUid, setFlashUid] = useState<number | null>(null);
   const [fx, setFx] = useState<AscendMoment | null>(null);
@@ -166,10 +172,27 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
     if (!ready) return;
     const fresh = game.log.filter((e) => e.n > lastLog.current);
     lastLog.current = game.log.length;
-    if (game.lastClash && fresh.some((e) => e.n === game.lastClash!.n)) setClash(game.lastClash);
+    const previousField = previous.current;
+    const report = game.lastClash;
+    const hit = report && fresh.find(e => e.n === report.n);
+    if (hit && report) setClash(clashView(report, previousField, hit.player === ME));
+    else if (fresh.length && game.pending?.player === ME) setClash(null);
+    previous.current = game;
     const pick = [...fresh].reverse().find((e) => e.kind === 'ascend' || e.kind === 'shard' || e.kind === 'scheme' || e.kind === 'turn');
     // Spotlight the most recent card played this update (face-down Schemes show the card back).
     const play = [...fresh].reverse().find((e) => e.card || /sets a Scheme face-down/.test(e.text));
+    if (fresh.some(e => e.kind === 'shard')) sound('shard');
+    else if (hit && report) sound(report.blocked ? 'block' : 'strike');
+    else if (fresh.some(e => e.kind === 'ascend')) sound('ascend');
+    else if (play) sound(!play.card || CARDS[play.card]?.kind === 'scheme' ? 'scheme' : 'play');
+    const deployed = play?.card && CARDS[play.card];
+    if (play?.player === ME && deployed && isChampionCard(deployed) && play.kind === 'play' && game.phase !== 'over') {
+      const key = 'arrival.' + deployed.canonId;
+      if (!heard.current.has(key)) {
+        championVoice(deployed.canonId);
+        heard.current.add(key);
+      }
+    }
     if (play && getSettings().celebrations !== 'off') {
       const mine = play.player === ME;
       const verb = /springs/.test(play.text) ? 'springs' : /proclaims/.test(play.text) ? 'proclaims' : /deploys/.test(play.text) ? 'deploys'
@@ -186,11 +209,13 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
     }
     const asc = [...fresh].reverse().find((e) => e.kind === 'ascend');
     if (asc) {
-      const champ = game.players.flatMap((p) => p.field).sort((a, b) => b.ascendedTurn - a.ascendedTurn)[0];
+      const champ = game.players.flatMap(p => p.field).find(c => c.owner === asc.player &&
+        previousField.players[c.owner].field.some(old => old.uid === c.uid && top(old).star < top(c).star));
       if (champ) {
         setFlashUid(champ.uid);
         const f = champ.stack[champ.stack.length - 1];
-        if (champ.owner === ME && champion(f).star === 3 && game.phase !== 'over') announce('champion.three_star.01');
+        if (champ.owner === ME && champion(f).star === 3 && game.phase !== 'over') announce('champion.three_star.01', true);
+        else if (champ.owner === ME && game.phase !== 'over') championVoice(champion(f).canonId, true);
         if (getSettings().celebrations !== 'off') setFx({ key: asc.n, cardId: f, star: champion(f).star, mine: champ.owner === ME });
       }
     }
@@ -282,6 +307,16 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
     }
   }, [step, myDecision]);
   const pend = myDecision ? game.pending : null;
+  const side = useRef<HTMLElement>(null);
+  React.useLayoutEffect(() => {
+    const panel = side.current;
+    if (!panel || !pend || pend.kind === 'mulligan' || pend.kind === 'discard') return;
+    const board = panel.parentElement;
+    if (!board || getComputedStyle(board).display !== 'block') return;
+    const prompt = panel.querySelector<HTMLElement>('.init-guide, .decision');
+    if (prompt && prompt.getBoundingClientRect().top > board.getBoundingClientRect().top + board.clientHeight * .45)
+      board.scrollTop += prompt.getBoundingClientRect().top - board.getBoundingClientRect().top - 70;
+  }, [pend]);
   const playability = useMemo(() => handPlayability(game, ME), [game]);
 
   const selChamp = selected !== null ? findChampion(game, selected) : null;
@@ -457,7 +492,7 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
 
       </div>
       {/* ── Side panel ── */}
-      <aside className="side">
+      <aside className="side" ref={side}>
         <div className="side-title"><Crest/> {training ? 'Training' : campaign ? 'Campaign' : 'Play vs AI'}</div>
         <div className="side-top">
           <button type="button" className="ghost" onClick={() => setShowRules(true)}>Rules</button>
@@ -503,7 +538,7 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
       </div>
 
       {spot && game.phase !== 'over' && !showRules && !view && (
-        <div key={spot.key} style={{ animationDuration: `${spotMs}ms` }} className={`spotlight ${spot.mine ? 'mine' : 'theirs'}`} aria-live="polite" role="status">
+        <div key={spot.key} style={{ animationDuration: `${spotMs}ms` }} className={`spotlight ${pend ? 'compact' : ''} ${spot.mine ? 'mine' : 'theirs'}`} aria-live="polite" role="status">
           <div className="sp-label">{spot.label}{spot.id ? `: ${CARDS[spot.id]?.name ?? ''}` : ''}</div>
           {spot.id ? <CardFace id={spot.id} size="lg" /> : <img className="sp-back" src={cardBackUrl} alt="A face-down Scheme" />}
         </div>
@@ -530,24 +565,20 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
         );
       })()}
       {!viewing && !showRules && !view && inspect && <div className="inspector"><CardFace id={inspect.id} size="lg" live={inspect.live} /><KeywordHelp id={inspect.id} /></div>}
-      {clash && (
-        <div className="clash" key={clash.n}>
-          {clash.blocked && <div className="block-outcome"><Sigil name="challenges"/> {clash.defenderDefeated && !clash.attackerDefeated ? 'Breakthrough · 1 shard breaks' : 'Crown protected · 0 shards lost'}</div>}
-          <div className="clash-row">
-            <div className={`fighter ${clash.attackerDefeated ? 'fallen' : ''}`}><b>{clash.attacker}</b><span>⚔ {clash.attackerMight} · ⛨ {clash.attackerGuard}</span><em>{clash.attackerDefeated ? 'DEFEATED' : 'survives'}</em></div>
-            <div className="vs">VS</div>
-            <div className={`fighter ${clash.defenderDefeated ? 'fallen' : ''}`}><b>{clash.defender}</b><span>⚔ {clash.defenderMight} · ⛨ {clash.defenderGuard}</span><em>{clash.defenderDefeated ? 'DEFEATED' : 'survives'}</em></div>
-          </div>
-          <div className="clash-why">Might {clash.attackerMight} {clash.attackerMight >= clash.defenderGuard && clash.attackerMight > 0 ? '≥' : '<'} Guard {clash.defenderGuard} · Might {clash.defenderMight} {clash.defenderMight >= clash.attackerGuard && clash.defenderMight > 0 ? '≥' : '<'} Guard {clash.attackerGuard}{clash.notes.length ? ` · ${clash.notes.join(' ')}` : ''}</div>
-        </div>
-      )}
-      {banner && <div className={`banner ${banner.tone === 'shard' ? 'shard-event' : banner.tone}`} key={banner.key}>{banner.text}</div>}
+      {clash && !pend && !viewing && !showRules && !view && !fx && game.phase !== 'over' &&
+        <Clash key={clash.n} result={clash} animate={settings.celebrations !== 'off'}/>}
+      {banner && !viewing && !showRules && !view && !fx && game.phase !== 'over' && <div className={`banner ${banner.tone === 'shard' ? 'shard-event' : banner.tone}`} key={banner.key}>{banner.text}
+        {banner.tone === 'shard' && settings.celebrations !== 'off' && <span className="shard-spray" aria-hidden="true">
+          {Array.from({length:12}, (_,i) => <i key={i} style={{['--angle' as string]: i * 30 + 'deg'}}/>)}
+        </span>}</div>}
       {fx && <AscendFx key={fx.key} m={fx} fast={fast || settings.celebrations === 'short'} onDone={clearFx} />}
       {toast && <div className="toast" role="status">{toast}</div>}
       {pend?.kind === 'mulligan' && (
         <div className="overlay">
           <div className="modal wide opening-deal">
-            <Crest/>
+            {ticket.bout && portraitImage(ticket.bout.bout.portrait)
+              ? <img className="rival-face" src={portraitImage(ticket.bout.bout.portrait)} alt=""/>
+              : <Crest/>}
             <div className="deal-names">{DECKS[decks[0]].name} <i>vs</i> {campaign?.rivalName ?? DECKS[decks[1]].name}</div>
             <h2>{coaching ? 'Five shards defend your Crown' : 'Your opening hand'}</h2>
             {campaign && <p className="deal-goal">{objectiveText(campaign.objective)}</p>}
