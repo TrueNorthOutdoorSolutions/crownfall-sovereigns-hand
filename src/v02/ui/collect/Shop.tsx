@@ -1,8 +1,7 @@
 import { Sigil } from '../Regalia';
-import { DEV_TOOLS } from '../../devtools';
 import React, { useEffect, useState } from 'react';
 import { COMMON_SLOTS, UNCOMMON_SLOTS, BUNDLES, FINISH_NAMES, GUARANTEE_TEXT, PACK_PRICE, PACK_SIZE, RARITIES, RARITY_NAMES, packOdds } from '../../economy/odds';
-import { VALOR_EARN, STARSTONE_OFFERS, buyPacks, buyStarstones, useProfile } from '../../economy/profile';
+import { VALOR_EARN, buyPacks, useProfile } from '../../economy/profile';
 import type { Pack } from '../../economy/packs';
 
 const seed = () => (crypto.getRandomValues(new Uint32Array(1))[0] ^ Date.now()) >>> 0;
@@ -57,8 +56,10 @@ export const PackArt = ({ width = 300 }: { width?: number }) => (
 
 export function Shop({ onBack, onOpened }: { onBack: () => void; onOpened: (packs: Pack[]) => void }) {
   const profile = useProfile();
+  const [bundle, choose] = useState(BUNDLES[0]);
+  const price = bundle.packs * PACK_PRICE.valor;
   const [odds, setOdds] = useState(false);
-  const [pending, review] = useState<{ bundle: typeof BUNDLES[number]; currency: 'valor' | 'starstones' } | null>(null);
+  const [pending, review] = useState<typeof BUNDLES[number] | null>(null);
   const [msg, setMsg] = useState('');
   const cancel = React.useRef<HTMLButtonElement>(null);
   const origin = React.useRef<HTMLElement | null>(null);
@@ -72,12 +73,11 @@ export function Shop({ onBack, onOpened }: { onBack: () => void; onOpened: (pack
     window.addEventListener('keydown', escape);
     return () => { window.removeEventListener('keydown', escape); origin.current?.focus(); };
   }, [pending, odds]);
-  const cost = pending ? pending.bundle.packs * PACK_PRICE[pending.currency] : 0;
-  const funds = pending ? profile[pending.currency] : 0;
-  const unit = pending?.currency === 'valor' ? 'Valor' : 'Starstones';
+  const cost = pending ? pending.packs * PACK_PRICE.valor : 0;
+  const funds = profile.valor;
   const buy = () => {
     if (!pending || funds < cost) return;
-    const r = buyPacks(pending.bundle.packs, pending.currency, seed());
+    const r = buyPacks(pending.packs, 'valor', seed());
     if ('error' in r) setMsg(r.error); else onOpened(r.packs);
   };
   return (
@@ -89,65 +89,60 @@ export function Shop({ onBack, onOpened }: { onBack: () => void; onOpened: (pack
         <button className="btn" onClick={() => setOdds(true)}>See pack odds</button>
         <Wallet/>
       </header>
-      <main inert={!!pending || odds}>
-        <aside>
-          <div className="market-cover" role="img" aria-label="The Shattered Crown"/>
-          <div className="pack-contents"><h3>Inside each pack</h3>
-          <p>{COMMON_SLOTS} Commons · {UNCOMMON_SLOTS} Uncommons<br/>1 Hero or special printing<br/>1 guaranteed foil</p>
-          <small>Earn {VALOR_EARN.match} Valor per AI match, {VALOR_EARN.win} more for a win and {VALOR_EARN.firstWinOfDay} extra for your first win each day.</small></div>
-        </aside>
-        <section>
-          <div className="market-heading"><div><small>Set 1 &nbsp; / &nbsp; {PACK_SIZE} cards per pack</small><h2>The Shattered Crown</h2></div>
-            {profile.lastOpening ? <button className="btn gold" onClick={() => onOpened(profile.lastOpening!)}>
-              Resume packs · {(profile.reveal?.index ?? 0) + 1} / {profile.lastOpening.length}
-            </button> : <span>Select a bundle to review the cost.</span>}</div>
-          <div className="offers">
-            {BUNDLES.map(b => <article key={b.packs}>
-              <h3>{b.packs} {b.packs === 1 ? 'pack' : 'packs'}</h3>
-              <small>{(b.packs * PACK_SIZE).toLocaleString()} cards</small>
-              <div className="pack-scene" style={scenePosition(b.packs)}/>
-              <p>{b.guarantee ? GUARANTEE_TEXT[b.guarantee].replace('at least 1', 'Guaranteed · 1') : b.boost === 1 ? 'Standard odds' : 'Improved odds'}</p>
-              <div className="pay">
-                {(['valor','starstones'] as const).filter(c => c === 'valor' || DEV_TOOLS).map(currency => {
-                  const price = b.packs * PACK_PRICE[currency];
-                  const name = currency === 'valor' ? 'Valor' : 'Starstones';
-                  return <button key={currency} className={currency} aria-label={`${b.packs} ${b.packs === 1 ? 'pack' : 'packs'} for ${price.toLocaleString()} ${name}`}
-                    onClick={() => { setMsg(''); review({bundle:b, currency}); }}>
-                    {currency === 'valor' ? <ValorGem/> : <StarstoneGem/>}{price.toLocaleString()} {name}
-                  </button>;
-                })}
-              </div>
-            </article>)}
+      <div className="storefront" inert={!!pending || odds}>
+        <div className="display-plinth">
+          <small>Set I &nbsp; ◆ &nbsp; Booster packs</small>
+          <h1>The Shattered Crown</h1>
+          <div key={bundle.packs} className="pack-fan" aria-hidden="true">
+            {bundle.packs > 1 && <><PackArt width={250}/><PackArt width={250}/></>}
+            <PackArt width={278}/>
           </div>
-          <footer><StarstoneGem/><div><b>Starstones</b><p>Paid packs are unavailable. Earn Valor by playing matches.</p></div>
-            {DEV_TOOLS && STARSTONE_OFFERS.map(o => <button className="btn" key={o.id} onClick={() => buyStarstones(o.id)}>Test +{o.stones}</button>)}
-          </footer>
+          <b>{PACK_SIZE} cards in every pack</b>
+          <p>{COMMON_SLOTS} Commons · {UNCOMMON_SLOTS} Uncommons · 1 Hero or special printing · 1 foil</p>
+        </div>
+        <section className="order">
+          <small>Choose a bundle</small>
+          <div className="sizes">{BUNDLES.map(b => <button key={b.packs}
+            aria-pressed={b === bundle} onClick={() => choose(b)}>
+            <b>{b.packs}</b>{b.packs === 1 ? 'pack' : 'packs'}
+          </button>)}</div>
+          <div className="promise" aria-live="polite">
+            <h3>{(bundle.packs * PACK_SIZE).toLocaleString()} cards · {bundle.packs} guaranteed {bundle.packs === 1 ? 'foil' : 'foils'}</h3>
+            <p>{bundle.guarantee ? 'Includes ' + GUARANTEE_TEXT[bundle.guarantee] + '.' :
+              bundle.boost === 1 ? 'Standard pack odds.' : 'Improved odds for rare pulls.'}</p>
+            <p>Standard Mythic · {pct(packOdds(bundle.boost).anyOf.mythic)} per pack before guarantees</p>
+          </div>
+          {profile.lastOpening && <button className="btn resume-bundle" onClick={() => onOpened(profile.lastOpening!)}>
+            Resume packs · {(profile.reveal?.index ?? 0) + 1} / {profile.lastOpening.length}
+          </button>}
+          <button className="checkout" aria-label={`${bundle.packs} ${bundle.packs === 1 ? 'pack' : 'packs'} for ${price.toLocaleString()} Valor`}
+            onClick={() => { setMsg(''); review(bundle); }}>
+            Review purchase <ValorGem/>{price.toLocaleString()} Valor
+          </button>
+          <p>{profile.valor >= price ?
+            'After purchase · ' + (profile.valor - price).toLocaleString() + ' Valor' : 'You need ' + (price - profile.valor).toLocaleString() + ' more Valor.'}</p>
+          <div className="earn"><ValorGem/><div><b>Earn Valor</b>
+            <p>Claim achievements or earn {VALOR_EARN.match} per AI match, {VALOR_EARN.win} more for a win and {VALOR_EARN.firstWinOfDay} extra for your first win each day.</p></div></div>
         </section>
-      </main>
+      </div>
       {pending && <div className="modal-back" onClick={() => review(null)}>
         <section className="bill" role="dialog" aria-modal="true" aria-label="Review purchase" onClick={e => e.stopPropagation()}>
           <small>The Shattered Crown · Set 1</small>
-          <h2>{pending.bundle.packs} {pending.bundle.packs === 1 ? 'pack' : 'packs'} · {pending.bundle.packs * PACK_SIZE} cards</h2>
-          <p>{pending.bundle.guarantee ? 'Includes ' + GUARANTEE_TEXT[pending.bundle.guarantee] + '.' : 'One guaranteed foil in every pack.'}</p>
-          <p>Chance of a standard Mythic per pack · {pct(packOdds(pending.bundle.boost).anyOf.mythic)} before guarantees</p>
-          <dl><dt>Balance</dt><dd>{funds.toLocaleString()} {unit}</dd>
-            <dt>Cost</dt><dd>{cost.toLocaleString()} {unit}</dd>
-            <dt>{funds >= cost ? 'After purchase' : 'Still needed'}</dt><dd>{Math.abs(funds - cost).toLocaleString()} {unit}</dd></dl>
-          {funds < cost && <p>{unit === 'Valor' ? 'Play matches to earn Valor.' : 'Starstone purchases are unavailable. You can use Valor instead.'}</p>}
+          <h2>{pending.packs} {pending.packs === 1 ? 'pack' : 'packs'} · {pending.packs * PACK_SIZE} cards</h2>
+          <p>{pending.guarantee ? 'Includes ' + GUARANTEE_TEXT[pending.guarantee] + '.' : 'One guaranteed foil in every pack.'}</p>
+          <p>Chance of a standard Mythic per pack · {pct(packOdds(pending.boost).anyOf.mythic)} before guarantees</p>
+          <dl><dt>Balance</dt><dd>{funds.toLocaleString()} Valor</dd>
+            <dt>Cost</dt><dd>{cost.toLocaleString()} Valor</dd>
+            <dt>{funds >= cost ? 'After purchase' : 'Still needed'}</dt><dd>{Math.abs(funds - cost).toLocaleString()} Valor</dd></dl>
+          {funds < cost && <p>Play matches or claim achievements to earn Valor.</p>}
           {msg && <p role="alert">{msg}</p>}
           <div><button ref={cancel} className="btn" onClick={() => review(null)}>Cancel</button>
-          {funds >= cost && <button className="btn gold" onClick={buy}>Spend {cost.toLocaleString()} {unit}</button>}</div>
+          {funds >= cost && <button className="btn gold" onClick={buy}>Spend {cost.toLocaleString()} Valor</button>}</div>
         </section>
       </div>}
       {odds && <OddsModal onClose={() => setOdds(false)} />}
     </div>
   );
-}
-
-// Centre each painting within its changing viewport. Coordinates use the 1920px CSS board.
-const centers: Record<number, number> = { 1:268, 5:725, 10:1181, 25:1639, 50:349, 100:948, 250:1555 };
-function scenePosition(packs: number) {
-  return { '--scene-x': (960 - centers[packs]) + 'px', '--scene-y': (packs < 50 ? 272 : -71) + 'px' } as React.CSSProperties;
 }
 
 /** Published odds, computed from the same tables the pack opener uses. */

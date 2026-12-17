@@ -20,6 +20,7 @@ export function Collection({ onBack }: { onBack: () => void }) {
   const [preview, setPreview] = useState(false);
   const [query, setQuery] = useState('');
   const [group, setGroup] = useState<Group>('base');
+  const [special, editionFilter] = useState<'all' | 'masterwork' | 'omega'>('all');
   const [rarity, setRarity] = useState<Rarity | 'all'>('all');
   const [kind, setKind] = useState<'all' | 'champion' | 'spell' | 'edict'>('all');
   const [show, setShow] = useState<'all' | 'owned' | 'missing'>('all');
@@ -30,8 +31,8 @@ export function Collection({ onBack }: { onBack: () => void }) {
   const owned = (p: Printing, f?: Finish) => (f ? profile.owned[ownKey(p.id, f)] ?? 0 : FINISHES.reduce((n, x) => n + (profile.owned[ownKey(p.id, x)] ?? 0), 0));
   const list = useMemo(() => PRINTINGS.filter((p) => p.kind !== 'token')
     .filter((p) => (group === 'base' ? p.kind === 'base' : group === 'alt' ? p.kind === 'alt' : p.kind === 'masterwork' || p.kind === 'omega'))
-    .filter((p) => rarity === 'all' || p.rarity === rarity)
-    .filter((p) => kind === 'all' || typeOf(p) === kind), [group, rarity, kind]);
+    .filter((p) => group === 'special' ? special === 'all' || p.kind === special : rarity === 'all' || p.rarity === rarity)
+    .filter((p) => kind === 'all' || typeOf(p) === kind), [group, special, rarity, kind]);
   const visible = list.filter(p => (p.no + ' ' + CARDS[p.cardId].name).toLowerCase().includes(query.trim().toLowerCase())).filter((p) => (show === 'owned' ? owned(p) > 0 : show === 'missing' ? owned(p) === 0 : true));
   const edition = PRINTINGS.filter(p => group === 'special' ? p.kind === 'masterwork' || p.kind === 'omega' : p.kind === group);
   const completed = edition.length > 0 && edition.every(p => owned(p) > 0);
@@ -53,12 +54,17 @@ export function Collection({ onBack }: { onBack: () => void }) {
           {completed && <strong className="edition-complete"><Sigil name="achievements"/> Edition complete</strong>}
           <progress aria-label="Collected cards" value={have} max={list.length || 1}/>
           <h3>Edition</h3>
-          {(['base', 'alt', 'special'] as Group[]).map((g) => <button type="button" key={g} className={`chip ${group === g ? 'on' : ''}`} onClick={() => setGroup(g)}>{g === 'base' ? 'Set 1 (248)' : g === 'alt' ? 'Alternate Art (52)' : 'Masterworks & Omegas (20)'}</button>)}
-          <h3>Rarity</h3>
+          {(['base', 'alt', 'special'] as Group[]).map((g) => <button type="button" key={g} className={`chip ${group === g ? 'on' : ''}`} onClick={() => { setGroup(g); setRarity('all'); setKind('all'); editionFilter('all'); }}>{g === 'base' ? 'Set 1 (248)' : g === 'alt' ? 'Alternate Art (52)' : 'Masterworks & Omegas (20)'}</button>)}
+           {group === 'special' ? <>
+            <h3>Special printing</h3>
+            {(['all','masterwork','omega'] as const).map(k => <button key={k} className={'chip ' + (special === k ? 'on' : '')} onClick={() => editionFilter(k)}>{k === 'all' ? 'Both editions' : k === 'omega' ? 'Omega' : 'Masterwork'}</button>)}
+          </> : <>
+          <h3>{group === 'alt' ? 'Base card rarity' : 'Rarity'}</h3>
           <button type="button" className={`chip ${rarity === 'all' ? 'on' : ''}`} onClick={() => setRarity('all')}>All rarities</button>
           {RARITIES.map((r) => <button type="button" key={r} className={`chip ${rarity === r ? 'on' : ''}`} onClick={() => setRarity(r)}>{RARITY_NAMES[r]}</button>)}
           <h3>Type</h3>
           {(['all', 'champion', 'spell', 'edict'] as const).map((k) => <button type="button" key={k} className={`chip ${kind === k ? 'on' : ''}`} onClick={() => setKind(k)}>{k === 'all' ? 'All types' : k === 'champion' ? 'Champions' : k === 'spell' ? 'Tactics & Schemes' : 'Edicts'}</button>)}
+          </>}
           <h3>Ownership</h3>
           {(['all', 'owned', 'missing'] as const).map((k) => <button type="button" key={k} className={`chip ${show === k ? 'on' : ''}`} onClick={() => setShow(k)}>{k === 'all' ? 'Owned + missing' : k === 'owned' ? 'Owned' : 'Missing'}</button>)}
           <button className="clear-shelf" onClick={() => { setQuery(''); setGroup('base'); setKind('all'); setRarity('all'); setShow('all'); }}>Reset filters</button>
@@ -84,7 +90,7 @@ export function Collection({ onBack }: { onBack: () => void }) {
             <div className="info">
               <h3>{CARDS[open.cardId].name}</h3>
               <VoicePreview ids={[open.cardId]}/>
-              <div className="note">{open.no}{open.kind === 'base' ? '/248' : ''} · {RARITY_NAMES[open.rarity]}{open.kind === 'alt' ? ' · Alternate Art' : open.kind === 'masterwork' ? ' · Masterwork' : open.kind === 'omega' ? ' · Omega Masterwork' : ''}</div>
+              <div className="note">{open.no}{open.kind === 'base' ? '/248' : ''}{open.kind === 'base' ? ' · ' + RARITY_NAMES[open.rarity] : open.kind === 'alt' ? ' · Base rarity · ' + RARITY_NAMES[open.rarity] : ''}{open.kind === 'alt' ? ' · Alternate Art' : open.kind === 'masterwork' ? ' · Masterwork' : open.kind === 'omega' ? ' · Omega Masterwork' : ''}</div>
               {open.kind !== 'base' && <div className="finishes">
                 {FINISHES.filter((f) => (open.kind === 'masterwork' || open.kind === 'omega' ? f === 'gilded' : true)).map((f) => (
                   <span key={f} className="chip" style={{ cursor: 'default' }}>{FINISH_NAMES[f]} ×{owned(open, f)}</span>

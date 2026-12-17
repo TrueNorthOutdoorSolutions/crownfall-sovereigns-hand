@@ -1,3 +1,4 @@
+import { saveKey } from '../studio';
 // Keep the moves, never a second editable copy of the board or campaign rewards.
 import { commandChanges, type CommandChange } from './commandReview';
 import { ACT_I } from '../campaign/act1';
@@ -12,7 +13,7 @@ import type { Action, GameState } from '../rules/types';
 import type { StartBout } from './campaign/Campaign';
 import { lesson, TRAINING_SEED } from './trainingPlan';
 
-const KEY = 'sovereigns-hand-match-v1';
+const KEY = saveKey('match');
 export interface Ticket {
   decks: [string, string];
   seed: number;

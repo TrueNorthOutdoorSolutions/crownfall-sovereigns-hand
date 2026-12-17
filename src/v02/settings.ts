@@ -1,3 +1,4 @@
+import { saveKey } from './studio';
 // Player settings. Stored in localStorage on this device (same development stand-in as profile.ts).
 import { useSyncExternalStore } from 'react';
 
@@ -20,7 +21,7 @@ export interface Settings {
 }
 
 export const DEFAULT_SETTINGS: Settings = { muted: false, music: 20, effects: 45, voice: 80, cardVoices: 'all', speed: 'normal', celebrations: 'full', reduceMotion: false, achievementPopups: true, confirmEndTurn: false };
-export const SETTINGS_KEY = 'sovereigns-hand-settings-v1';
+export const SETTINGS_KEY = saveKey('settings');
 
 let current: Settings = load();
 const listeners = new Set<() => void>();

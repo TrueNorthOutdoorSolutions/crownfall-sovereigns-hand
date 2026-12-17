@@ -1,3 +1,4 @@
+import { saveKey } from '../studio';
 // Lifetime statistics, achievement claim state and challenge progress for Sovereign's Hand.
 // PROPOSED (2026-10-11): new progression system modelled on Crownfall's src/progression (achievements + challenges).
 // Stored in localStorage beside the profile (same development stand-in for a server account as profile.ts).
@@ -277,7 +278,7 @@ export interface ProgressState {
   ch: ChallengeState;
 }
 
-const KEY = 'sovereigns-hand-progress-v1';
+const KEY = saveKey('progress');
 export const freshProgress = (): ProgressState => ({
   v: 1, stats: emptyStats(), claimed: {}, seen: {}, seenInit: false,
   ch: { progress: {}, sets: {}, claimed: {}, swaps: {}, rerollDay: null, champClaimed: {} },

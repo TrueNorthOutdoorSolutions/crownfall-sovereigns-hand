@@ -1,3 +1,5 @@
+import { getProfile } from '../economy/profile';
+import { deckLock } from '../economy/unlocks';
 import React, { useState } from 'react';
 import { CARDS, isChampionCard, STARTER_DECK_IDS } from '../content/cards';
 import { limit, readBattles, type Battle } from './battleHistory';
@@ -54,7 +56,7 @@ export function History({ back, rematch }: { back: () => void; rematch: (decks: 
           </div>
           <div className="history-actions">
             <button className="btn gold" onClick={() => select(b)}>Review match</button>
-            {!b.campaign && b.decks.every(id => STARTER_DECK_IDS.includes(id)) &&
+            {!b.campaign && !deckLock(getProfile(), b.decks[0]) && b.decks.every(id => STARTER_DECK_IDS.includes(id)) &&
               <button className="btn" onClick={() => rematch(b.decks)}>Rematch</button>}
           </div>
         </article>)}

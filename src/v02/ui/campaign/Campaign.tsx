@@ -1,8 +1,11 @@
+import { scene } from './portraits';
+import { STUDIO } from '../../studio';
+import { prizes } from '../../economy/unlocks';
 import React, { useState } from 'react';
 import { ACT_I } from '../../campaign/act1';
 import type { Bout, Chapter, Difficulty, StoryLine } from '../../campaign/act1';
 import { objectiveText } from '../../campaign/setup';
-import { CARDS } from '../../content/cards';
+import { CARDS, DECKS } from '../../content/cards';
 import { useProfile } from '../../economy/profile';
 import { portraitImage } from '../cardart';
 import { Wallet } from '../collect/Shop';
@@ -39,20 +42,20 @@ export function Campaign({ onBack, onStart }: { onBack: () => void; onStart: (s:
   const setIntro = (v: boolean) => setIntroFor(v ? chapterIdx : null);
   const unlocked = (b: Bout) => { const i = chapter.bouts.indexOf(b); return i === 0 || cleared(chapter.bouts[i - 1].id); };
   const done = chapter.bouts.filter((b) => cleared(b.id)).length;
-  const act2Done = false; // Masterwork and Omega Crownings reopen once Act II is complete.
+  const act2Done = STUDIO; // Masterwork and Omega Crownings reopen once Act II is complete.
 
   return (
     <div className="screen campaign">
       <div className="camp-bg" aria-hidden="true" />
       <div className="screen-top"><button type="button" className="btn" onClick={onBack}>← Menu</button>
-        <h2>Act I · {ACT_I.title}</h2><div className="spacer" /><Wallet /></div>
+        <h2>{STUDIO && 'Sandbox · '}Act I · {ACT_I.title}</h2><div className="spacer" /><Wallet /></div>
       <div className="screen-body camp-body">
         <div className="camp-chapter">
           <div className="camp-tabs">
             {ACT_I.chapters.map((c, i) => (
-              <button type="button" key={c.id} className={`chip ${i === chapterIdx ? 'on' : ''}`} disabled={!chapterOpen(i)}
+              <button type="button" key={c.id} className={`chip ${i === chapterIdx ? 'on' : ''}`} disabled={!STUDIO && !chapterOpen(i)}
                 onClick={() => { setChapterIdx(i); if (!c.bouts.some((b) => cleared(b.id))) setIntroFor(i); }}>
-                Chapter {c.numeral} · {c.title}{chapterOpen(i) ? '' : ' 🔒'}</button>
+                Chapter {c.numeral} · {c.title}{STUDIO || chapterOpen(i) ? '' : ' 🔒'}</button>
             ))}
           </div>
           <div className="camp-head">
@@ -61,16 +64,19 @@ export function Campaign({ onBack, onStart }: { onBack: () => void; onStart: (s:
             <span className="note">{done} / {chapter.bouts.length} Bouts · the Crowning: {CARDS[chapter.legend].name}</span>
             <button type="button" className="btn" onClick={() => setIntro(true)}>Prologue</button>
           </div>
+          {prizes[chapterIdx] && <div className="chapter-reward">
+            {cleared(chapter.bouts.at(-1)!.id) || profile.previousClears?.includes(chapter.bouts.at(-1)!.id) ? 'Unlocked' : 'Win the Crowning to unlock'} · {DECKS[prizes[chapterIdx]].name}
+          </div>}
           {[1, 2, 3, 4].map((t) => (
             <div key={t} className="camp-trial">
               <div className="camp-trial-name">{t <= 3 ? `Trial ${t} · ${chapter.trials[t - 1]}` : 'The Crowning'}</div>
               <div className="camp-nodes">
                 {chapter.bouts.filter((b) => b.trial === t).map((b) => {
-                  const ok = unlocked(b), won = cleared(b.id);
+                  const ok = STUDIO || unlocked(b), won = cleared(b.id);
                   return (
                     <button type="button" key={b.id} className={`camp-node ${won ? 'won' : ''} ${ok ? '' : 'locked'} ${b.crowning ? 'crowning' : ''}`} disabled={!ok} onClick={() => setOpen(b)}
                       aria-label={`${label(b)}: ${b.title}${won ? ', cleared' : ok ? '' : ', locked'}`}>
-                      <span className="cn-art" style={{ backgroundImage: `url(${portraitImage(b.portrait)})` }} />
+                      <span className="cn-art" style={{ backgroundImage: `url(${portraitImage(scene.get(b.id)!)})` }} />
                       <span className="cn-label">{label(b)}</span>
                       <b>{b.title}</b>
                       {won && <span className="cn-done">✓</span>}
@@ -98,7 +104,7 @@ export function Campaign({ onBack, onStart }: { onBack: () => void; onStart: (s:
       {open && (
         <div className="modal-back" onClick={() => setOpen(null)}>
           <div className="story-panel" onClick={(e) => e.stopPropagation()} role="dialog" aria-label={open.title}>
-            <div className="sp-art portrait" style={{ ['--pic' as string]: `url(${portraitImage(open.portrait)})` }}><img src={portraitImage(open.portrait)} alt="" /></div>
+            <div className="sp-art portrait" style={{ ['--pic' as string]: `url(${portraitImage(scene.get(open.id)!)})` }}><img src={portraitImage(scene.get(open.id)!)} alt="" /></div>
             <div className="sp-text">
               <span className="camp-num">{label(open)}</span>
               <h3>{open.title}</h3>

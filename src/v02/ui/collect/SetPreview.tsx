@@ -40,7 +40,7 @@ export function SetPreview({ back, source = 'Collection', initial = '' }: {
           {g === 'all' ? 'All cards' : g + 's'}<span>{inGroup(g).length}</span>
         </button>)}
         <button className="clear-shelf" onClick={reset}>Reset filters</button>
-        <p>Browse the set or try its two starter decks in Play vs AI. Set 2 cards aren’t in packs yet.</p>
+        <p>Clear Chapters IV and V to unlock both decks in Play vs AI. Set 2 cards aren’t in packs yet.</p>
       </aside>
       <section className="archive-list" key={group + query} aria-label="Set 2 results">
         {!rows.length && <p>No matches. Try a shorter search or reset the filters.</p>}

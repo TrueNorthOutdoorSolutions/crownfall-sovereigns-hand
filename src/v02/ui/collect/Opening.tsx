@@ -31,8 +31,9 @@ function Spotlight({ pull, dismiss }: { pull: Pull; dismiss: () => void }) {
     el.showModal();
     return () => el.close();
   }, []);
-  return <dialog ref={dialog} className="pull-dialog" aria-label={bigTitle(pull)}
+  return <dialog ref={dialog} className={'pull-dialog prize-' + PRINTING_BY_ID[pull.printing].kind} aria-label={bigTitle(pull)}
     onCancel={e => { e.preventDefault(); dismiss(); }} onClick={dismiss}>
+    <div className="prize-halo" aria-hidden="true">{Array.from({length:24}, (_,i) => <i key={i} style={{ transform:'rotate(' + i * 15 + 'deg)' }}/>)}</div>
     <h2>{bigTitle(pull)}</h2>
     <FoilCard printing={pull.printing} finish={pull.finish} width={360}/>
     <button>Continue</button>
@@ -43,12 +44,13 @@ const fresh = (packs: Pack[], index: number) => ({
   index, open: false, shown: packs[index]?.map(() => false) ?? [], summary: false,
 });
 
-export function Opening({ packs, onLeave }: {
+export function Opening({ packs, onLeave, sandbox = false }: {
+  sandbox?: boolean;
   packs: Pack[];
   onLeave: (destination: 'menu' | 'collection' | 'shop') => void;
 }) {
   const [progress, update] = useState(() => {
-    const saved = getProfile().reveal;
+    const saved = !sandbox && getProfile().reveal;
     return saved && packs[saved.index] && Array.isArray(saved.shown) && saved.shown.length === packs[saved.index].length
       ? { ...saved, paused: false } : fresh(packs, 0);
   });
@@ -63,7 +65,7 @@ export function Opening({ packs, onLeave }: {
   const revealing = !summary && !!pack;
   React.useLayoutEffect(() => { holdAchievementToasts(revealing); }, [revealing]);
   useEffect(() => () => holdAchievementToasts(false), []);
-  useEffect(() => { saveReveal(packs, progress); }, [packs, progress]);
+  useEffect(() => { if (!sandbox) saveReveal(packs, progress); }, [sandbox, packs, progress]);
   React.useLayoutEffect(() => { if (scroll.current) scroll.current.scrollTop = 0; }, [index, open, summary, page, highlights]);
   useEffect(() => {
     if (!tearing || !revealing) return;
@@ -83,6 +85,7 @@ export function Opening({ packs, onLeave }: {
     setSpecials(special);
   };
   const leave = (destination: 'menu' | 'collection' | 'shop') => {
+    if (sandbox) return onLeave(destination);
     if (revealing) saveReveal(packs, { ...progress, paused: true });
     else clearLastOpening();
     onLeave(destination);
@@ -97,12 +100,12 @@ export function Opening({ packs, onLeave }: {
   const reader = selected && printing && reading !== null && <CardReader id={printing.cardId}
     artwork={<FoilCard printing={selected.printing} finish={selected.finish} width={360}/>}
     browse={{ index: reading, length: list.length, label: 'Revealed cards', select: read }} onClose={() => read(null)}>
-    <span>{RARITY_NAMES[printing.rarity]} · {FINISH_NAMES[selected.finish]}</span>
+    <span>{printing.kind === 'base' ? RARITY_NAMES[printing.rarity] : bigTitle({...selected, finish:'normal'})} · {FINISH_NAMES[selected.finish]}</span>
   </CardReader>;
 
   if (!revealing) return <div className="vault haul" ref={scroll}>
     <header><Crest/><small>{packs.length} {packs.length === 1 ? 'pack' : 'packs'} opened</small>
-      <h1>{all.length} cards collected</h1>
+      <h1>{all.length} cards {sandbox ? 'previewed' : 'collected'}</h1>
       <nav>
         <button aria-pressed={highlights} onClick={() => { filter(true); turn(0); }}>Highlights · {best.length}</button>
         <button aria-pressed={!highlights} onClick={() => { filter(false); turn(0); }}>All cards · {all.length}</button>
@@ -119,9 +122,9 @@ export function Opening({ packs, onLeave }: {
         <button disabled={(page + 1) * 20 >= list.length} onClick={() => turn(page + 1)}>Next</button>
       </>}
       <nav aria-label="After opening">
-        <button onClick={() => leave('menu')}>Home</button>
-        <button className="gold" onClick={() => leave('shop')}>Back to shop</button>
-        <button onClick={() => leave('collection')}>View collection</button>
+        <button onClick={() => leave('menu')}>{sandbox ? 'Back to studio' : 'Home'}</button>
+        {!sandbox && <><button className="gold" onClick={() => leave('shop')}>Back to shop</button>
+        <button onClick={() => leave('collection')}>View collection</button></>}
       </nav>
     </footer>
     {reader}
@@ -131,7 +134,7 @@ export function Opening({ packs, onLeave }: {
     <header><small>Pack {index + 1} of {packs.length}</small>
       <h1>The Shattered Crown</h1>
       <p aria-live="polite">{open ? `${list.length} of ${pack.length} revealed · Select a revealed card to inspect it`
-        : 'Cards added to your collection. Open now or resume from Home.'}</p>
+        : sandbox ? 'Sandbox · Your chosen card is first.' : 'Cards added to your collection. Open now or resume from Home.'}</p>
     </header>
     {!open ? <button className={tearing ? 'sealed tear' : 'sealed'} aria-label="Break the seal" disabled={tearing} onClick={() => { sound('seal'); setTearing(true); }}>
       <PackArt width={280} />
@@ -149,7 +152,7 @@ export function Opening({ packs, onLeave }: {
       })}
     </div>}
     <footer className="controls">
-      <button onClick={() => leave('menu')}>Home</button>
+      <button onClick={() => leave('menu')}>{sandbox ? 'Back to studio' : 'Home'}</button>
       {!open ? <button className="gold" disabled={tearing} onClick={() => { sound('seal'); setTearing(true); }}>Open pack</button>
         : list.length < pack.length ? <button className="gold" onClick={() => reveal()}>Reveal all</button>
         : index + 1 < packs.length ? <button className="gold" onClick={() => update(fresh(packs, index + 1))}>Next pack</button>

@@ -1,3 +1,4 @@
+import { saveKey } from '../studio';
 import type { CommandChange } from './commandReview';
 import { DECKS } from '../content/cards';
 import { round } from '../rules/engine';
@@ -25,7 +26,7 @@ export interface Battle extends Review {
   reason: string;
 }
 
-const key = 'sovereigns-hand-history-v1';
+const key = saveKey('history');
 export const limit = 10;
 
 function valid(b: Battle) {

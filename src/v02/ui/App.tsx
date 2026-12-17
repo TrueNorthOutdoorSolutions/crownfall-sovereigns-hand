@@ -1,3 +1,6 @@
+import './showroom.css';
+import { STUDIO } from '../studio';
+import { deckLock } from '../economy/unlocks';
 import { History } from './History';
 import { Confirmations, useConfirm } from './Confirm';
 import { Crest, Sigil, Wordmark } from './Regalia';
@@ -30,6 +33,7 @@ import { Achievements, Challenges, AchievementToast, useAchievementBadge, useCha
 import { Codex } from './codex/Codex';
 import { Settings } from './settings/Settings';
 
+const Studio = STUDIO ? React.lazy(() => import('./Studio').then(m => ({ default: m.Studio }))) : null;
 const W = 1600, H = 900;
 
 /** Scale the desktop mat. Small screens switch to the scrolling layout in mobile.css. */
@@ -78,8 +82,9 @@ function Game() {
   const ask = useConfirm();
   const [match, setMatch] = useState<(Ticket & { resume?: Resume }) | null>(null);
   const [saved, setSaved] = useState(loadMatch);
-  const [welcome, setWelcome] = useState(() => !saved && offerTraining());
+  const [welcome, setWelcome] = useState(() => !STUDIO && !saved && offerTraining());
   const begin = (ticket: Ticket) => {
+    if (!ticket.bout && deckLock(getProfile(), ticket.decks[0])) return;
     const start = () => { setSaved(null); setMatch(ticket); };
     if (!saved) return start();
     ask({
@@ -92,7 +97,7 @@ function Game() {
   const [hovered, hover] = useState<DeckId | null>(null);
   const [rivalPick, setRivalPick] = useState(0);
   const [rules, setRules] = useState(false);
-  const [screen, setScreen] = useState<'menu' | 'arena' | 'shop' | 'collection' | 'decks' | 'campaign' | 'achievements' | 'challenges' | 'codex' | 'history' | 'settings'>('menu');
+  const [screen, setScreen] = useState<'studio' | 'menu' | 'arena' | 'shop' | 'collection' | 'decks' | 'campaign' | 'achievements' | 'challenges' | 'codex' | 'history' | 'settings'>(STUDIO ? 'studio' : 'menu');
   useSoundtrack(!!match);
   const { muted } = useSettings();
   const achBadge = useAchievementBadge();
@@ -131,7 +136,9 @@ function Game() {
             objective: match.bout.bout.objective, rivalName: match.bout.bout.rival,
             onResult: (won) => { if (won) clearBout(match.bout!.bout.id, match.bout!.bout.reward); },
           } : undefined}
-          onRematch={(swap) => setMatch({ decks: swap && !match.bout ? [match.decks[1], match.decks[0]] : match.decks, seed: newSeed(), bout: match.bout })} />
+          onRematch={(swap) => {
+            if (!match.bout && deckLock(getProfile(), match.decks[swap ? 1 : 0])) return;
+            setMatch({ decks: swap && !match.bout ? [match.decks[1], match.decks[0]] : match.decks, seed: newSeed(), bout: match.bout }); }} />
       </Stage>
     );
   }
@@ -141,6 +148,7 @@ function Game() {
     const star = (CARDS[fxPreview] as { star?: number }).star ?? 2;
     return <Stage><div className="menu"><div className="arena-bg menu-bg" /><AscendFx m={{ key: 1, cardId: fxPreview, star, mine: true }} fast={false} hold onDone={() => { location.hash = ''; location.reload(); }} /></div></Stage>;
   }
+  if (Studio && screen === 'studio') return <Stage><React.Suspense fallback="Loading studio…"><Studio campaign={() => setScreen('campaign')} home={() => setScreen('menu')}/></React.Suspense></Stage>;
   if (opening) return <Stage><Opening packs={opening} onLeave={destination => { setOpening(null); setScreen(destination); }} /></Stage>;
   if (screen === 'history') return <Stage><History back={() => setScreen('menu')} rematch={decks => begin({ decks, seed: newSeed() })}/></Stage>;
   if (screen === 'shop') return <Stage><Shop onBack={() => setScreen('menu')} onOpened={setOpening} /></Stage>;
@@ -153,6 +161,7 @@ function Game() {
   if (screen === 'decks') return <Stage><Decks onBack={() => setScreen('menu')} onPlay={(deck, opp) => { setScreen('decks'); begin({ decks: [deck, opp], seed: newSeed() }); }} /></Stage>;
   const selectDeck = (d: DeckId) => { setMine(d); setRivalPick(0); };
   const opponent = other(mine);
+  const lock = (id: string) => deckLock(getProfile(), id);
   const duel = screen === 'arena';
   const featured = duel ? mine : hovered ?? mine;
   const modes = [
@@ -173,8 +182,8 @@ function Game() {
         </div>
         <header className="court-top">
           {duel ? <button className="court-link" onClick={() => setScreen('menu')}>← &nbsp; Home</button> :
-            <button className="court-link" aria-label="Arena of Ascension — Enter Arena" onClick={() => location.assign(import.meta.env.VITE_ARENA_URL || (import.meta.env.DEV ? location.protocol + '//' + location.hostname + ':3240/' : '/'))}>
-              <Crest/> Arena of Ascension <small className="arena-orientation">Landscape</small><Sigil name="next"/>
+            <button className="court-link other-game" aria-label="Play our other game, Crownfall Arena of Ascension" onClick={() => location.assign(import.meta.env.VITE_ARENA_URL || (import.meta.env.DEV ? location.protocol + '//' + location.hostname + ':3240/' : '/'))}>
+              <Crest/><span><small>Play our other game</small>Arena of Ascension</span><Sigil name="next"/>
             </button>}
           {saved && <button className="resume-match" onClick={() => {
             const current = loadMatch();
@@ -189,6 +198,7 @@ function Game() {
           <Wallet/>
           <button className="court-link" aria-pressed={muted} onClick={() => setSetting('muted', !muted)}>{muted ? 'Sound off' : 'Sound on'}</button>
           <button className="court-link" onClick={() => setRules(true)}>How to play</button>
+          {STUDIO && <button className="court-link" onClick={() => setScreen('studio')}>Developer studio</button>}
           <FullScreen/>
         </header>
         {!duel ? <>
@@ -223,8 +233,8 @@ function Game() {
               {(STARTER_DECK_IDS as DeckId[]).filter(d => (DECKS[d].set ?? 1) === n).map(d =>
                 <button className="choose-row" key={d} onClick={() => selectDeck(d)} aria-pressed={d === mine}>
                   <img src={cover(d)} alt=""/>
-                  <span><b>{DECKS[d].name}</b>{DECKS[d].origins}</span>
-                  <i aria-hidden="true">{mine === d ? '◆' : '◇'}</i>
+                  <span><b>{DECKS[d].name}</b>{lock(d) || DECKS[d].origins}</span>
+                  <i aria-hidden="true">{lock(d) ? '🔒' : mine === d ? '◆' : '◇'}</i>
                 </button>)}
             </div>)}
           </section>
@@ -238,7 +248,8 @@ function Game() {
               <span><small>AI rival</small><b>{DECKS[opponent].name}</b></span>
               {rivalsOf(mine).length > 1 && <button className="court-link" onClick={() => setRivalPick(n => n+1)}>Change rival ↻</button>}
             </div>
-            <button className="royal-action primary big" onClick={() => begin({decks:[mine,opponent],seed:newSeed()})}><Sigil name="battle"/> Begin battle <Sigil name="next"/></button>
+            {lock(mine) ? <button className="royal-action primary big" onClick={() => setScreen('campaign')}>{lock(mine)} to unlock ›</button> :
+            <button className="royal-action primary big" onClick={() => begin({decks:[mine,opponent],seed:newSeed()})}><Sigil name="battle"/> Begin battle <Sigil name="next"/></button>}
           </section>
           <footer className="duel-foot">
             <button onClick={() => setScreen('decks')}>My decks</button>

@@ -1,0 +1,78 @@
+.court .court-link.other-game { background:linear-gradient(110deg,#182437e8,#143e46cf); border:1px solid #ab9868; padding:7px 16px; border-radius:5px; color:#ffe9b6; font:600 18px var(--display); text-align:left }
+.other-game small { display:block; text-transform:uppercase; letter-spacing:.16em; color:#94e4db; font:600 11px var(--ui) }
+.court .other-game:hover { border-color:#ffe2a0; box-shadow:0 0 18px #62d6c033 }
+.chapter-reward { color:#a2efdd; font:600 17px var(--ui); margin:7px 0 }
+.build-from:disabled { filter:saturate(.42); opacity:.7; cursor:default }
+.stage .screen.market.hall,.stage .screen.rehearsal { background:linear-gradient(95deg,#040d19a1,#0613214d 43%,#06101dde 78%),url('/v02/shop/bg.webp') center/cover }
+.storefront,.rehearsal .screen-body { display:grid; grid-template-columns:1fr 1fr; padding:24px 84px; align-items:center; gap:64px; flex:1 }
+.storefront { text-align:center }
+.storefront small,.rehearsal small { font:600 17px var(--ui); text-transform:uppercase; letter-spacing:.18em; color:#9fe7d7 }
+.display-plinth { padding:28px 0; text-shadow:0 2px 6px #000,0 0 16px #000; background:radial-gradient(ellipse,#170c0240,#040d19ba 63%,transparent 72%) }
+.display-plinth h1,.rehearsal section h2 { color:#ffe2a2; font:600 44px/1.16 var(--display); margin:12px 0 0 }
+.pack-fan { display:grid; place-items:center; height:492px; background:radial-gradient(ellipse closest-side,#ffbb4559,transparent); animation:fan-in .36s ease-out }
+.pack-fan .packart { grid-area:1/1; box-shadow:0 16px 32px #02070bbf,0 0 46px #ffce6940; border-radius:13px; transform:rotate(-5deg); border:1px solid #dbb574 }
+.pack-fan .packart img { object-position:top }
+.pack-fan .packart:before { display:none }
+.pack-fan .packart:first-child:not(:last-child) { transform:translate(-44%,5%) rotate(-18deg) }
+.pack-fan .packart:nth-child(2) { transform:translate(44%,5%) rotate(18deg) }
+.pack-fan .packart:nth-child(3) { transform:none }
+@keyframes fan-in { from { transform:translateY(10px) scale(.96); opacity:.5 } }
+.storefront b { font:600 23px var(--display); color:#ffdfa0 }
+.market .storefront p,.rehearsal p { color:#d1e2ed; font:400 18px/1.4 var(--ui) }
+.order,.rehearsal section { background:linear-gradient(145deg,#123344fa,#061524fa 53%,#081827fb); border:1px solid #aa905d; outline:1px solid #aa905d55; outline-offset:-7px; box-shadow:0 24px 60px #010611bb; padding:44px; border-radius:10px; text-align:left }
+.sizes { display:grid; grid-template-columns:repeat(7,1fr); gap:7px; margin:20px 0 26px }
+.sizes button,.rehearsal :is(input,select) { background:#041425; border:1px solid #56717d; border-radius:5px; color:#cbdfeb; padding:14px 0; font:500 16px var(--ui); cursor:pointer }
+.sizes b { display:block; margin-bottom:2px; font-size:24px }
+.sizes button:hover,.sizes button[aria-pressed=true] { border-color:#ffdf92; background:linear-gradient(#216069,#123842); box-shadow:inset 0 0 16px #75e0d526 }
+.promise { padding:24px 0; border-top:1px solid #c1aa6c55; min-height:164px }
+.order .promise h3 { font-size:25px }
+.order .promise p:first-of-type { color:#9ce3d6 }
+.checkout { background:linear-gradient(#ffe9a6,#d9a054); display:flex; gap:8px; justify-content:center; align-items:center; width:100%; color:#251606; font:700 22px var(--ui); border:1px solid #ffe7b2; border-radius:5px; padding:14px; outline:1px solid #c7a566; outline-offset:3px; cursor:pointer }
+.checkout:hover { filter:brightness(1.12) }
+.checkout svg,.earn svg { width:32px; flex:none }
+.order .checkout + p { text-align:center; margin:16px 0 22px }
+.earn { border-top:1px solid #c1aa6c55; display:flex; align-items:center; gap:18px; padding-top:22px }
+.earn b { font-size:18px }
+.order .earn p { font-size:16px; margin-bottom:0 }
+.rehearsal .screen-body { justify-items:center }
+.rehearsal label { display:grid; grid-template-columns:100px 1fr; gap:8px; align-items:center; margin:16px 0; font:500 18px var(--ui); color:#ffe3a6 }
+.rehearsal :is(input,select) { width:100%; padding:12px; min-width:0 }
+.rehearsal .btn.gold { width:auto }
+.pull-dialog[open] { --aura:#ffd670; overflow:hidden; isolation:isolate }
+.pull-dialog.prize-omega { --aura:#c495ff }
+.pull-dialog.prize-masterwork { --aura:#74ffe6 }
+.pull-dialog.prize-alt { --aura:#78ceff }
+.pull-dialog[open] h2 { color:var(--aura); text-shadow:0 0 22px #000,0 2px 6px #000 }
+.prize-halo { position:absolute; z-index:-1; width:135vmax; height:135vmax; background:repeating-conic-gradient(from 5deg,color-mix(in srgb,var(--aura) 22%,transparent),transparent 5deg,transparent 15deg); mask-image:radial-gradient(closest-side,#000,transparent 83%); animation:prize-turn 36s linear infinite }
+.prize-halo i { position:absolute; inset:0; display:grid; place-items:center }
+.prize-halo i:before { content:''; background:var(--aura); width:6px; height:13px; box-shadow:0 0 16px var(--aura); animation:spark-out 2.4s ease-out infinite }
+.prize-halo i:nth-child(3n):before { animation-delay:-.8s }
+.prize-halo i:nth-child(3n+1):before { animation-delay:-1.6s }
+@keyframes prize-turn { to { transform:rotate(360deg) } }
+@keyframes spark-out { from { transform:translateY(-12vh) rotate(45deg) } to { transform:translateY(-70vh) rotate(160deg); opacity:0 } }
+.reduce-motion :is(.pack-fan,.prize-halo),.reduce-motion .prize-halo i:before { animation:none }
+@media(prefers-reduced-motion:reduce) { .pack-fan,.prize-halo,.prize-halo i:before { animation:none } }
+@media(max-width:940px),(max-height:550px) and (max-width:1100px),(orientation:portrait) and (max-width:1200px) {
+  .stage .storefront,.stage .rehearsal .screen-body { display:block; padding:10px 12px 24px }
+  .rehearsal .screen-body>.foilcard { display:none }
+  .display-plinth { padding:10px 0 }
+  .display-plinth h1,.rehearsal section h2 { font-size:25px; margin:4px 0 }
+  .storefront small,.rehearsal small { font-size:12px }
+  .pack-fan { height:480px; zoom:.4 }
+  .display-plinth b,.order .promise h3 { font-size:18px }
+  .market .storefront p { font-size:15px; margin:5px 0 }
+  .order,.rehearsal section { padding:20px 16px }
+  .sizes { gap:5px; grid-template-columns:repeat(4,1fr); margin:10px 0 }
+  .sizes button { padding:6px 0; font-size:13px }
+  .sizes b { font-size:18px }
+  .promise { padding:12px 0; min-height:0 }
+  .checkout { font-size:16px; padding:9px; gap:4px }
+  .checkout svg { width:20px }
+  .order .checkout + p { margin:12px 0 }
+  .earn { padding-top:12px; gap:8px }
+}
+
+.order .resume-bundle { width:100%; margin:0 0 18px }
+.storefront p { text-wrap:balance }
+.prize-omega .foilcard { box-shadow:0 0 65px #b673ff99 }
+.prize-masterwork .foilcard { box-shadow:0 0 65px #68ead899 }

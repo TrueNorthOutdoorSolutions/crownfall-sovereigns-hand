@@ -1,3 +1,5 @@
+import { getProfile } from '../economy/profile';
+import { deckLock, prizes } from '../economy/unlocks';
 import { commandChanges, type CommandChange } from './commandReview';
 import { rememberBattle, reviewOf } from './battleHistory';
 import { useConfirm } from './Confirm';
@@ -117,6 +119,10 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
     else if (guided) setGuided(false);
   };
   const assisted = useRef(resume?.assisted ?? false);
+  const [unlock] = useState(() => {
+    const prize = prizes.find((_, i) => ticket.bout?.bout.id === 'c' + (i + 1) + '-crowning');
+    return prize && deckLock(getProfile(), prize) ? DECKS[prize].name : undefined;
+  });
   const [verdict, setVerdict] = useState<Verdict>({ done: false });
   // Campaign objectives: judged after every change; a met survive goal ends the match as a win.
   useEffect(() => {
@@ -632,7 +638,7 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
           <button className="secondary" onClick={onExit}>Menu</button>
         </div>
       </div></div>}
-      {game.phase === 'over' && !training && (!campaign || verdict.done) && <Results game={game} commands={commands.current} onRematch={onRematch} onExit={onExit} campaign={campaign ? verdict : undefined} assisted={assisted.current} />}
+      {game.phase === 'over' && !training && (!campaign || verdict.done) && <Results unlock={unlock} game={game} commands={commands.current} onRematch={onRematch} onExit={onExit} campaign={campaign ? verdict : undefined} assisted={assisted.current} />}
     </div>
   );
 }
@@ -865,7 +871,7 @@ function rewardOnce(seed: number, won: boolean) {
   return rewarded.get(seed)!;
 }
 
-function Results({ game, commands, onRematch, onExit, campaign, assisted = false }: { game: GameState; commands: CommandChange[]; onRematch: (swap: boolean) => void; onExit: () => void; campaign?: Verdict; assisted?: boolean }) {
+function Results({ unlock, game, commands, onRematch, onExit, campaign, assisted = false }: { unlock?: string; game: GameState; commands: CommandChange[]; onRematch: (swap: boolean) => void; onExit: () => void; campaign?: Verdict; assisted?: boolean }) {
   const won = campaign?.done ? campaign.won : game.winner === ME;
   const reason = humanize(game.endReason ?? '');
   const lastMoves = game.log.filter(e => ['attack', 'clash', 'scheme', 'shard', 'ascend'].includes(e.kind) || (e.kind === 'effect' && e.text.includes('(clash)'))).slice(-5);
@@ -877,6 +883,7 @@ function Results({ game, commands, onRematch, onExit, campaign, assisted = false
       <div className={`modal ${won ? 'victory' : 'defeat'}`}>
         <h1>{won ? 'Victory' : 'Defeat'}</h1>
         <p className="lead">{campaign?.done ? campaign.reason : reason}</p>
+        {won && !assisted && unlock && <p className="chapter-reward" role="status">Deck unlocked · {unlock}</p>}
         <div className="res-stats">
           <div><b>{round(game)}</b><span>rounds</span></div>
           <div><b>{game.stats.shardsBroken[ME]}</b><span>shards you broke</span></div>
@@ -896,8 +903,8 @@ function Results({ game, commands, onRematch, onExit, campaign, assisted = false
             <button type="button" className="primary big" onClick={onExit}>{won ? 'Continue' : 'Back to the campaign'}</button>
             <button type="button" className="secondary" onClick={() => onRematch(false)}>Retry Bout</button>
           </> : <>
-            <button type="button" className="primary big" onClick={() => onRematch(false)}>Rematch</button>
-            <button type="button" className="secondary" onClick={() => onRematch(true)}>Rematch with decks swapped</button>
+            {!deckLock(getProfile(), game.players[0].deckId) && <button type="button" className="primary big" onClick={() => onRematch(false)}>Rematch</button>}
+            {!deckLock(getProfile(), game.players[1].deckId) && <button type="button" className="secondary" onClick={() => onRematch(true)}>Rematch with decks swapped</button>}
             <button type="button" className="secondary" onClick={onExit}>Menu</button>
           </>}
         </div>

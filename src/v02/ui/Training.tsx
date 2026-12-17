@@ -1,3 +1,4 @@
+import { saveKey } from '../studio';
 import { Wordmark } from './Regalia';
 import React from 'react';
 import { CARDS } from '../content/cards';
@@ -5,9 +6,9 @@ import { cardImage } from './cardart';
 import { lesson } from './trainingPlan';
 import './training.css';
 
-const seen = 'sovereigns-hand-training-v1';
+const seen = saveKey('training');
 export function offerTraining() {
-  try { return !location.hash && !localStorage.getItem(seen) && !localStorage.getItem('sovereigns-hand-progress-v1'); }
+  try { return !location.hash && !localStorage.getItem(seen) && !localStorage.getItem(saveKey('progress')); }
   catch { return false; }
 }
 export function rememberTraining() {

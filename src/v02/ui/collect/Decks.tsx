@@ -1,3 +1,4 @@
+import { deckLock } from '../../economy/unlocks';
 import { useConfirm } from '../Confirm';
 import { Sigil } from '../Regalia';
 import React, { useMemo, useState } from 'react';
@@ -70,9 +71,9 @@ export function Decks({ onBack, onPlay }: { onBack: () => void; onPlay: (deckId:
           <div className="section-h">New deck</div>
           <div className="coll-filters">
             <button type="button" className="build-from blank" onClick={() => openDeck({ id: newId(), name: 'New deck', main: [], ascension: [], updated: Date.now() })}><Sigil name="decks"/>Empty deck</button>
-            {OPPONENTS.map((o) => <button type="button" key={o} className="build-from" onClick={() => openDeck(fromStarter(o, newId()))}>
+            {OPPONENTS.map((o) => <button type="button" key={o} className="build-from" disabled={!!deckLock(profile, o)} onClick={() => openDeck(fromStarter(o, newId()))}>
                 <img alt="" src={portraitImage(DECKS[o].main.find(([id]) => isChampionCard(CARDS[id]))?.[0] ?? '')}/>
-                <span>Start from<b>{DECKS[o].name}</b></span>
+                <span>{deckLock(profile, o) || 'Start from'}<b>{DECKS[o].name}</b></span>
               </button>)}
           </div>
         </div>

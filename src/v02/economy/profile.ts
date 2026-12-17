@@ -1,3 +1,5 @@
+import { deckLock } from './unlocks';
+import { saveKey } from '../studio';
 // The player's profile: wallet (Valor / Starstones), card collection and saved decks.
 // Stored in localStorage as a development stand-in for a server account (same approach as Crownfall's commerce).
 import { useSyncExternalStore } from 'react';
@@ -65,9 +67,9 @@ export interface Profile {
   earlierOpenings?: { packs: Pack[]; progress: RevealProgress }[];
   /** Running record of real-money purchases (simulated in development). */
   purchases: { id: string; stones: number; price: number; at: number; simulated: boolean }[];
-  /** The Set 1 starter decks are given free to every player, once. Old profiles only have this flag (Banner + Ember). */
+  /** Legacy starter grant. Old profiles only have this flag (Banner + Ember). */
   starterGranted?: boolean;
-  /** Which Set 1 starter decks have been granted, so a starter added later is granted once to existing players too. */
+  /** Keep granted cards after campaign resets and upgrades. */
   startersGranted?: string[];
   /** Campaign: Bouts cleared (first clear gives the Bout's reward). */
   campaign?: Record<string, { cleared: true; at: number }>;
@@ -75,15 +77,15 @@ export interface Profile {
   previousClears?: string[];
 }
 
-/** Every player owns every Set 1 starter deck (standard finish), so they can play and build from day one.
- *  A starter added later (Iron Requiem and Veil of Knives, 2026-10-14) is added to existing profiles once; nothing is removed. */
+// Set 2 decks unlock for play only until their collection printings ship.
 const STARTER_DECKS = STARTER_DECK_IDS.filter((d) => (DECKS[d].set ?? 1) === 1);
 /** The starters granted before `startersGranted` existed (profiles that only carry `starterGranted: true`). */
 const LEGACY_STARTERS = ['banner', 'ember'];
 const BASE_PRINTING: Record<string, string> = Object.fromEntries(SET1_PRINTINGS.filter((p) => p.kind === 'base').map((p) => [p.cardId, p.id]));
-export function grantStarters(p: Profile): Profile {
+// Full-set grant remains available for importing legacy collections.
+export function grantStarters(p: Profile, eligible = STARTER_DECKS): Profile {
   const done = new Set(p.startersGranted ?? (p.starterGranted ? LEGACY_STARTERS : []));
-  const todo = STARTER_DECKS.filter((d) => !done.has(d));
+  const todo = eligible.filter((d) => !done.has(d));
   if (!todo.length) return p;
   const owned = { ...p.owned };
   for (const d of todo) {
@@ -96,22 +98,23 @@ export function grantStarters(p: Profile): Profile {
   return { ...p, owned, starterGranted: true, startersGranted: [...done, ...todo] };
 }
 
-const KEY = 'sovereigns-hand-profile-v1';
+const KEY = saveKey('profile');
 /** New players start with enough Valor for a few packs. */
 const fresh = (): Profile => ({ v: 1, valor: 1500, starstones: 0, owned: {}, packsOpened: 0, lastWinDay: null, decks: [], lastOpening: null, purchases: [] });
 
+const grantEarned = (p: Profile) => grantStarters(p, STARTER_DECKS.filter(d => !deckLock(p, d)));
 let current: Profile = load();
 const listeners = new Set<() => void>();
 function load(): Profile {
   try {
     const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(KEY) : null;
-    if (raw) return grantStarters({ ...fresh(), ...JSON.parse(raw) });
+    if (raw) return grantEarned({ ...fresh(), ...JSON.parse(raw) });
   } catch { /* private mode or blocked storage: play on with a fresh profile */ }
-  return grantStarters(fresh());
+  return grantEarned(fresh());
 }
 function save(next: Profile) {
-  current = next;
-  try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* storage unavailable: keep in memory */ }
+  current = grantEarned(next);
+  try { localStorage.setItem(KEY, JSON.stringify(current)); } catch { /* storage unavailable: keep in memory */ }
   listeners.forEach((l) => l());
 }
 export const getProfile = () => current;
@@ -242,7 +245,7 @@ export function devClearAct1() {
   save({ ...current, campaign: { ...(current.campaign ?? {}), ...Object.fromEntries(ALL_BOUTS.map((b) => [b.id, { cleared: true as const, at }])) } });
 }
 /** Every localStorage key the game uses on this device. */
-export const SAVE_KEYS = [KEY, 'sovereigns-hand-history-v1', 'sovereigns-hand-progress-v1', 'sovereigns-hand-settings-v1'];
+export const SAVE_KEYS = [KEY, saveKey('history'), saveKey('progress'), saveKey('settings')];
 /** Development helper: erase this device's account (wallet, cards, decks, campaign, achievements, settings) and reload. */
 export function devEraseAccount() {
   try { for (const k of SAVE_KEYS) localStorage.removeItem(k); } catch { /* ignore */ }
