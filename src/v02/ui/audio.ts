@@ -1,10 +1,16 @@
-import { cardCue } from './cardAudio';
+import { cardCue, recorded } from './cardAudio';
 import { unlockEffects, mixEffects } from './effects';
 import { useEffect } from 'react';
 import { getSettings, useSettings } from '../settings';
 
 // Crownfall's English announcer clips and two tracks from Arena of Ascension.
-const url = (id: string) => import.meta.env.BASE_URL + 'v02/audio/' + id + '.mp3';
+// Bundle URLs only. Playback still loads one clip at a time.
+const takes = import.meta.glob<string>('../performances/*.mp3', { eager: true, query: '?url', import: 'default' });
+const replacements = new Map(Object.entries(takes).map(([path, src]) => {
+  const key = path.slice('../performances/'.length, -4);
+  return [recorded[key] ?? 'cards/' + key, src];
+}));
+const url = (id: string) => replacements.get(id) ?? import.meta.env.BASE_URL + 'v02/audio/' + id + '.mp3';
 type Cue = string;
 interface Waiting { cue: Cue; until: number; champion: boolean }
 const waiting: Waiting[] = [];

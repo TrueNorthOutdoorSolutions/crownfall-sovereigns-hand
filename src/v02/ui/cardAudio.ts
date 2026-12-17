@@ -3,7 +3,7 @@ import type { GameState, LogEntry } from '../rules/types';
 import { top } from '../rules/engine';
 
 // Arena's existing campaign takes take precedence over temporary performances.
-const recorded: Record<string, string> = {
+export const recorded: Record<string, string> = {
   'kael-1': 'ACT01_ENC01_SCENE03_KAEL_001',
   'kael-2': 'ACT01_ENC01_SCENE04_KAEL_001',
   'rowan-1': 'ACT01_ENC01_SCENE03_ROWAN_002',

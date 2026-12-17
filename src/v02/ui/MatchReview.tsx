@@ -20,14 +20,15 @@ const labels: Record<LogEntry['kind'], string> = {
   scheme:'Response', effect:'Effect', info:'Match', win:'Result',
 };
 
-export function Recap({ review, close, backLabel = 'Back to results' }: {
-  review: Review; close: () => void; backLabel?: string;
+export function Recap({ review, live, close, backLabel = 'Back to results' }: {
+  review: Review; live?: 'round' | 'command'; close: () => void; backLabel?: string;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const list = useRef<HTMLOListElement>(null);
   const [selected, select] = useState(review.rounds);
   const [reading, read] = useState<string>();
-  const [shards, filter] = useState(false);
+  const [mode, filter] = useState<'round' | 'command' | 'shards'>(live ?? 'round');
+  const shards = mode === 'shards';
   useLayoutEffect(() => {
     const el = dialog.current!;
     el.showModal();
@@ -36,30 +37,55 @@ export function Recap({ review, close, backLabel = 'Back to results' }: {
   useLayoutEffect(() => {
     const el = list.current!;
     dialog.current?.querySelector('nav [aria-pressed=true]')?.scrollIntoView({ block:'nearest', inline:'nearest' });
-    el.scrollTop = !shards && selected === review.rounds ? el.scrollHeight : 0;
-  }, [selected, shards, review.rounds]);
+    el.scrollTop = mode === 'command' || (!shards && selected === review.rounds) ? el.scrollHeight : 0;
+  }, [selected, mode, review.rounds]);
   const entries = review.log.filter(e => shards ? e.kind === 'shard' : Math.floor(e.turn / 2) + 1 === selected);
+  function detail(e: LogEntry) {
+    return <div key={e.n}>{eventText(e)}
+      {e.card && Object.hasOwn(CARDS, e.card) && <button className="event-card" onClick={() => read(e.card)}
+        aria-label={`Inspect ${CARDS[e.card].name}`}>View card ›</button>}
+    </div>;
+  }
   return createPortal(<dialog className="reader recap" ref={dialog} aria-label="Match review"
     onCancel={e => { if (e.target === e.currentTarget) { e.preventDefault(); close(); } }} onClick={e => { if (e.target === e.currentTarget) close(); }}>
     <section className="reader-panel">
-      <header>Match review<button className="reader-dismiss" aria-label="Close review" onClick={close}>×</button></header>
+      <header>{live ? 'Match paused' : 'Match review'}<button className="reader-dismiss" aria-label="Close review" onClick={close}>×</button></header>
       <nav aria-label="Review by round">
-        <button aria-pressed={shards} onClick={() => filter(true)}>Shards lost</button>
+        <button aria-pressed={shards} onClick={() => filter('shards')}>Shards lost</button>
         {Array.from({length:review.rounds}, (_, i) =>
-          <button key={i} aria-pressed={!shards && selected === i + 1} onClick={() => { select(i + 1); filter(false); }}>Round {i+1}</button>)}
+          <button key={i} aria-pressed={mode === 'round' && selected === i + 1} onClick={() => { select(i + 1); filter('round'); }}>Round {i+1}</button>)}
+        {review.commands && <button aria-pressed={mode === 'command'} onClick={() => filter('command')}>Command</button>}
       </nav>
-      <ol ref={list} tabIndex={0} aria-label={shards ? 'All broken shards' : 'Round ' + selected}>
-        {!entries.length && <li>No shards broke during this match.</li>}
-        {entries.map(e => <li key={e.n} className={'event-' + e.kind}>
-          <small>{shards ? 'Round ' + (Math.floor(e.turn / 2) + 1) : labels[e.kind]}</small>
-          <div>{eventText(e)}
-            {e.card && Object.hasOwn(CARDS, e.card) && <button className="event-card" onClick={() => read(e.card)}
-              aria-label={`Inspect ${CARDS[e.card].name}`}>View card ›</button>}
-          </div>
-        </li>)}
+      <ol ref={list} tabIndex={0} aria-label={mode === 'command' ? 'Command history' : shards ? 'All broken shards' : 'Round ' + selected}>
+        {mode === 'command' ? <>
+          {!review.commands?.length && <li>Command history begins on the first turn.</li>}
+          {review.commands?.map(c => {
+            const events = review.log.slice(c.start, c.end);
+            const delta = c.after - c.before;
+            return <li className="command-change" key={c.start + '-' + c.player}>
+              <small>Round {Math.floor((events[0]?.turn ?? 0) / 2) + 1} · {c.player ? 'Rival' : 'You'}</small>
+              <div>
+                <b>{c.before} → {c.after} Command</b>
+                <strong className={delta > 0 ? 'gain' : ''}>{c.refill ? 'Refill' : delta > 0 ? '+' + delta : delta}</strong>
+                {c.refill && events.some(e => e.kind === 'turn' && e.turn === 1) &&
+                  <div>Going second grants 1 extra Command on the first turn.</div>}
+                {c.bonusEdict && Object.hasOwn(CARDS, c.bonusEdict) &&
+                  <div>{CARDS[c.bonusEdict].name} · {CARDS[c.bonusEdict].text}</div>}
+                {events.filter(e => ['play', 'scheme', 'ascend', 'turn'].includes(e.kind) ||
+                  /command|draw|cycle/i.test(e.text)).map(detail)}
+              </div>
+            </li>;
+          })}
+        </> : <>
+          {!entries.length && <li>No shards broke during this match.</li>}
+          {entries.map(e => <li key={e.n} className={'event-' + e.kind}>
+            <small>{shards ? 'Round ' + (Math.floor(e.turn / 2) + 1) : labels[e.kind]}</small>
+            {detail(e)}
+          </li>)}
+        </>}
       </ol>
       <footer>
-        <span>Final shards · You {review.shards[0]}</span>
+        <span>{live ? 'Shards' : 'Final shards'} · You {review.shards[0]}</span>
         <span>Rival {review.shards[1]}</span>
         <button onClick={close}>{backLabel}</button>
       </footer>
@@ -68,10 +94,10 @@ export function Recap({ review, close, backLabel = 'Back to results' }: {
   </dialog>, document.body);
 }
 
-export function ReviewButton({ game }: { game: GameState }) {
+export function ReviewButton({ game, commands }: { game: GameState; commands: Review['commands'] }) {
   const [open, setOpen] = useState(false);
   return <>
     <button className="review-launch" onClick={() => setOpen(true)}>Review match ›</button>
-    {open && <Recap review={reviewOf(game)} close={() => setOpen(false)}/>}
+    {open && <Recap review={reviewOf(game, commands)} close={() => setOpen(false)}/>}
   </>;
 }

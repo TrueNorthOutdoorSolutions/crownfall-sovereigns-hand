@@ -120,3 +120,13 @@
   .ledger strong,.ledger .pairing b { font-size:18px }
   .ledger p { font-size:16px }
 }
+
+.match .pbar .inspect-command { background:none; border:0; color:inherit; cursor:pointer; padding:2px }
+.match .inspect-command span { text-decoration:underline dotted; text-underline-offset:3px }
+.match .log h4 { display:flex; align-items:center; justify-content:space-between }
+.match .log-review { border:1px solid #83d5cc77; border-radius:5px; background:#0a2e39; color:#99e8dc; font:600 14px var(--ui); padding:5px 9px; cursor:pointer }
+.match .log-review:hover,.match .inspect-command:hover { background:#19647170 }
+.recap .command-change b { color:#ffe0a6 }
+.recap .command-change strong { color:#ffd1ae; margin-left:10px; font:600 15px var(--ui) }
+.recap .command-change strong.gain { color:#92e6cf }
+.recap .command-change div div { margin-top:4px }

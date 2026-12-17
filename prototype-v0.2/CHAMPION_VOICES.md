@@ -6,6 +6,10 @@ Use Codex → Champions to listen to all three moments. The seven existing Arena
 
 Where Arena uses silence, stage directions or growls, this pass calls out the name. It also uses the name at three stars when no ultimate line exists. Review these moments first with the character team. Decide which need a new line, a creature sound or deliberate silence. Confirm pronunciations and commercial permissions before public release.
 
+[Recording sheet for all 165 moments](VOICE_HANDOFF.csv) · [Adding finished MP3s](../src/v02/performances/README.md)
+
+The sheet flags 44 name-only cues for review. The character team can supply one finished clip at a time. A matching file in `src/v02/performances/` takes priority over both Arena and temporary audio in the next build.
+
 ## Recording checklist
 
 | Champion | Entrance | Ascension | Awakening | Existing Arena takes |

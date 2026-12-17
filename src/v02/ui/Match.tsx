@@ -1,4 +1,5 @@
-import { rememberBattle } from './battleHistory';
+import { commandChanges, type CommandChange } from './commandReview';
+import { rememberBattle, reviewOf } from './battleHistory';
 import { useConfirm } from './Confirm';
 import { checkpoint, type Resume, type Ticket } from './session';
 import { DEV_TOOLS } from '../devtools';
@@ -15,7 +16,7 @@ import { Guide } from './Training';
 import { guidedAction, lesson, matchesMove } from './trainingPlan';
 import { CardReader, CardShelf, KeywordHelp } from './CardReader';
 import { CardFace, ChampionToken, GLOSSARY } from './cardview';
-import { eventText, ReviewButton } from './MatchReview';
+import { eventText, ReviewButton, Recap } from './MatchReview';
 import { humanize } from './text';
 import { Clash, clashView } from './Clash';
 import { sound } from './effects';
@@ -99,6 +100,8 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
   const ask = useConfirm();
   const [game, setGame] = useState<GameState>(() => resume?.game ?? applySetup(newGame({ seed, decks, first: training ? 0 : undefined }), campaign?.setup));
   const moves = useRef(resume?.actions.slice() ?? []);
+  const commands = useRef<CommandChange[]>(resume?.commands.slice() ?? []);
+  const [review, setReview] = useState<'round' | 'command'>();
   const [saved, setSaved] = useState(true);
   const [step, setStep] = useState(resume?.step ?? 0);
   const [guided, setGuided] = useState(resume?.guided ?? !!training);
@@ -154,7 +157,7 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
   useEffect(() => {
     if (training || assisted.current || game.phase !== 'over' || (campaign && !verdict.done)) return;
     const won = verdict.done ? verdict.won : game.winner === ME;
-    rememberBattle(game, ticket, won, verdict.done ? verdict.reason : game.endReason ?? '');
+    rememberBattle(game, ticket, won, verdict.done ? verdict.reason : game.endReason ?? '', commands.current);
     commitMatch(game.seed, summarizeMatch(game, tracked.current, { me: ME, won, deckId: decks[0], mode: campaign ? 'campaign' : 'ai' }));
   }, [game, verdict, campaign, decks, training, ticket]);
   const ready = true;
@@ -258,7 +261,7 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
     (location.hash === '#autoplay' || (location.hash === '#autoturns' && !game.pending));
   useEffect(() => {
     const who = actor(game);
-    if (!ready || fx || (spot && !spot.mine) || game.phase === 'over' || who === null || (who !== AI && !autoplay)) return;
+    if (!ready || review || showRules || fx || (spot && !spot.mine) || game.phase === 'over' || who === null || (who !== AI && !autoplay)) return;
     const justClashed = clash !== null;
     const delay = fast ? 260 : justClashed ? 1500 : game.pending ? 900 : 750;
     const t = setTimeout(() => {
@@ -275,12 +278,13 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
           return open;
         });
         advance();
+        commands.current.push(...commandChanges(game, state));
         moves.current.push(action);
         setGame(state);
       }
     }, delay);
     return () => clearTimeout(t);
-  }, [game, ready, fast, clash, autoplay, fx, spot, expected]);
+  }, [game, ready, fast, clash, autoplay, fx, spot, expected, review, showRules]);
 
   useEffect(() => { setSelected(null); setEquipping(null); setCycling(false); }, [game.phase, game.turn]);
 
@@ -304,6 +308,7 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
     else {
       if (leaveGuide) setGuided(false);
       else if (!earlyScheme || !matchesMove(earlyScheme, a)) advance();
+      commands.current.push(...commandChanges(game, r.state));
       moves.current.push(a);
       setGame(r.state);
       setInspect(null);
@@ -419,7 +424,9 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
         <div className="who"><b>{campaign ? campaign.rivalName : 'Rival · AI'}</b><span>{DECKS[them.deckId].name}</span></div>
         <Crown count={them.crown.length} onClick={attackCrown} targetable={!!canAttackSel} label="Rival Crown" />
         <div className="pstats">
-          <Stat label="Command" value={`${them.command}/${them.commandMax}`} />
+          <button className="stat inspect-command" title="Review Command" aria-label={`Rival Command ${them.command} of ${them.commandMax}. Review Command`} onClick={() => setReview('command')}>
+            <b>{them.command}/{them.commandMax}</b><span>Command</span>
+          </button>
           <Stat label="Hand" value={them.hand.length} />
           <Stat label="Deck" value={them.deck.length} />
           <Stat label="Ascension" value={them.ascension.length} />
@@ -463,11 +470,11 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
         <div className="who"><b>You</b><span>{DECKS[me.deckId].name}</span></div>
         <Crown count={me.crown.length} label="Your Crown" />
         <div className="pstats">
-          <div className="command" title="Command: +1 each turn (max 8), refilled at the start of your turn. Unspent Command pays for Schemes and Swift Tactics on your rival's turn.">
+          <button className="command inspect-command" aria-label={`Your Command ${me.command}. Review Command`} onClick={() => setReview('command')} title="Command: +1 each turn (max 8), refilled at the start of your turn. Unspent Command pays for Schemes and Swift Tactics on your rival's turn.">
             <span>Command</span>
             {Array.from({ length: 8 }, (_, i) => <i key={i} className={i < me.command ? 'on' : i < me.commandMax ? 'spent' : ''}>{i + 1}</i>)}
             <b>{me.command}</b>
-          </div>
+          </button>
           <Stat label="Deck" value={me.deck.length} />
           <button type="button" className="statbtn" onClick={() => setView('myAsc')}>Ascension {me.ascension.length}</button>
           <button type="button" className="statbtn" onClick={() => setView('myFallen')}>Fallen {me.fallen.length}</button>
@@ -552,7 +559,7 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
             </div>
           </div>
         )}
-        <LogPanel log={game.log} />
+        <LogPanel log={game.log} open={() => setReview('round')}/>
       </aside>
       </div>
 
@@ -611,20 +618,21 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
         </div>
       )}
       {view && <PileView game={game} view={view} onClose={() => setView(null)} />}
+      {review && <Recap review={reviewOf(game, commands.current)} live={review} close={() => setReview(undefined)} backLabel="Resume match"/>}
       {showRules && <RulesModal onClose={() => setShowRules(false)} />}
       {game.phase === 'over' && training && <div className="overlay results"><div className="modal">
         <div className="init-kicker">Training complete</div>
         <h1>{game.winner === ME ? 'Victory' : 'Defeat'}</h1>
         <p>{game.winner === ME ? 'The rival Crown has fallen.' : 'Your last shard broke. Try a new plan in your next battle.'}</p>
         <p>You broke {game.stats.shardsBroken[ME]} rival shards. Your rival broke {game.stats.shardsBroken[AI]}.</p>
-        <ReviewButton game={game}/>
+        <ReviewButton game={game} commands={commands.current}/>
         <div className="btnrow center">
           <button className="primary" onClick={() => finishTraining('arena')}>Play vs AI</button>
           <button className="secondary" onClick={() => finishTraining('collection')}>Explore collection</button>
           <button className="secondary" onClick={onExit}>Menu</button>
         </div>
       </div></div>}
-      {game.phase === 'over' && !training && (!campaign || verdict.done) && <Results game={game} onRematch={onRematch} onExit={onExit} campaign={campaign ? verdict : undefined} assisted={assisted.current} />}
+      {game.phase === 'over' && !training && (!campaign || verdict.done) && <Results game={game} commands={commands.current} onRematch={onRematch} onExit={onExit} campaign={campaign ? verdict : undefined} assisted={assisted.current} />}
     </div>
   );
 }
@@ -795,11 +803,11 @@ function DecisionPanel({ game, pend, act, setInspect, expected }: { expected?: A
   }
 }
 
-function LogPanel({ log }: { log: LogEntry[] }) {
+function LogPanel({ log, open }: { log: LogEntry[]; open: () => void }) {
   const items = log.slice(-60).reverse();
   return (
     <div className="log" aria-live="polite">
-      <h4>Battle log</h4>
+      <h4>Battle log <button className="log-review" onClick={open}>Pause &amp; review</button></h4>
       <ol>{items.map((e) => <li key={e.n} data-boost={e.kind === 'effect' && /[+]\d+ (Might|Guard)|gains \d+ Command/.test(e.text) || undefined} className={`k-${e.kind} ${e.player === ME ? 'me' : e.player === AI ? 'ai' : ''}`}>{eventText(e)}</li>)}</ol>
     </div>
   );
@@ -857,7 +865,7 @@ function rewardOnce(seed: number, won: boolean) {
   return rewarded.get(seed)!;
 }
 
-function Results({ game, onRematch, onExit, campaign, assisted = false }: { game: GameState; onRematch: (swap: boolean) => void; onExit: () => void; campaign?: Verdict; assisted?: boolean }) {
+function Results({ game, commands, onRematch, onExit, campaign, assisted = false }: { game: GameState; commands: CommandChange[]; onRematch: (swap: boolean) => void; onExit: () => void; campaign?: Verdict; assisted?: boolean }) {
   const won = campaign?.done ? campaign.won : game.winner === ME;
   const reason = humanize(game.endReason ?? '');
   const lastMoves = game.log.filter(e => ['attack', 'clash', 'scheme', 'shard', 'ascend'].includes(e.kind) || (e.kind === 'effect' && e.text.includes('(clash)'))).slice(-5);
@@ -882,7 +890,7 @@ function Results({ game, onRematch, onExit, campaign, assisted = false }: { game
           <h3>Last moves</h3>
           <ol className="res-log">{lastMoves.map(e => <li key={e.n}>{eventText(e)}</li>)}</ol>
         </>}
-        <ReviewButton game={game}/>
+        <ReviewButton game={game} commands={commands}/>
         <div className="btnrow center">
           {campaign ? <>
             <button type="button" className="primary big" onClick={onExit}>{won ? 'Continue' : 'Back to the campaign'}</button>

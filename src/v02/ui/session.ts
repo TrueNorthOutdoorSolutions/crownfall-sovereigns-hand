@@ -1,4 +1,5 @@
 // Keep the moves, never a second editable copy of the board or campaign rewards.
+import { commandChanges, type CommandChange } from './commandReview';
 import { ACT_I } from '../campaign/act1';
 import { applySetup, judge } from '../campaign/setup';
 import { DECKS, RULES_VERSION, STARTER_DECK_IDS } from '../content/cards';
@@ -19,7 +20,7 @@ export interface Ticket {
   bout?: StartBout;
 }
 interface Moves { actions: Action[]; step: number; guided: boolean; assisted?: boolean }
-export interface Resume extends Moves { game: GameState; tracker: FieldTracker }
+export interface Resume extends Moves { commands: CommandChange[]; game: GameState; tracker: FieldTracker }
 interface Journal extends Moves {
   rules: string;
   decks: Ticket['decks'];
@@ -75,17 +76,19 @@ export function loadMatch(): (Ticket & { resume: Resume }) | null {
     }
     if (JSON.stringify(data.lists) !== JSON.stringify(lists(decks))) return null;
     let game = applySetup(newGame({ seed, decks, first: training ? 0 : undefined }), setupFor(bout));
+    const commands: CommandChange[] = [];
     let tracker = trackField({}, game);
     for (const action of actions) {
       const who = actor(game);
       if (who === null) return null;
       const result = apply(game, who, action);
       if (result.error) return null;
+      commands.push(...commandChanges(game, result.state));
       game = result.state;
       tracker = trackField(tracker, game);
     }
     if (game.phase === 'over' || (bout && judge(game, bout.bout.objective).done)) return null;
-    return { decks, seed, training, bout, resume: { game, tracker, actions, step, guided, assisted: data.assisted === true } };
+    return { decks, seed, training, bout, resume: { game, tracker, commands, actions, step, guided, assisted: data.assisted === true } };
   } catch { return null; }
 }
 
