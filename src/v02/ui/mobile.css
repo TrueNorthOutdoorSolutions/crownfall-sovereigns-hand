@@ -2,7 +2,10 @@
 .match-scroll, .battlefield { display:contents }
 
 @media (max-width: 940px), (max-width: 1100px) and (max-height: 550px), (orientation: portrait) and (max-width: 1200px) {
-  .viewport .stage { inset:0; width:100%; height:100%; transform:none!important }
+  .viewport .stage {
+    inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    width:auto; height:auto; transform:none!important;
+  }
   .stage { -webkit-text-size-adjust:100%; scrollbar-width:thin; scrollbar-color:#8e754b #041522 }
   .stage button { touch-action:manipulation }
   .stage .initiation, .stage .court { overflow:auto; overflow-x:hidden; text-align:center }
@@ -179,7 +182,7 @@
   .stage .detail .foilcard { max-width:100% }
 }
 @media (max-height:550px) and (min-width:660px) and (max-width:1100px) {
-  .match-scroll { display:grid; grid-template-columns:1fr 300px }
+  .match-scroll { display:grid }
   .match-scroll .battlefield,.match-scroll .side { min-width:0; height:100%; width:100%; overflow:auto }
   .match-scroll .battlefield > * { flex:none }
 }

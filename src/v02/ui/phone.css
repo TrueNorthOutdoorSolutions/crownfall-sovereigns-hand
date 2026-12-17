@@ -1,0 +1,19 @@
+/* Native-size controls in both orientations. The desktop mat does not need
+   a rotation prompt. Keep touch targets clear of camera and gesture areas. */
+.court .phone-full { display:none }
+@media (max-width:940px), (max-height:550px) and (max-width:1100px), (orientation:portrait) and (max-width:1200px) {
+  .stage .court .phone-full { display:flex }
+  .stage .match .side .decision { flex-shrink:0; max-height:none; overflow:visible }
+}
+@media (min-width:660px) and (max-height:550px) and (max-width:1100px) {
+  .match { --controls:clamp(280px,36vw,380px) }
+  .match .match-scroll { grid-template-columns:minmax(0,1fr) var(--controls) }
+  .stage .match .battlefield { gap:2px; padding:3px }
+  .stage .match .field { --size:clamp(60px,17dvh,94px) }
+  .stage .match .slot .token:not(.printed) { zoom:.325 }
+  .stage .match .hand .handcard { zoom:.44 }
+  .stage .match .banner,.stage .match .toast { right:var(--controls) }
+  .stage .match .clash { left:calc((100% - var(--controls))/2); width:calc(100% - var(--controls) - 16px) }
+  .stage .match .spotlight { left:calc((100% - var(--controls))/2); top:50%; zoom:.55 }
+}
+@media (hover:none) { .match .inspector { display:none } }

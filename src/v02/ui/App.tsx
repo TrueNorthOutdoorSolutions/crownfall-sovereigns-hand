@@ -21,6 +21,7 @@ import { Decks } from './collect/Decks';
 import { Opening } from './collect/Opening';
 import { Shop, Wallet } from './collect/Shop';
 import './collect/collect.css';
+import './phone.css';
 import { AscendFx } from './AscendFx';
 import { getProfile } from '../economy/profile';
 import type { Pack } from '../economy/packs';
@@ -40,6 +41,28 @@ function Stage({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener('resize', fit);
   }, []);
   return <div className="viewport"><div className="stage" style={{ transform: `translate(-50%, -50%) scale(${scale})` }}>{children}<AchievementToast /></div></div>;
+}
+
+/** Both orientations work. Full screen is an optional player action. */
+function FullScreen() {
+  const [active, setActive] = useState(!!document.fullscreenElement);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    const sync = () => setActive(!!document.fullscreenElement);
+    document.addEventListener('fullscreenchange', sync);
+    return () => document.removeEventListener('fullscreenchange', sync);
+  }, []);
+  if (!document.fullscreenEnabled) return null;
+  const toggle = async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+      setFailed(false);
+    } catch { setFailed(true); }
+  };
+  return <button className="court-link phone-full" onClick={toggle} aria-pressed={active}>
+    {failed ? 'Full screen unavailable' : active ? 'Exit full screen' : 'Full screen'}
+  </button>;
 }
 
 const FACE: Record<DeckId, [string, number]> = { banner: ['sol', 3], ember: ['aurex', 3], iron: ['grimm', 3], veil: ['noctara', 3], vault: ['atlas', 3], brood: ['unwritten', 3] };
@@ -164,6 +187,7 @@ function Game() {
           <Wallet/>
           <button className="court-link" aria-pressed={muted} onClick={() => setSetting('muted', !muted)}>{muted ? 'Sound off' : 'Sound on'}</button>
           <button className="court-link" onClick={() => setRules(true)}>How to play</button>
+          <FullScreen/>
         </header>
         {!duel ? <>
           <section className="court-main">
