@@ -1,12 +1,14 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { FINISH_NAMES, RARITY_NAMES } from '../../economy/odds';
 import type { Pack, Pull } from '../../economy/packs';
-import { clearLastOpening } from '../../economy/profile';
+import { clearLastOpening, getProfile, saveReveal } from '../../economy/profile';
 import { PRINTING_BY_ID } from '../cardart';
 import { FoilCard } from './FoilCard';
 import { PackArt } from './Shop';
 import { CARDS } from '../../content/cards';
 import { holdAchievementToasts } from '../progress/AchievementToast';
+import { CardReader } from '../CardReader';
+import { Crest } from '../Regalia';
 
 const isBig = (c: Pull) => {
   const p = PRINTING_BY_ID[c.printing];
@@ -21,91 +23,123 @@ const bigTitle = (c: Pull) => {
   return `${RARITY_NAMES[p.rarity]}!`;
 };
 
-/** Open the packs one at a time: tap the pack, then flip the cards. Big pulls get their own moment. */
+function Spotlight({ pull, dismiss }: { pull: Pull; dismiss: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  React.useLayoutEffect(() => {
+    const el = dialog.current!;
+    el.showModal();
+    return () => el.close();
+  }, []);
+  return <dialog ref={dialog} className="pull-dialog" aria-label={bigTitle(pull)}
+    onCancel={e => { e.preventDefault(); dismiss(); }} onClick={dismiss}>
+    <h2>{bigTitle(pull)}</h2>
+    <FoilCard printing={pull.printing} finish={pull.finish} width={360}/>
+    <button>Continue</button>
+  </dialog>;
+}
+
+const fresh = (packs: Pack[], index: number) => ({
+  index, open: false, shown: packs[index]?.map(() => false) ?? [], summary: false,
+});
+
 export function Opening({ packs, onDone }: { packs: Pack[]; onDone: () => void }) {
-  const [i, setI] = useState(0);
-  const [torn, setTorn] = useState(false);
+  const [progress, update] = useState(() => {
+    const saved = getProfile().reveal;
+    return saved && packs[saved.index] && Array.isArray(saved.shown) && saved.shown.length === packs[saved.index].length
+      ? saved : fresh(packs, 0);
+  });
+  const { index, open, shown, summary } = progress;
+  const pack = packs[index];
   const [tearing, setTearing] = useState(false);
-  const [shown, setShown] = useState<boolean[]>(Array(10).fill(false));
-  const [big, setBig] = useState<Pull | null>(null);
-  const [summary, setSummary] = useState(false);
-  const pack = packs[i];
-  // Achievement pop-ups wait until every card has been seen (the results screen), so they never spoil a pull.
+  const [specials, setSpecials] = useState<Pull[]>([]);
+  const [reading, read] = useState<number | null>(null);
+  const [highlights, filter] = useState(true);
+  const [page, turn] = useState(0);
+  const scroll = useRef<HTMLDivElement>(null);
   const revealing = !summary && !!pack;
-  useEffect(() => { holdAchievementToasts(revealing); }, [revealing]);
+  React.useLayoutEffect(() => { holdAchievementToasts(revealing); }, [revealing]);
   useEffect(() => () => holdAchievementToasts(false), []);
-  // Reveal order puts the Hero and Foil slots last, as in a real pack.
-  useEffect(() => { setShown(Array(pack?.length ?? 10).fill(false)); setTorn(false); setTearing(false); }, [i, pack?.length]);
+  useEffect(() => { saveReveal(packs, progress); }, [packs, progress]);
+  React.useLayoutEffect(() => { if (scroll.current) scroll.current.scrollTop = 0; }, [index, open, summary, page, highlights]);
+  useEffect(() => {
+    if (!tearing || !revealing) return;
+    const quick = matchMedia('(prefers-reduced-motion: reduce)').matches || document.querySelector('.reduce-motion');
+    const t = setTimeout(() => {
+      update(old => ({ ...old, open: true }));
+      setTearing(false);
+    }, quick ? 0 : 620);
+    return () => clearTimeout(t);
+  }, [tearing, revealing]);
 
-  const flip = (k: number) => {
-    if (shown[k]) return;
-    setShown((s) => s.map((v, j) => (j === k ? true : v)));
-    if (isBig(pack[k])) setTimeout(() => setBig(pack[k]), 450);
+  const reveal = (single?: number) => {
+    const next = shown.map((seen, k) => seen || single === undefined || k === single);
+    update({ ...progress, shown: next });
+    setSpecials(pack.filter((c, k) => next[k] && !shown[k] && isBig(c)));
   };
-  const flipAll = () => {
-    const firstBig = pack.findIndex((c, k) => !shown[k] && isBig(c));
-    setShown(pack.map(() => true));
-    if (firstBig >= 0) setTimeout(() => setBig(pack[firstBig]), 500);
-  };
-  const next = () => { if (i + 1 < packs.length) setI(i + 1); else setSummary(true); };
-  const finish = () => { clearLastOpening(); onDone(); };
+  const results = () => update({ ...progress, summary: true });
+  const all = React.useMemo(() => packs.flat(), [packs]);
+  const best = React.useMemo(() => all.filter(c => isBig(c) || c.finish !== 'normal' ||
+    PRINTING_BY_ID[c.printing].rarity === 'epic'), [all]);
+  const list = revealing ? pack.filter((_, k) => shown[k]) : highlights ? best : all;
+  const selected = reading === null ? undefined : list[reading];
+  const printing = selected && PRINTING_BY_ID[selected.printing];
+  const reader = selected && printing && reading !== null && <CardReader id={printing.cardId}
+    artwork={<FoilCard printing={selected.printing} finish={selected.finish} width={360}/>}
+    browse={{ index: reading, length: list.length, label: 'Revealed cards', select: read }} onClose={() => read(null)}>
+    <span>{RARITY_NAMES[printing.rarity]} · {FINISH_NAMES[selected.finish]}</span>
+  </CardReader>;
 
-  if (summary || !pack) {
-    const best = packs.flat().filter((c) => { const p = PRINTING_BY_ID[c.printing]; return p.kind !== 'base' || c.finish !== 'normal' || ['epic', 'mythic'].includes(p.rarity); });
-    return (
-      <div className="screen">
-        <div className="screen-top"><h2>{packs.length} {packs.length === 1 ? 'pack' : 'packs'} opened</h2><div className="spacer" /><button type="button" className="btn gold" onClick={finish}>Done</button></div>
-        <div className="screen-body">
-          <p className="note">{packs.length * 10} cards added to your Collection. Highlights:</p>
-          <div className="reveal-row" style={{ justifyContent: 'flex-start' }}>
-            {best.slice(0, 60).map((c, k) => <FoilCard key={k} printing={c.printing} finish={c.finish} width={150} />)}
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="opening">
-      <div className="count">Pack {i + 1} of {packs.length}</div>
-      {!torn ? (
-        <>
-          <div className={`sealed ${tearing ? 'tear' : ''}`} onClick={() => { setTearing(true); setTimeout(() => setTorn(true), 650); }} role="button" tabIndex={0}
-            aria-label="Open pack" onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { setTearing(true); setTimeout(() => setTorn(true), 650); } }}>
-            <PackArt width={280} />
-          </div>
-          <div className="controls"><button type="button" className="btn" onClick={() => setSummary(true)}>Skip to results</button></div>
-        </>
-      ) : (
-        <>
-          <div className="reveal-row">
-            {pack.map((c, k) => {
-              const p = PRINTING_BY_ID[c.printing];
-              return (
-                <div key={k} className={`flip ${shown[k] ? 'shown' : 'unseen'} r-${p.rarity} ${p.kind !== 'base' ? 'special' : ''}`} onClick={() => flip(k)}>
-                  <div className="inner">
-                    <div className="face back"><FoilCard printing={c.printing} faceDown width={186} tilt={false} onClick={() => flip(k)} /></div>
-                    <div className="face front"><FoilCard printing={c.printing} finish={c.finish} width={186} /></div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-          <div className="controls">
-            {shown.some((v) => !v) && <button type="button" className="btn" onClick={flipAll}>Reveal all</button>}
-            {shown.every(Boolean) && <button type="button" className="btn gold" onClick={next}>{i + 1 < packs.length ? 'Next pack' : 'See results'}</button>}
-            {packs.length > 1 && <button type="button" className="btn" onClick={() => setSummary(true)}>Skip to results</button>}
-          </div>
-        </>
-      )}
-      {big && (
-        <div className="bigpull" onClick={() => setBig(null)} role="dialog" aria-label={bigTitle(big)}>
-          <div className="rays" />
-          <h2>{bigTitle(big)}</h2>
-          <FoilCard printing={big.printing} finish={big.finish} width={360} />
-          <div className="note">{CARDS[PRINTING_BY_ID[big.printing].cardId].name} · tap to continue</div>
-        </div>
-      )}
+  if (!revealing) return <div className="vault haul" ref={scroll}>
+    <header><Crest/><small>{packs.length} {packs.length === 1 ? 'pack' : 'packs'} opened</small>
+      <h1>{all.length} cards collected</h1>
+      <nav>
+        <button aria-pressed={highlights} onClick={() => { filter(true); turn(0); }}>Highlights · {best.length}</button>
+        <button aria-pressed={!highlights} onClick={() => { filter(false); turn(0); }}>All cards · {all.length}</button>
+      </nav>
+    </header>
+    <div className="haul-grid">
+      {list.slice(page * 20, page * 20 + 20).map((c,k) =>
+        <FoilCard key={k} printing={c.printing} finish={c.finish} width={170} onClick={() => read(page * 20 + k)}/>)}
     </div>
-  );
+    <footer>
+      {list.length > 20 && <>
+        <button disabled={!page} onClick={() => turn(page - 1)}>Previous</button>
+        <span>{page + 1} / {Math.ceil(list.length / 20)}</span>
+        <button disabled={(page + 1) * 20 >= list.length} onClick={() => turn(page + 1)}>Next</button>
+      </>}
+      <button className="gold" onClick={() => { clearLastOpening(); onDone(); }}>View collection</button>
+    </footer>
+    {reader}
+  </div>;
+
+  return <div ref={scroll} className="opening vault">
+    <header><small>Pack {index + 1} of {packs.length}</small>
+      <h1>The Shattered Crown</h1>
+      {open && <p aria-live="polite">{list.length} of {pack.length} revealed · Select a revealed card to inspect it</p>}
+    </header>
+    {!open ? <button className={tearing ? 'sealed tear' : 'sealed'} aria-label="Break the seal" disabled={tearing} onClick={() => setTearing(true)}>
+      <PackArt width={280} />
+    </button> : <div className="reveal-row">
+      {pack.map((c, k) => {
+        const p = PRINTING_BY_ID[c.printing];
+        return <button type="button" key={k} className={`flip ${shown[k] ? 'shown' : 'unseen'} r-${p.rarity} ${p.kind !== 'base' ? 'special' : ''}`}
+          aria-label={shown[k] ? 'Inspect ' + CARDS[p.cardId].name : 'Reveal card ' + (k + 1)}
+          onClick={() => shown[k] ? read(shown.slice(0,k).filter(Boolean).length) : reveal(k)}>
+          <div className="inner" aria-hidden="true">
+            <div className="face back"><FoilCard printing={c.printing} faceDown width={186} tilt={false}/></div>
+            <div className="face front"><FoilCard printing={c.printing} finish={c.finish} width={186}/></div>
+          </div>
+        </button>;
+      })}
+    </div>}
+    <footer className="controls">
+      {!open ? <button className="gold" disabled={tearing} onClick={() => setTearing(true)}>Open pack</button>
+        : list.length < pack.length ? <button className="gold" onClick={() => reveal()}>Reveal all</button>
+        : index + 1 < packs.length ? <button className="gold" onClick={() => update(fresh(packs, index + 1))}>Next pack</button>
+        : <button className="gold" onClick={results}>See results</button>}
+      {(!open || packs.length > 1) && <button onClick={results}>Skip to results</button>}
+    </footer>
+    {specials.length > 0 && <Spotlight key={specials.length} pull={specials[0]} dismiss={() => setSpecials(queue => queue.slice(1))}/>}
+    {reader}
+  </div>;
 }

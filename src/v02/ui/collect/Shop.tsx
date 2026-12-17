@@ -50,8 +50,7 @@ export const StarstoneGem = () => (
 
 export const PackArt = ({ width = 300 }: { width?: number }) => (
   <div className="packart" style={{ width, height: Math.round(width * 1.57) }}>
-    <img src={`${import.meta.env.BASE_URL}v02/art/crownless/star_3.webp`} alt="" />
-    <div className="pa-title">The Shattered Crown</div>
+    <img src={`${import.meta.env.BASE_URL}v02/shop/info.webp`} alt="" />
     <div className="pa-sub">SET 1 · {PACK_SIZE} CARDS</div>
   </div>
 );

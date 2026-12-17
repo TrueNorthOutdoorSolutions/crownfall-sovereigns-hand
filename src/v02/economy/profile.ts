@@ -51,6 +51,7 @@ export interface Profile {
   decks: SavedDeck[];
   /** Most recent pack opening, so a refresh mid-reveal does not lose it. */
   lastOpening: Pack[] | null;
+  reveal?: { index: number; open: boolean; shown: boolean[]; summary: boolean };
   /** Running record of real-money purchases (simulated in development). */
   purchases: { id: string; stones: number; price: number; at: number; simulated: boolean }[];
   /** The Set 1 starter decks are given free to every player, once. Old profiles only have this flag (Banner + Ember). */
@@ -123,7 +124,7 @@ export function buyPacks(count: number, currency: Currency, seed: number): { pac
   const packs = openBundle(seed, bundle);
   const owned = { ...current.owned };
   for (const pk of packs) for (const c of pk) owned[ownKey(c.printing, c.finish)] = (owned[ownKey(c.printing, c.finish)] ?? 0) + 1;
-  save({ ...current, [currency]: current[currency] - cost, owned, packsOpened: current.packsOpened + bundle.packs, lastOpening: packs });
+  save({ ...current, [currency]: current[currency] - cost, owned, packsOpened: current.packsOpened + bundle.packs, lastOpening: packs, reveal: undefined });
   record(packDelta(packs, currency, currency === 'valor' ? cost : 0));
   return { packs };
 }
@@ -196,7 +197,10 @@ export function saveDeck(deck: SavedDeck) {
   record({ sum: { decks_saved: 1 } });
 }
 export function deleteDeck(id: string) { save({ ...current, decks: current.decks.filter((d) => d.id !== id) }); }
-export function clearLastOpening() { save({ ...current, lastOpening: null }); }
+export function saveReveal(packs: Pack[], reveal: Profile['reveal']) {
+  if (current.lastOpening === packs) save({ ...current, reveal });
+}
+export function clearLastOpening() { save({ ...current, lastOpening: null, reveal: undefined }); }
 /** Achievement and challenge rewards (progress/claim.ts). Valor only: progression never grants Starstones. */
 export function grantValor(n: number) {
   if (!(n > 0)) return;
