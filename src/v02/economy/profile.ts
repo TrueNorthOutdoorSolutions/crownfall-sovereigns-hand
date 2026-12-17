@@ -1,6 +1,7 @@
 // The player's profile: wallet (Valor / Starstones), card collection and saved decks.
 // Stored in localStorage as a development stand-in for a server account (same approach as Crownfall's commerce).
 import { useSyncExternalStore } from 'react';
+import { DEV_TOOLS } from '../devtools';
 import { DECKS, STARTER_DECK_IDS } from '../content/cards';
 import { SET1_PRINTINGS } from '../content/printings';
 import type { Printing, Rarity } from '../content/printings';
@@ -115,6 +116,7 @@ export function copiesOfCard(p: Profile, cardId: string): number {
 
 export type Currency = 'valor' | 'starstones';
 export function buyPacks(count: number, currency: Currency, seed: number): { packs: Pack[] } | { error: string } {
+  if (currency === 'starstones' && !DEV_TOOLS) return { error: 'Starstone packs are unavailable.' };
   const bundle = bundleFor(count);
   const cost = PACK_PRICE[currency] * bundle.packs;
   if (current[currency] < cost) return { error: `Not enough ${currency === 'valor' ? 'Valor' : 'Starstones'}.` };
@@ -182,6 +184,7 @@ export function rewardMatch(won: boolean): { total: number; lines: [string, numb
 }
 
 export function buyStarstones(offerId: string): string | null {
+  if (!DEV_TOOLS) return 'Starstone purchases are unavailable.';
   const o = STARSTONE_OFFERS.find((x) => x.id === offerId);
   if (!o) return 'Unknown offer.';
   save({ ...current, starstones: current.starstones + o.stones, purchases: [...current.purchases, { id: o.id, stones: o.stones, price: o.price, at: Date.now(), simulated: true }] });

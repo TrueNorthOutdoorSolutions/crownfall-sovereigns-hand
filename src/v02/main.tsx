@@ -5,5 +5,6 @@ import './ui/v02.css';
 import './ui/royal.css';
 import './ui/hall.css';
 import './ui/reader.css';
+import './ui/mobile.css';
 
 createRoot(document.getElementById('root')!).render(<React.StrictMode><App /></React.StrictMode>);

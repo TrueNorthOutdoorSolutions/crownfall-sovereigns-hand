@@ -109,9 +109,10 @@ export function Shop({ onBack, onOpened }: { onBack: () => void; onOpened: (pack
                 {(['valor','starstones'] as const).map(currency => {
                   const price = b.packs * PACK_PRICE[currency];
                   const name = currency === 'valor' ? 'Valor' : 'Starstones';
-                  return <button key={currency} className={currency} aria-label={`${b.packs} ${b.packs === 1 ? 'pack' : 'packs'} for ${price.toLocaleString()} ${name}`}
+                  const locked = currency === 'starstones' && !DEV_TOOLS;
+                  return <button disabled={locked} key={currency} className={currency} aria-label={locked ? 'Starstone packs unavailable' : `${b.packs} ${b.packs === 1 ? 'pack' : 'packs'} for ${price.toLocaleString()} ${name}`}
                     onClick={() => { setMsg(''); review({bundle:b, currency}); }}>
-                    {currency === 'valor' ? <ValorGem/> : <StarstoneGem/>}{price.toLocaleString()}
+                    {currency === 'valor' ? <ValorGem/> : <StarstoneGem/>}{locked ? 'Unavailable' : price.toLocaleString()}
                   </button>;
                 })}
               </div>

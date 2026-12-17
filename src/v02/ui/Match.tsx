@@ -60,7 +60,7 @@ function phaseHint(s: GameState): string {
   if (s.phase === 'over') return '';
   const p = actor(s);
   if (p !== ME) return s.pending ? 'Your rival is deciding…' : `Your rival's turn — ${s.phase === 'main' ? 'Main step' : s.phase === 'battle' ? 'Battle' : 'After battle'}.`;
-  if (s.pending) return 'Make a decision in the panel on the right.';
+  if (s.pending) return 'Choose how to respond.';
   if (s.phase === 'main') return 'Main step: play cards from your hand, Ascend one champion if you like, then go to battle.';
   if (s.phase === 'battle') return 'Battle: select one of your ready champions, then choose its target — the rival Crown or a rival champion.';
   return 'After battle: you may Ascend a champion that was here when your turn began (even if it attacked). Then end your turn.';
@@ -200,8 +200,8 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
   // The AI acts whenever it holds the decision, at a pace a person can follow.
   // Test aids: #autoplay = the AI also plays your seat; #autoturns = it plays your turns but leaves blocks,
   // responses, Shardfall and target choices to you.
-  const hash = DEV_TOOLS && typeof location !== 'undefined' ? location.hash : '';
-  const autoplay = !training && (hash.includes('autoplay') || (hash.includes('autoturns') && !game.pending));
+  const autoplay = DEV_TOOLS && !training && typeof location !== 'undefined' &&
+    (location.hash === '#autoplay' || (location.hash === '#autoturns' && !game.pending));
   useEffect(() => {
     const who = actor(game);
     if (!ready || fx || (spot && !spot.mine) || game.phase === 'over' || who === null || (who !== AI && !autoplay)) return;
@@ -262,6 +262,14 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
   const me = game.players[ME];
   const them = game.players[AI];
   const myDecision = actor(game) === ME;
+  const hand = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const row = hand.current;
+    const next = row?.querySelector<HTMLElement>('[data-teach]');
+    if (row && next && row.scrollWidth > row.clientWidth) {
+      row.scrollLeft = next.offsetLeft - (row.clientWidth - next.offsetWidth) / 2;
+    }
+  }, [step, myDecision]);
   const pend = myDecision ? game.pending : null;
   const playability = useMemo(() => handPlayability(game, ME), [game]);
 
@@ -339,6 +347,8 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
   return (
     <div className={training ? 'match training' : 'match'} data-turn={game.active === ME ? "mine" : "rival"} data-guide={myDecision ? expected?.type : undefined}>
       <div className="arena-bg" />
+      <div className="match-scroll">
+      <div className="battlefield">
       {/* ── Rival bar ── */}
       <div className="pbar rival">
         <div className="who"><b>{campaign ? campaign.rivalName : 'Rival · AI'}</b><span>{DECKS[them.deckId].name}</span></div>
@@ -370,7 +380,7 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
         <div className="phase-pill">{game.phase === 'over' ? 'Match over' : `Round ${round(game)} · ${game.active === ME ? 'Your turn' : "Rival's turn"}`}</div>
         <TurnStrip phase={game.phase} />
         <div className="hint">{equipping !== null ? `Attaching ${CARDS[me.hand[equipping]]?.name}: click one of your champions without a Relic (click the card again to cancel).` : cycling ? 'Cycle: click a card in your hand to put it on the bottom of your deck and draw.' : phaseHint(game)}</div>
-        {game.edict ? <button type="button" className="edict-pill" onMouseEnter={() => setInspect({ kind: 'card', id: game.edict!.card })} onMouseLeave={() => setInspect(null)}
+        {game.edict ? <button type="button" className="edict-pill" onClick={() => setViewing({ id: game.edict!.card })} onMouseEnter={() => setInspect({ kind: 'card', id: game.edict!.card })} onMouseLeave={() => setInspect(null)}
           title="The Edict in play applies to both players. A new Edict replaces it."><small>Edict</small>{CARDS[game.edict.card].name}</button>
           : <div className="edict-pill empty" title="No Edict in play. An Edict applies to both players."><small>Edict</small>Shared by both players</div>}
       </div>
@@ -414,7 +424,7 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
           </button>;
         })}</></div>
       {/* ── Hand ── */}
-      <div className="hand">
+      <div className="hand" ref={hand}>
         {me.hand.map((id, i) => {
           const pl = playability[i];
           const choosable = pend?.kind === 'choose' && chooseKeys.has(`h:${i}`);
@@ -434,6 +444,7 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
         })}
       </div>
 
+      </div>
       {/* ── Side panel ── */}
       <aside className="side">
         <div className="side-title"><Crest/> {training ? 'Training' : campaign ? 'Campaign' : 'Play vs AI'}</div>
@@ -456,7 +467,7 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
           {objectiveText(campaign.objective)}
         </section>}
         {coaching && !viewing && pend?.kind !== 'mulligan' && <Guide step={step} selected={!!expected && 'uid' in expected && selected === expected.uid} release={() => setGuided(false)} />}
-        <DecisionPanel game={game} pend={pend} act={act} setInspect={setInspect} />
+        <DecisionPanel expected={expected} game={game} pend={pend} act={act} setInspect={setInspect} />
         {!pend && myTurnFree && (
           <div className="actions">
             {selChamp && selChamp.owner === ME && <SelectedPanel game={game} c={selChamp} act={act} onAttackCrown={attackCrown} onClear={() => setSelected(null)} onView={() => setViewing({ id: selChamp.stack[selChamp.stack.length - 1], live: { might: might(game, selChamp), guard: guard(game, selChamp) } })} />}
@@ -470,6 +481,7 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
         )}
         <LogPanel log={game.log} />
       </aside>
+      </div>
 
       {spot && (
         <div key={spot.key} className={`spotlight ${spot.mine ? 'mine' : 'theirs'}`} aria-live="polite" role="status">
@@ -648,7 +660,7 @@ function SelectedPanel({ game, c, act, onAttackCrown, onClear, onView }: { game:
   );
 }
 
-function DecisionPanel({ game, pend, act, setInspect }: { game: GameState; pend: GameState['pending']; act: (a: Action) => boolean; setInspect: (i: Inspect) => void }) {
+function DecisionPanel({ game, pend, act, setInspect, expected }: { expected?: Action; game: GameState; pend: GameState['pending']; act: (a: Action) => boolean; setInspect: (i: Inspect) => void }) {
   if (!pend || pend.kind === 'mulligan') return null;
   const att = game.combat ? findChampion(game, game.combat.attacker) : null;
   const def = game.combat?.defender != null ? findChampion(game, game.combat.defender) : null;
@@ -669,9 +681,9 @@ function DecisionPanel({ game, pend, act, setInspect }: { game: GameState; pend:
           <small className="forecast-caption">Predictions before responses</small>
           {pend.options.map((uid) => {
             const b = findChampion(game, uid)!;
-            return <button type="button" key={uid} className="opt" onClick={() => act({ type: 'block', uid })}><b>Block with {champLabel(b)}</b><Forecast game={game} attacker={a} defender={b} blocking/></button>;
+            return <button type="button" key={uid} className="opt" data-teach={expected?.type === 'block' && expected.uid === uid || undefined} onClick={() => act({ type: 'block', uid })}><b>Block with {champLabel(b)}</b><Forecast game={game} attacker={a} defender={b} blocking/></button>;
           })}
-          <button type="button" className="opt warn" onClick={() => act({ type: 'block', uid: null })}><b>Don't block</b><span>{`${loss} shard${loss === 1 ? '' : 's'} will break unless you respond.`}</span></button>
+          <button type="button" className="opt warn" data-teach={expected?.type === 'block' && expected.uid === null || undefined} onClick={() => act({ type: 'block', uid: null })}><b>Don't block</b><span>{`${loss} shard${loss === 1 ? '' : 's'} will break unless you respond.`}</span></button>
         </div>
       );
     }
@@ -681,17 +693,17 @@ function DecisionPanel({ game, pend, act, setInspect }: { game: GameState; pend:
           <h3>Respond?</h3>{context}
           {pend.options.map((o) => {
             const id = o.key.startsWith('s:') ? game.players[ME].schemes.find((x) => x.sid === Number(o.key.slice(2)))?.card : game.players[ME].hand[Number(o.key.slice(2))];
-            return <button type="button" key={o.key} className="opt" onMouseEnter={() => id && setInspect({ kind: 'card', id })} onMouseLeave={() => setInspect(null)}
+            return <button type="button" key={o.key} className="opt" data-teach={expected?.type === 'respond' && expected.key === o.key || undefined} onMouseEnter={() => id && setInspect({ kind: 'card', id })} onMouseLeave={() => setInspect(null)}
               onClick={() => act({ type: 'respond', key: o.key })}><b>{o.label}</b><span>{id ? CARDS[id].text : ''}</span></button>;
           })}
-          <button type="button" className="opt" onClick={() => act({ type: 'respond', key: null })}><b>Pass</b><span>Let the fight resolve.</span></button>
+          <button type="button" className="opt" data-teach={expected?.type === 'respond' && expected.key === null || undefined} onClick={() => act({ type: 'respond', key: null })}><b>Pass</b><span>Let the fight resolve.</span></button>
         </div>
       );
     case 'choose':
       return (
         <div className="decision">
           <h3>Choose</h3><p className="ctx">{pend.prompt}</p>
-          {pend.options.map((o) => <button type="button" key={o.key} className="opt" onClick={() => act({ type: 'choose', key: o.key })}><b>{o.label}</b></button>)}
+          {pend.options.map((o) => <button type="button" key={o.key} className="opt" data-teach={expected?.type === 'choose' && expected.key === o.key || undefined} onClick={() => act({ type: 'choose', key: o.key })}><b>{o.label}</b></button>)}
           {pend.optional && <button type="button" className="opt" onClick={() => act({ type: 'choose', key: null })}><b>Skip</b></button>}
           <p className="note">You can also click a highlighted champion or card.</p>
         </div>
@@ -780,7 +792,10 @@ function Results({ game, onRematch, onExit, campaign }: { game: GameState; onRem
   const won = campaign?.done ? campaign.won : game.winner === ME;
   const reason = humanize(game.endReason ?? '');
   const lastMoves = game.log.filter(e => ['attack', 'clash', 'scheme', 'shard', 'ascend'].includes(e.kind) || (e.kind === 'effect' && e.text.includes('(clash)'))).slice(-5);
-  const [reward] = useState(() => (campaign ? null : rewardOnce(game.seed, won)));
+  const [reward, setReward] = useState<ReturnType<typeof rewardMatch> | null>(null);
+  useEffect(() => {
+    if (!campaign) setReward(rewardOnce(game.seed, won));
+  }, [campaign, game.seed, won]);
   return (
     <div className="overlay results">
       <div className={`modal ${won ? 'victory' : 'defeat'}`}>

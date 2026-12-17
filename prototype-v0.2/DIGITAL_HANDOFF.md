@@ -3,7 +3,7 @@
 
 **Recommendation for Jerian.** Run a free, invite-only playtest. Keep paid packs off. The build supports a complete solo match and a campaign, but players can still turn one pack into unlimited Valor. Progress stays in the current browser and can be lost if its data is cleared.
 
-**Build reviewed**  `e122d27` on `codex/guided-first-match` · [Sovereign’s Hand PR #2](https://github.com/TrueNorthOutdoorSolutions/crownfall-sovereigns-hand/pull/2) · [Arena companion PR #1](https://github.com/TrueNorthOutdoorSolutions/crownfall-arena-of-ascension/pull/1)
+**Original review**  `e122d27` on `codex/guided-first-match` · [Sovereign’s Hand PR #2](https://github.com/TrueNorthOutdoorSolutions/crownfall-sovereigns-hand/pull/2) · [Arena companion PR #1](https://github.com/TrueNorthOutdoorSolutions/crownfall-arena-of-ascension/pull/1)
 
 ## Decisions for Jerian
 
@@ -19,7 +19,7 @@ Sizes are relative estimates. Small means a contained change, medium means sever
 | Priority and owner | Work | Acceptance check | Size |
 |---|---|---|---|
 | Before inviting players · Release lead | Review the two pull requests together. Check inherited Set 2 work against Jerian and Claude’s latest branch. Stage both games on a stable host. | Both directions work, refreshing either route works and no developer controls appear. | Medium |
-| Before inviting players · QA | Test real devices, touch input, keyboard, Firefox and Safari. Prioritize narrow screens because the game scales a 1600 × 900 layout. | Players can read a hand, choose a blocker, confirm a purchase with Valor and resume after refresh without clipped controls. | Medium |
+| Before inviting players · QA | Test real devices, touch input, keyboard, Firefox and Safari. Check portrait scrolling, swiping through the hand and rotating during a decision. | Players can read a hand, choose a blocker, confirm a purchase with Valor and resume after refresh without clipped controls. | Medium |
 | Before persistent rewards · Economy designer | Compare current payouts with the trial below, test both salvage paths, then time how long it takes to build a chosen deck. | No guaranteed refund loop. New players can still get desired cards through regular play. | Medium |
 | Before selling anything · Account and payments team | Make the server responsible for balances, collection, receipts, rewards and random pack results. Define recovery, refunds and migration from local saves. | Refresh, duplicate receipts and two-device retries never charge or grant twice. Recovery tested. | Large |
 | Before selling anything · Product and legal | Review prices, platform terms, age and regional requirements, odds disclosures, privacy and support. | Store copy and checkout match actual grants. Approval documented for each intended market. | Medium |
@@ -29,13 +29,19 @@ Sizes are relative estimates. Small means a contained change, medium means sever
 
 ## What players can do
 
-- **Learn and fight.** The guided first match uses the real rules and covers Hold the Gate, attacking, blocking, Ascension and Scheme timing. A successful block prevents all attack damage to the Crown, even if the blocker falls. Other effects can still break shards independently.
+- **Learn and fight.** The guided first match uses the real rules and covers Hold the Gate, attacking, blocking, Ascension and Scheme timing. Breakthrough breaks one shard when an attacker defeats its blocker and survives. If both fall, the attack breaks no shards. Other effects can still break shards independently.
 - **Play solo.** Six starters span two sets. Act I has eight chapters and 128 bouts. Act II and later difficulty unlocks remain future work. The Arena link changes games. It does not synchronize accounts or inventories.
 - **Resume.** One active match can be restored in the same browser and site. Starting another asks before replacing it. Restoring replays saved moves and depends on compatible rules and deck data. An interrupted pack opening can also resume.
 - **Collect.** Set 1 has 248 numbered cards, 52 alternate prints and 20 Masterwork or Omega prints. The Collection and Codex offer a searchable preview of all 266 numbered Set 2 entries. The two Set 2 starters are playable. Final Set 2 art is outside this checkout. Do not infer a completion count from the preview.
 - **Track progress.** The achievement catalogue contains 135 entries including hidden and future goals. Existing ribbon artwork fills missing assignments. The shop shows actual prices, pack odds, remaining balance and a confirmation step. Real-money sales are disabled in the player build.
 
-## Changes in this pass
+## Follow-up based on Claude’s Breakthrough restoration (`2357578`)
+
+The guided match now highlights the expected decision, including declining a block and passing a response. Narrow screens use a scrolling board with a swipeable hand. Landscape phones put controls alongside the board. Check on physical devices before launch.
+
+Player builds exclude both autoplay shortcuts and disable Starstone pack spending. Developer builds can still simulate purchases. Match rewards run after the results screen renders and reuse the receipt for that match in memory. The local profile still needs server protection before taking payments.
+
+## Original review
 
 **Daily and weekly challenges** now show all six objectives together, with a painting tied to each objective, the target, current progress, Valor and local reset time. Rerolling requires confirmation. One free reroll is shared across both groups each day. A weekly replacement now excludes previously discarded objectives, preventing a repeat loop.
 
@@ -56,7 +62,10 @@ The proposed CAD offers work out to roughly $0.75–$0.94 per pack if all Starst
 | TypeScript and production build | Passed |
 | Automated suite | 235 passed across 14 files |
 | Prototype validation | 12,839 passed, 0 failed |
-| Desktop Chromium | Completed the guided match, confirmed five shards remained after blocking, checked six starter selections and traveled to Arena and back |
+| Guided replay in Chromium | Reached Take command with four shards at 360 × 740, 844 × 390 and 1600 × 900. Used the highlighted block, response and target decisions. |
+| Player build | Both URL shortcuts left the player in control. All seven Starstone pack offers were disabled. Checked the Valor confirmation and opening flow. |
+| Development build | Separate fresh profiles received 30 Valor on defeat and 160 on first victory, with no extra grant on return from match review. |
+| Desktop Chromium (earlier build) | Completed the guided match, checked six starter selections and traveled to Arena and back |
 | Challenge checks | Cancelled a reroll, confirmed a weekly replacement, refreshed and verified the daily limit. Opened all eight legend panels. |
 | Reward check | A separate browser profile with simulated progress claimed three tiers across two champions for 200 Valor once. Refresh preserved the balance. |
 | Rotation simulation | 1,400 weekly rerolls across 200 simulated weeks with six distinct objectives after each swap |
