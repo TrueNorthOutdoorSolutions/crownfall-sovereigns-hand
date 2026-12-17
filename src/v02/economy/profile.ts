@@ -43,6 +43,14 @@ export const ownKey = (printing: string, finish: Finish) => `${printing}|${finis
 const PRINT: Record<string, Printing> = Object.fromEntries(SET1_PRINTINGS.map((p) => [p.id, p]));
 
 export interface SavedDeck { id: string; name: string; main: [string, number][]; ascension: string[]; updated: number }
+interface RevealProgress {
+  index: number;
+  open: boolean;
+  shown: boolean[];
+  summary: boolean;
+  paused?: boolean;
+}
+
 export interface Profile {
   v: 1;
   valor: number;
@@ -53,7 +61,8 @@ export interface Profile {
   decks: SavedDeck[];
   /** Most recent pack opening, so a refresh mid-reveal does not lose it. */
   lastOpening: Pack[] | null;
-  reveal?: { index: number; open: boolean; shown: boolean[]; summary: boolean };
+  reveal?: RevealProgress;
+  earlierOpenings?: { packs: Pack[]; progress: RevealProgress }[];
   /** Running record of real-money purchases (simulated in development). */
   purchases: { id: string; stones: number; price: number; at: number; simulated: boolean }[];
   /** The Set 1 starter decks are given free to every player, once. Old profiles only have this flag (Banner + Ember). */
@@ -126,7 +135,12 @@ export function buyPacks(count: number, currency: Currency, seed: number): { pac
   const packs = openBundle(seed, bundle);
   const owned = { ...current.owned };
   for (const pk of packs) for (const c of pk) owned[ownKey(c.printing, c.finish)] = (owned[ownKey(c.printing, c.finish)] ?? 0) + 1;
-  save({ ...current, [currency]: current[currency] - cost, owned, packsOpened: current.packsOpened + bundle.packs, lastOpening: packs, reveal: undefined });
+  // A second purchase must not replace the reveal the player put aside.
+  const earlierOpenings = [...(current.earlierOpenings ?? [])];
+  if (current.lastOpening && current.reveal?.paused) {
+    earlierOpenings.unshift({ packs: current.lastOpening, progress: current.reveal });
+  }
+  save({ ...current, earlierOpenings, [currency]: current[currency] - cost, owned, packsOpened: current.packsOpened + bundle.packs, lastOpening: packs, reveal: undefined });
   record(packDelta(packs, currency, currency === 'valor' ? cost : 0));
   return { packs };
 }
@@ -202,7 +216,10 @@ export function deleteDeck(id: string) { save({ ...current, decks: current.decks
 export function saveReveal(packs: Pack[], reveal: Profile['reveal']) {
   if (current.lastOpening === packs) save({ ...current, reveal });
 }
-export function clearLastOpening() { save({ ...current, lastOpening: null, reveal: undefined }); }
+export function clearLastOpening() {
+  const [next, ...earlierOpenings] = current.earlierOpenings ?? [];
+  save({ ...current, lastOpening: next?.packs ?? null, reveal: next?.progress, earlierOpenings });
+}
 /** Achievement and challenge rewards (progress/claim.ts). Valor only: progression never grants Starstones. */
 export function grantValor(n: number) {
   if (!(n > 0)) return;

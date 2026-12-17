@@ -1,3 +1,4 @@
+import { useConfirm } from './Confirm';
 import { checkpoint, type Resume, type Ticket } from './session';
 import { DEV_TOOLS } from '../devtools';
 import { Crest, Sigil } from './Regalia';
@@ -75,6 +76,7 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
   campaign?: CampaignHooks;
 }) {
   const { decks, seed, training, resume } = ticket;
+  const ask = useConfirm();
   const [game, setGame] = useState<GameState>(() => resume?.game ?? applySetup(newGame({ seed, decks, first: training ? 0 : undefined }), campaign?.setup));
   const moves = useRef(resume?.actions.slice() ?? []);
   const [saved, setSaved] = useState(true);
@@ -192,7 +194,12 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
     }
   }, [game, ready]);
 
-  useEffect(() => { if (!spot) return; const t = setTimeout(() => setSpot(null), spot.mine ? (fast ? 500 : 900) : (fast ? 700 : 1500)); return () => clearTimeout(t); }, [spot, fast]);
+  const spotMs = spot?.mine ? (fast ? 500 : 900) : (fast ? 700 : 1500);
+  useEffect(() => {
+    if (!spot) return;
+    const timer = setTimeout(() => setSpot(null), spotMs);
+    return () => clearTimeout(timer);
+  }, [spot, spotMs]);
   useEffect(() => { if (!banner) return; const t = setTimeout(() => setBanner(null), banner.tone === 'turn' ? 1300 : 2000); return () => clearTimeout(t); }, [banner]);
   useEffect(() => { if (!clash) return; const t = setTimeout(() => setClash(null), fast ? 1400 : 2600); return () => clearTimeout(t); }, [clash, fast]);
   useEffect(() => { if (flashUid === null) return; const t = setTimeout(() => setFlashUid(null), 1600); return () => clearTimeout(t); }, [flashUid]);
@@ -455,7 +462,9 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
           <button type="button" aria-label={fast ? 'Speed: fast' : 'Speed: normal'} title="Toggle game speed" className={`ghost ${fast ? 'on' : ''}`} onClick={() => { setFast(!fast); setSetting('speed', fast ? 'normal' : 'fast'); }}>{fast ? 'Fast' : 'Normal'}</button>
           <button type="button" className="ghost" aria-pressed={settings.muted} onClick={() => setSetting('muted', !settings.muted)}>{settings.muted ? 'Unmute' : 'Mute'}</button>
           <button type="button" className="ghost" title={saved ? 'Resume from the main menu on this device' : 'Storage unavailable'} onClick={() => {
-            if (saved || window.confirm('This match could not be saved. Leave anyway?')) onExit();
+            if (saved) onExit();
+            else ask({ title: 'Leave without saving?', detail: 'This device could not save the match. Leaving will lose your progress.',
+              cancel: 'Keep playing', accept: 'Leave match', proceed: onExit });
           }}>{saved ? 'Save & exit' : 'Exit unsaved'}</button>
         </div>
         {campaign && <section className="bout-goal" aria-label="Bout objective">
@@ -477,7 +486,13 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
               {game.phase === 'main' && <button type="button" className="primary" onClick={() => act({ type: 'toBattle' })}>To battle ⚔</button>}
               {game.phase === 'main' && legalActions(game).some((a) => a.type === 'cycle') && <button type="button" className={`secondary ${cycling ? 'on' : ''}`} onClick={() => setCycling(!cycling)} title="Edict: once per turn, pay 1 Command to put a card from your hand on the bottom of your deck and draw a card.">{cycling ? 'Cancel cycle' : 'Cycle (1)'}</button>}
               {game.phase === 'battle' && <button type="button" className="primary" onClick={() => act({ type: 'endBattle' })}>End battle</button>}
-              <button type="button" className={game.phase === 'after' ? 'primary' : 'secondary'} onClick={() => { if (!coaching && settings.confirmEndTurn && game.phase === 'main' && !window.confirm("You haven't gone to battle this turn. End your turn anyway?")) return; act({ type: 'endTurn' }); }}>End turn</button>
+              <button type="button" className={game.phase === 'after' ? 'primary' : 'secondary'} onClick={() => {
+                const end = () => act({ type: 'endTurn' });
+                if (!coaching && settings.confirmEndTurn && game.phase === 'main') {
+                  ask({ title: 'Skip battle?', detail: 'Ending your turn now gives up your chance to attack this turn.',
+                    cancel: 'Keep playing', accept: 'End turn', proceed: end });
+                } else end();
+              }}>End turn</button>
             </div>
           </div>
         )}
@@ -485,8 +500,8 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
       </aside>
       </div>
 
-      {spot && (
-        <div key={spot.key} className={`spotlight ${spot.mine ? 'mine' : 'theirs'}`} aria-live="polite" role="status">
+      {spot && game.phase !== 'over' && !showRules && !view && (
+        <div key={spot.key} style={{ animationDuration: `${spotMs}ms` }} className={`spotlight ${spot.mine ? 'mine' : 'theirs'}`} aria-live="polite" role="status">
           <div className="sp-label">{spot.label}{spot.id ? `: ${CARDS[spot.id]?.name ?? ''}` : ''}</div>
           {spot.id ? <CardFace id={spot.id} size="lg" /> : <img className="sp-back" src={cardBackUrl} alt="A face-down Scheme" />}
         </div>

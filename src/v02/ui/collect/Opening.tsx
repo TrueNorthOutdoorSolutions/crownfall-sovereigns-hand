@@ -42,11 +42,14 @@ const fresh = (packs: Pack[], index: number) => ({
   index, open: false, shown: packs[index]?.map(() => false) ?? [], summary: false,
 });
 
-export function Opening({ packs, onDone }: { packs: Pack[]; onDone: () => void }) {
+export function Opening({ packs, onLeave }: {
+  packs: Pack[];
+  onLeave: (destination: 'menu' | 'collection' | 'shop') => void;
+}) {
   const [progress, update] = useState(() => {
     const saved = getProfile().reveal;
     return saved && packs[saved.index] && Array.isArray(saved.shown) && saved.shown.length === packs[saved.index].length
-      ? saved : fresh(packs, 0);
+      ? { ...saved, paused: false } : fresh(packs, 0);
   });
   const { index, open, shown, summary } = progress;
   const pack = packs[index];
@@ -75,6 +78,11 @@ export function Opening({ packs, onDone }: { packs: Pack[]; onDone: () => void }
     const next = shown.map((seen, k) => seen || single === undefined || k === single);
     update({ ...progress, shown: next });
     setSpecials(pack.filter((c, k) => next[k] && !shown[k] && isBig(c)));
+  };
+  const leave = (destination: 'menu' | 'collection' | 'shop') => {
+    if (revealing) saveReveal(packs, { ...progress, paused: true });
+    else clearLastOpening();
+    onLeave(destination);
   };
   const results = () => update({ ...progress, summary: true });
   const all = React.useMemo(() => packs.flat(), [packs]);
@@ -107,7 +115,11 @@ export function Opening({ packs, onDone }: { packs: Pack[]; onDone: () => void }
         <span>{page + 1} / {Math.ceil(list.length / 20)}</span>
         <button disabled={(page + 1) * 20 >= list.length} onClick={() => turn(page + 1)}>Next</button>
       </>}
-      <button className="gold" onClick={() => { clearLastOpening(); onDone(); }}>View collection</button>
+      <nav aria-label="After opening">
+        <button onClick={() => leave('menu')}>Home</button>
+        <button className="gold" onClick={() => leave('shop')}>Back to shop</button>
+        <button onClick={() => leave('collection')}>View collection</button>
+      </nav>
     </footer>
     {reader}
   </div>;
@@ -115,7 +127,8 @@ export function Opening({ packs, onDone }: { packs: Pack[]; onDone: () => void }
   return <div ref={scroll} className="opening vault">
     <header><small>Pack {index + 1} of {packs.length}</small>
       <h1>The Shattered Crown</h1>
-      {open && <p aria-live="polite">{list.length} of {pack.length} revealed · Select a revealed card to inspect it</p>}
+      <p aria-live="polite">{open ? `${list.length} of ${pack.length} revealed · Select a revealed card to inspect it`
+        : 'Cards added to your collection. Open now or resume from Home.'}</p>
     </header>
     {!open ? <button className={tearing ? 'sealed tear' : 'sealed'} aria-label="Break the seal" disabled={tearing} onClick={() => setTearing(true)}>
       <PackArt width={280} />
@@ -133,11 +146,12 @@ export function Opening({ packs, onDone }: { packs: Pack[]; onDone: () => void }
       })}
     </div>}
     <footer className="controls">
+      <button onClick={() => leave('menu')}>Home</button>
       {!open ? <button className="gold" disabled={tearing} onClick={() => setTearing(true)}>Open pack</button>
         : list.length < pack.length ? <button className="gold" onClick={() => reveal()}>Reveal all</button>
         : index + 1 < packs.length ? <button className="gold" onClick={() => update(fresh(packs, index + 1))}>Next pack</button>
         : <button className="gold" onClick={results}>See results</button>}
-      {(!open || packs.length > 1) && <button onClick={results}>Skip to results</button>}
+      {(!open || index + 1 < packs.length) && <button onClick={results}>Skip to results</button>}
     </footer>
     {specials.length > 0 && <Spotlight key={specials.length} pull={specials[0]} dismiss={() => setSpecials(queue => queue.slice(1))}/>}
     {reader}

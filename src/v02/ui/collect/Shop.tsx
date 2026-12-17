@@ -98,7 +98,9 @@ export function Shop({ onBack, onOpened }: { onBack: () => void; onOpened: (pack
         </aside>
         <section>
           <div className="market-heading"><div><small>Set 1 &nbsp; / &nbsp; {PACK_SIZE} cards per pack</small><h2>The Shattered Crown</h2></div>
-            <span>Choose a price to review your purchase.</span></div>
+            {profile.lastOpening ? <button className="btn gold" onClick={() => onOpened(profile.lastOpening!)}>
+              Resume packs · {(profile.reveal?.index ?? 0) + 1} / {profile.lastOpening.length}
+            </button> : <span>Choose a price to review your purchase.</span>}</div>
           <div className="offers">
             {BUNDLES.map(b => <article key={b.packs}>
               <h3>{b.packs} {b.packs === 1 ? 'pack' : 'packs'}</h3>

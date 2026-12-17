@@ -1,3 +1,4 @@
+import { useConfirm } from '../Confirm';
 import { Sigil } from '../Regalia';
 import React, { useMemo, useState } from 'react';
 import { CARDS, DECKS, STARTER_DECK_IDS, isChampionCard, isEdictCard } from '../../content/cards';
@@ -21,7 +22,10 @@ const OPPONENTS = STARTER_DECK_IDS.filter((d) => (DECKS[d].set ?? 1) === 1);
 
 export function Decks({ onBack, onPlay }: { onBack: () => void; onPlay: (deckId: string, opponent: string) => void }) {
   const profile = useProfile();
+  const ask = useConfirm();
+  const original = React.useRef<SavedDeck | null>(null);
   const [edit, setEdit] = useState<SavedDeck | null>(null);
+  const openDeck = (deck: SavedDeck) => { original.current = deck; setEdit(deck); };
   const [kind, setKind] = useState<Kind>('champion');
   const [rarity, setRarity] = useState<Rarity | 'all'>('all');
   const [search, setSearch] = useState('');
@@ -50,8 +54,11 @@ export function Decks({ onBack, onPlay }: { onBack: () => void; onPlay: (deckId:
                   <b>{d.name}</b><span className="note">{chk.mainCount}/{DECK_SIZE} cards · {chk.ascCount}/{ASCENSION_MAX} Ascension · {!chk.ok ? `${chk.errors.length} rule problem${chk.errors.length === 1 ? '' : 's'}` : own.ok ? 'ready to play' : 'playtest deck (uses cards you do not own yet)'}</span>
                   <div className="spacer" />
                   <button type="button" className="btn gold" disabled={!chk.ok} onClick={() => onPlay(registerDeck(d), opp)}>Play vs {DECKS[opp].name}</button>
-                  <button type="button" className="btn" onClick={() => setEdit(d)}>Edit</button>
-                  <button type="button" className="btn" onClick={() => { if (confirm(`Delete ${d.name}?`)) deleteDeck(d.id); }}>Delete</button>
+                  <button type="button" className="btn" onClick={() => openDeck(d)}>Edit</button>
+                  <button type="button" className="btn" onClick={() => ask({
+                    title: 'Delete deck?', detail: `Remove “${d.name}” from this device? The cards stay in your collection.`,
+                    cancel: 'Keep deck', accept: 'Delete deck', proceed: () => deleteDeck(d.id),
+                  })}>Delete</button>
                 </div>
               );
             })}
@@ -62,8 +69,8 @@ export function Decks({ onBack, onPlay }: { onBack: () => void; onPlay: (deckId:
           </div>
           <div className="section-h">New deck</div>
           <div className="coll-filters">
-            <button type="button" className="build-from blank" onClick={() => setEdit({ id: newId(), name: 'New deck', main: [], ascension: [], updated: Date.now() })}><Sigil name="decks"/>Empty deck</button>
-            {OPPONENTS.map((o) => <button type="button" key={o} className="build-from" onClick={() => setEdit(fromStarter(o, newId()))}>
+            <button type="button" className="build-from blank" onClick={() => openDeck({ id: newId(), name: 'New deck', main: [], ascension: [], updated: Date.now() })}><Sigil name="decks"/>Empty deck</button>
+            {OPPONENTS.map((o) => <button type="button" key={o} className="build-from" onClick={() => openDeck(fromStarter(o, newId()))}>
                 <img alt="" src={portraitImage(DECKS[o].main.find(([id]) => isChampionCard(CARDS[id]))?.[0] ?? '')}/>
                 <span>Start from<b>{DECKS[o].name}</b></span>
               </button>)}
@@ -91,7 +98,11 @@ export function Decks({ onBack, onPlay }: { onBack: () => void; onPlay: (deckId:
   return (
     <div className="screen hall hall-decks">
       <div className="screen-top">
-        <button type="button" className="btn" onClick={() => setEdit(null)}>← Decks</button>
+        <button type="button" className="btn" onClick={() => {
+          if (JSON.stringify(edit) === JSON.stringify(original.current)) setEdit(null);
+          else ask({ title: 'Discard changes?', detail: `Your changes to “${edit.name}” have not been saved.`,
+            cancel: 'Keep editing', accept: 'Discard changes', proceed: () => setEdit(null) });
+        }}>← Decks</button>
         <input className="deckname" value={edit.name} onChange={(e) => setEdit({ ...edit, name: e.target.value })} aria-label="Deck name" maxLength={40} />
         <div className="spacer" />
         <label className="note" style={{ display: 'flex', gap: 6, alignItems: 'center' }} title="Build with every Set 1 card, owned or not, for playtesting">

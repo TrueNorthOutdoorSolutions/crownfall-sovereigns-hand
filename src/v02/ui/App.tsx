@@ -1,3 +1,4 @@
+import { Confirmations, useConfirm } from './Confirm';
 import { Crest, Sigil, Wordmark } from './Regalia';
 import { useSoundtrack } from './audio';
 import { setSetting, useSettings } from '../settings';
@@ -29,7 +30,7 @@ import { Settings } from './settings/Settings';
 
 const W = 1600, H = 900;
 
-/** Fixed 1600×900 stage scaled to fit the window, so the battlefield layout never breaks. */
+/** Scale the desktop mat. Small screens switch to the scrolling layout in mobile.css. */
 function Stage({ children }: { children: React.ReactNode }) {
   const [scale, setScale] = useState(1);
   useEffect(() => {
@@ -46,13 +47,22 @@ const SETS: [number, string][] = [[1, 'Set 1 · The Shattered Crown'], [2, 'Set 
 const newSeed = () => (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0; // UI only: the engine itself never reads the clock
 
 export function App() {
+  return <Confirmations><Game /></Confirmations>;
+}
+
+function Game() {
+  const ask = useConfirm();
   const [match, setMatch] = useState<(Ticket & { resume?: Resume }) | null>(null);
   const [saved, setSaved] = useState(loadMatch);
   const [welcome, setWelcome] = useState(() => !saved && offerTraining());
   const begin = (ticket: Ticket) => {
-    if (saved && !window.confirm('Start a new match? This replaces your saved match on this device.')) return;
-    setSaved(null);
-    setMatch(ticket);
+    const start = () => { setSaved(null); setMatch(ticket); };
+    if (!saved) return start();
+    ask({
+      title: 'Replace saved match?',
+      detail: `Starting a new match will replace your round ${round(saved.resume.game)} save against ${saved.bout?.bout.rival ?? DECKS[saved.decks[1]].name}.`,
+      accept: 'Start new match', cancel: 'Keep save', proceed: start,
+    });
   };
   const [mine, setMine] = useState<DeckId>('banner');
   const [hovered, hover] = useState<DeckId | null>(null);
@@ -64,7 +74,8 @@ export function App() {
   const achBadge = useAchievementBadge();
   const chBadge = useChallengeBadge();
   // A pack opening interrupted by a refresh resumes where it left off.
-  const [opening, setOpening] = useState<Pack[] | null>(() => getProfile().lastOpening);
+  const { lastOpening, reveal } = getProfile();
+  const [opening, setOpening] = useState<Pack[] | null>(() => reveal?.paused ? null : lastOpening);
   // The AI plays another starter deck of the same set: its partner first (Banner/Ember, Iron/Veil, Vault/Brood),
   // and "Change rival" steps through the rest.
   const rivalsOf = (d: DeckId): DeckId[] => {
@@ -88,7 +99,7 @@ export function App() {
         <Match ticket={match} finishTraining={screen => { setMatch(null); setScreen(screen); }} key={match.seed} onExit={() => {
           const pending = loadMatch();
           setSaved(pending);
-          if (pending || match.training) setScreen('menu');
+          if (pending || !match.bout) setScreen('menu');
           setMatch(null);
         }}
           campaign={match.bout ? {
@@ -106,7 +117,7 @@ export function App() {
     const star = (CARDS[fxPreview] as { star?: number }).star ?? 2;
     return <Stage><div className="menu"><div className="arena-bg menu-bg" /><AscendFx m={{ key: 1, cardId: fxPreview, star, mine: true }} fast={false} hold onDone={() => { location.hash = ''; location.reload(); }} /></div></Stage>;
   }
-  if (opening) return <Stage><Opening packs={opening} onDone={() => { setOpening(null); setScreen('collection'); }} /></Stage>;
+  if (opening) return <Stage><Opening packs={opening} onLeave={destination => { setOpening(null); setScreen(destination); }} /></Stage>;
   if (screen === 'shop') return <Stage><Shop onBack={() => setScreen('menu')} onOpened={setOpening} /></Stage>;
   if (screen === 'collection') return <Stage><Collection onBack={() => setScreen('menu')} /></Stage>;
   if (screen === 'campaign') return <Stage><Campaign onBack={() => setScreen('menu')} onStart={(b) => begin({ decks: [b.playerDeck, b.bout.crowning ? b.bout.crowning[b.difficulty].deck : b.bout.deck], seed: newSeed(), bout: b })} /></Stage>;
@@ -159,6 +170,9 @@ export function App() {
             <h1><Wordmark/></h1>
             <button className="royal-action" aria-label="Play vs AI — Play Battle" onClick={() => setScreen('arena')}><Sigil name="battle"/> Play vs AI <Sigil name="next"/></button>
             <button className="court-secondary" onClick={() => setScreen('campaign')}><Sigil name="codex"/> Campaign</button>
+            {lastOpening && <button className="resume-packs" onClick={() => setOpening(lastOpening)}>
+              <Sigil name="shop"/> Resume packs <span>{(reveal?.index ?? 0) + 1} / {lastOpening.length}</span>
+            </button>}
             <button className="court-link init-replay" onClick={() => setWelcome(true)}>Guided match <span>›</span></button>
           </section>
           <aside className="court-cast" aria-label="Featured champions">

@@ -3,4 +3,5 @@
  * off in production builds unless built with VITE_DEV_TOOLS=true (internal test builds). Players never see the
  * Developer section of Settings.
  */
-export const DEV_TOOLS: boolean = import.meta.env.DEV || import.meta.env.VITE_DEV_TOOLS === 'true';
+export const DEV_TOOLS: boolean = typeof import.meta.env !== 'undefined' &&
+  (import.meta.env.DEV || import.meta.env.VITE_DEV_TOOLS === 'true');

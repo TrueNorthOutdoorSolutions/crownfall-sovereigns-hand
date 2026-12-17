@@ -1,14 +1,14 @@
 # Crownfall · Sovereign’s Hand
 ## Digital build handoff
 
-**Recommendation for Jerian.** Run a free, invite-only playtest. Keep paid packs off. The build supports a complete solo match and a campaign, but players can still turn one pack into unlimited Valor. Progress stays in the current browser and can be lost if its data is cleared.
+**Recommendation for Jerian.** Run a free, invite-only playtest. Keep paid packs off. The build supports a complete solo match and a campaign. The approved salvage update removes the guaranteed refund loop. Progress stays in the current browser and can be lost if its data is cleared.
 
 **Original review**  `e122d27` on `codex/guided-first-match` · [Sovereign’s Hand PR #2](https://github.com/TrueNorthOutdoorSolutions/crownfall-sovereigns-hand/pull/2) · [Arena companion PR #1](https://github.com/TrueNorthOutdoorSolutions/crownfall-arena-of-ascension/pull/1)
 
 ## Decisions for Jerian
 
 1. **Release scope.** I recommend advertising the first test as solo play with Set 1 collecting and a Set 2 preview. Avoid promising online duels, shared accounts or Set 2 packs.
-2. **Economy.** Approve or revise an isolated trial of lower salvage payouts. Current player balances, prices and salvage rates are unchanged. Do not reset anyone's collection as part of a trial.
+2. **Economy.** Measure how long it takes a new player to build a chosen deck using the approved salvage rates.
 3. **Art and canon.** Choose the next approved Set 2 batch for digital export. Confirm proposed titles, lore and ability names before featuring them in marketing. The in-game preview labels temporary imagery.
 4. **Success criteria.** The design goal is a readable 15–20 minute match. Ask first-time players to explain why their Crown broke, how to block and how to spring a Scheme. Record time to finish, points of confusion and whether they want a rematch.
 
@@ -20,7 +20,7 @@ Sizes are relative estimates. Small means a contained change, medium means sever
 |---|---|---|---|
 | Before inviting players · Release lead | Review the two pull requests together. Check inherited Set 2 work against Jerian and Claude’s latest branch. Stage both games on a stable host. | Both directions work, refreshing either route works and no developer controls appear. | Medium |
 | Before inviting players · QA | Test real devices, touch input, keyboard, Firefox and Safari. Check portrait scrolling, swiping through the hand and rotating during a decision. | Players can read a hand, choose a blocker, confirm a purchase with Valor and resume after refresh without clipped controls. | Medium |
-| Before persistent rewards · Economy designer | Compare current payouts with the trial below, test both salvage paths, then time how long it takes to build a chosen deck. | No guaranteed refund loop. New players can still get desired cards through regular play. | Medium |
+| Before persistent rewards · Economy designer | Test both salvage paths and time how long it takes to build a chosen deck. | No guaranteed refund loop. New players can still get desired cards through regular play. | Medium |
 | Before selling anything · Account and payments team | Make the server responsible for balances, collection, receipts, rewards and random pack results. Define recovery, refunds and migration from local saves. | Refresh, duplicate receipts and two-device retries never charge or grant twice. Recovery tested. | Large |
 | Before selling anything · Product and legal | Review prices, platform terms, age and regional requirements, odds disclosures, privacy and support. | Store copy and checkout match actual grants. Approval documented for each intended market. | Medium |
 | Before Set 2 packs · Jerian and Claude | Finish and approve art, reconcile the approved files with numbers 001–266 and resolve draft canon. | Approved export manifest, image files and card list agree. No temporary portraits in final printings. | Large |
@@ -41,6 +41,10 @@ The guided match now highlights the expected decision, including declining a blo
 
 Player builds exclude both autoplay shortcuts and disable Starstone pack spending. Developer builds can still simulate purchases. Match rewards run after the results screen renders and reuse the receipt for that match in memory. The local profile still needs server protection before taking payments.
 
+## Pack navigation and saves
+
+A purchase adds the cards immediately. Home pauses an unfinished opening. Resume packs on Home or in the shop restores the same cards and revealed positions. If the player buys another bundle, finishing it restores the earlier opening for later. From results, players can return Home, buy another pack in the shop or inspect their collection. Progress is local to that browser.
+
 ## Original review
 
 **Daily and weekly challenges** now show all six objectives together, with a painting tied to each objective, the target, current progress, Valor and local reset time. Rerolling requires confirmation. One free reroll is shared across both groups each day. A weekly replacement now excludes previously discarded objectives, preventing a repeat loop.
@@ -49,11 +53,9 @@ Player builds exclude both autoplay shortcuts and disable Starstone pack spendin
 
 ## Why paid packs must wait
 
-A pack costs **150 Valor**. Five Commons return 50, three Uncommons return 75 and even the least valuable foil returns 30. Selling those nine cards individually returns at least **155 Valor** while the player keeps the Hero slot. Bulk salvage has different limits and excludes foils.
+Claude’s approved salvage update (`4f0c7fd`) sets the base returns at 2, 4, 10, 25 and 60 Valor, from Common through Mythic. In a run of `scripts/v02-economy.ts` over 350,000 packs, selling every eligible card individually returned an average of 73.90 Valor for single packs and 99.53 per pack in the 250-pack bundle. Each pack costs 150 Valor. Some packs still return the full cost or more. Bulk salvage excludes foils and keeps copies for deck building.
 
-In a prior simulation of 350,000 packs across seven bundle sizes, every pack could repay its own cost. A single-pack purchase returned about **440 Valor** on average when all eligible cards were salvaged. A proposed trial dividing each individual payout by ten and rounding down averaged **42 Valor** for a single pack and about **58** per pack at the largest bundle size. This is a simulation, not a live rate change.
-
-The proposed CAD offers work out to roughly $0.75–$0.94 per pack if all Starstones are spent. Four offers leave five Starstones after buying whole packs. No sales, fees, demand or retention data demonstrate profitability. See [the economy review](https://github.com/TrueNorthOutdoorSolutions/crownfall-sovereigns-hand/blob/e122d27/prototype-v0.2/SHOP_REVIEW.md) for the full table. The 10-pack guarantee accepts a special printing even when its rarity is below Epic.
+The proposed CAD offers work out to roughly $0.75–$0.94 per pack if all Starstones are spent. Four offers leave five Starstones after buying whole packs. No sales, fees, demand or retention data demonstrate profitability. The original tables in [the economy review](SHOP_REVIEW.md) predate the salvage update. The 10-pack guarantee accepts a special printing even when its rarity is below Epic.
 
 ## Verification and limits
 

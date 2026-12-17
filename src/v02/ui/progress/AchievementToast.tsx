@@ -28,7 +28,16 @@ export function AchievementToast({ ms = 3800 }: { ms?: number }) {
   useEffect(() => { initSeen(); }, []);
   const popups = useSettings().achievementPopups;
   const hold = useHeld();
-  const first = useMemo(() => (progress.seenInit ? evaluate(progress.stats, profile, { seen: progress.seen }).newly[0] ?? null : null), [progress, profile]);
+  const first = useMemo(() => {
+    if (!progress.seenInit) return null;
+    const { newly } = evaluate(progress.stats, profile, { seen: progress.seen });
+    // Going Home mid-pack must not reveal an unseen foil or rare printing.
+    const paused = profile.reveal?.paused || profile.earlierOpenings?.length;
+    return newly.find(({ id }) => {
+      const category = ACHIEVEMENT_BY_ID[id]?.category;
+      return !paused || (category !== 'collection' && category !== 'packs');
+    }) ?? null;
+  }, [progress, profile]);
   useEffect(() => {
     if (!first || hold) return;
     if (!popups) { markSeen([first]); return; }

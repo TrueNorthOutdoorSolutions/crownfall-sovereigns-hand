@@ -75,3 +75,17 @@
   .stage .haul:has(+ .pg-toast) .foilcard { width:min(16vw,19dvh)!important }
   .stage:has(.haul) .pg-toast { width:450px }
 }
+
+
+.haul footer nav { flex-wrap:wrap }
+@media(max-width:620px) {
+  .stage .vault footer,.stage .vault footer nav { gap:8px }
+  .stage .vault footer button { min-width:0; padding:11px 9px; font-size:15px }
+  .stage .vault footer .gold { min-width:0 }
+  .stage .haul footer nav { flex-basis:100% }
+  .stage .vault small::before,.stage .vault small::after { width:38px }
+  .stage .vault .sealed { zoom:.76 }
+}
+@media(max-width:365px) {
+  .stage .vault footer button { font-size:14px; padding-inline:6px }
+}
