@@ -56,6 +56,9 @@ export function Settings({ onBack }: { onBack: () => void }) {
                 <input type="range" min="0" max="100" value={s[key]} disabled={s.muted} onChange={e => setSetting(key, Number(e.target.value))}/>
                 <output>{s[key]}%</output>
               </label>)}
+              <Row label="Card voices" help="Applies to both sides during matches. Hidden Schemes stay silent.">
+                <Choice<S['cardVoices']> value={s.cardVoices} options={[['all', 'All'], ['champions', 'Champions'], ['off', 'Off']]} onChange={v => setSetting('cardVoices', v)} />
+              </Row>
               <button className="btn" disabled={s.muted || !s.voice} onClick={() => announce('match.welcome.03', true)}>Hear announcer</button>
             </Section>
           </div>

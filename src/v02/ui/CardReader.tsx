@@ -1,4 +1,5 @@
 import { createPortal } from 'react-dom';
+import { VoicePreview } from './VoicePreview';
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { CARDS, isChampionCard, isSpellCard } from '../content/cards';
 import { CardFace, GLOSSARY, RulesText } from './cardview';
@@ -70,6 +71,7 @@ export function CardReader({ id, artwork, live, browse, onClose, closeLabel, chi
           <div ref={body} tabIndex={0} className="reader-body" aria-live="polite">
             <small>Set {c.set ?? 1} · {kind} {unit && '★'.repeat(c.star)}</small>
             <h2>{c.name}</h2>
+            <VoicePreview ids={[id]}/>
             {unit && c.family === 'champion' && <p className="reader-title">{c.title}</p>}
             <div className="reader-stats">
               {c.kind !== 'token' && <span>{c.kind === 'scheme' ? 'Spring' : c.kind === 'ascension' ? 'Ascend' : 'Cost'} <b>{c.cost}</b></span>}

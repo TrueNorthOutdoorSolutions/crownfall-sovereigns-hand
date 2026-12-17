@@ -1,0 +1,14 @@
+.voice-samples { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:10px 0 }
+.voice-samples small { color:#b1c6ce; font:500 15px var(--ui) }
+.voice-samples button,.reader .voice-samples button {
+  display:inline-flex; align-items:center; justify-content:center; gap:7px;
+  min-height:36px; padding:6px 12px; border:1px solid #bd9d626e; border-radius:5px;
+  background:linear-gradient(#163343,#091d29); font:600 16px var(--ui); color:#e4ebeb;
+  cursor:pointer; transition:border-color .15s,background .15s
+}
+.voice-samples button svg { color:#ffda8d; width:11px; height:11px; flex:none }
+.voice-samples button:is(:hover,:focus-visible),.voice-samples button[aria-pressed=true],
+.reader .voice-samples button[aria-pressed=true] { border-color:#77e9cf; color:#b8fff1; background:#114342 }
+@media (max-width:650px) {
+  .voice-samples button,.reader .voice-samples button { padding:7px; gap:4px; min-height:40px; font-size:14px }
+}

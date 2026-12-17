@@ -1,5 +1,4 @@
-import { championVoice, hasVoice, stopVoice } from '../audio';
-import { useSettings } from '../../settings';
+import { VoicePreview } from '../VoicePreview';
 import { useProgress } from '../../progress/stats';
 import { SetPreview } from '../collect/SetPreview';
 import { Sigil } from '../Regalia';
@@ -112,8 +111,6 @@ function ChampionGrid({ onPick }: { onPick: (id: string) => void }) {
 function ChampionPage({ id }: { id: string }) {
   const c = CHAMPIONS.find((x) => x.id === id)!;
   const record = useMastery()(id);
-  const settings = useSettings();
-  useEffect(() => stopVoice, [id]);
   const [lore, setLore] = useState<string | null>(null);
   useEffect(() => {
     let live = true;
@@ -128,8 +125,7 @@ function ChampionPage({ id }: { id: string }) {
         <span className="cx-portrait big" style={{ backgroundImage: `url(${portraitImage(c.id + '-3') ?? artUrl(c.id, 3)})` }} />
         <div>
           <h3>{c.s1.name}</h3><div className="cx-title">{c.s1.title}</div>
-          {hasVoice(id) && <button className="btn cx-hear" disabled={settings.muted || !settings.voice}
-            onClick={() => championVoice(id, false, true)}>{settings.muted || !settings.voice ? 'Voices muted' : '▶ Hear entrance'}</button>}
+          <VoicePreview ids={ids(c.s1)}/>
           <div className="cx-tags">
             <span>Tier {ROMAN[c.s1.tier]}</span>
             {c.s1.origins.map((o) => <span key={o} className="origin">{nice(o)}</span>)}

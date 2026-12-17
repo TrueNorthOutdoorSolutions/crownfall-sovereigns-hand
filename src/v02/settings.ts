@@ -6,6 +6,7 @@ export interface Settings {
   music: number;
   effects: number;
   voice: number;
+  cardVoices: 'all' | 'champions' | 'off';
   /** Starting speed of AI turns and battle animations (the in-match Speed button still toggles it). */
   speed: 'normal' | 'fast';
   /** ★★ Ascension / ★★★ Awakening celebrations. */
@@ -18,7 +19,7 @@ export interface Settings {
   confirmEndTurn: boolean;
 }
 
-export const DEFAULT_SETTINGS: Settings = { muted: false, music: 20, effects: 45, voice: 80, speed: 'normal', celebrations: 'full', reduceMotion: false, achievementPopups: true, confirmEndTurn: false };
+export const DEFAULT_SETTINGS: Settings = { muted: false, music: 20, effects: 45, voice: 80, cardVoices: 'all', speed: 'normal', celebrations: 'full', reduceMotion: false, achievementPopups: true, confirmEndTurn: false };
 export const SETTINGS_KEY = 'sovereigns-hand-settings-v1';
 
 let current: Settings = load();

@@ -1,5 +1,6 @@
 import { SetPreview } from './SetPreview';
 import { Sigil } from '../Regalia';
+import { VoicePreview } from '../VoicePreview';
 import React, { useEffect, useMemo, useState } from 'react';
 import { CARDS, isChampionCard, isEdictCard } from '../../content/cards';
 import type { Printing, Rarity } from '../../content/printings';
@@ -82,6 +83,7 @@ export function Collection({ onBack }: { onBack: () => void }) {
             <FoilCard printing={open.id} finish={(['rainbow', 'prismatic', 'gilded', 'holo'] as Finish[]).find((f) => owned(open, f) > 0) ?? 'normal'} width={380} />
             <div className="info">
               <h3>{CARDS[open.cardId].name}</h3>
+              <VoicePreview ids={[open.cardId]}/>
               <div className="note">{open.no}{open.kind === 'base' ? '/248' : ''} · {RARITY_NAMES[open.rarity]}{open.kind === 'alt' ? ' · Alternate Art' : open.kind === 'masterwork' ? ' · Masterwork' : open.kind === 'omega' ? ' · Omega Masterwork' : ''}</div>
               {open.kind !== 'base' && <div className="finishes">
                 {FINISHES.filter((f) => (open.kind === 'masterwork' || open.kind === 'omega' ? f === 'gilded' : true)).map((f) => (

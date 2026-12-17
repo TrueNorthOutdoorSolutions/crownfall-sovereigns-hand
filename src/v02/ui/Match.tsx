@@ -19,7 +19,8 @@ import { eventText, ReviewButton } from './MatchReview';
 import { humanize } from './text';
 import { Clash, clashView } from './Clash';
 import { sound } from './effects';
-import { championVoice, announce, stopVoice, useBattleTempo } from './audio';
+import { publicCues } from './cardAudio';
+import { speakCard, announce, stopVoice, useBattleTempo } from './audio';
 import { AscendFx } from './AscendFx';
 import { cardBackUrl, portraitImage } from './cardart';
 import { getSettings, setSetting, useSettings } from '../settings';
@@ -212,14 +213,7 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
         (might(game, unit) > might(previousField, before) || guard(game, unit) > guard(previousField, before));
     }))) sound('rally');
     else if (play) sound(!play.card || CARDS[play.card]?.kind === 'scheme' ? 'scheme' : 'play');
-    const deployed = play?.card && CARDS[play.card];
-    if (play && deployed && isChampionCard(deployed) && play.kind === 'play' && game.phase !== 'over') {
-      const key = 'arrival.' + play.player + '.' + deployed.canonId;
-      if (!heard.current.has(key)) {
-        championVoice(deployed.canonId);
-        heard.current.add(key);
-      }
-    }
+    for (const id of publicCues(previousField, game, fresh)) speakCard(id);
     if (play && getSettings().celebrations !== 'off') {
       const mine = play.player === ME;
       const verb = /springs/.test(play.text) ? 'springs' : /proclaims/.test(play.text) ? 'proclaims' : /deploys/.test(play.text) ? 'deploys'
@@ -241,8 +235,6 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
       if (champ) {
         setFlashUid(champ.uid);
         const f = champ.stack[champ.stack.length - 1];
-        if (champ.owner === ME && champion(f).star === 3 && game.phase !== 'over') announce('champion.three_star.01', true);
-        else if (champion(f).star === 2 && game.phase !== 'over') championVoice(champion(f).canonId, true);
         if (getSettings().celebrations !== 'off') setFx({ key: asc.n, cardId: f, star: champion(f).star, mine: champ.owner === ME });
       }
     }

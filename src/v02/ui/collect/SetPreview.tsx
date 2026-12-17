@@ -1,3 +1,4 @@
+import { VoicePreview } from '../VoicePreview';
 import React, { useState } from 'react';
 import { CARDS, isChampionCard, type Card } from '../../content/cards';
 import { portraitImage } from '../cardart';
@@ -65,6 +66,7 @@ function Detail({ c }: { c: Card }) {
     <section>
       <small>{family(c)} · {c.rarity} {unit && c.family === 'champion' && '★'.repeat(c.star)}</small>
       <h2>{c.name}</h2>
+      <VoicePreview ids={[c.id]}/>
       {unit && c.family === 'champion' && <div>{c.title} · {traits(c).join(' · ')}</div>}
       <div className="archive-values">
         <b>{c.kind === 'ascension' ? 'Ascend' : 'Cost'} {c.cost}</b>

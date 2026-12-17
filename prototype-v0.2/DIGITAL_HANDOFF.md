@@ -46,12 +46,12 @@ Player builds exclude both autoplay shortcuts and disable Starstone pack spendin
 - The shop separates the painted mask from the contents and cost. Player builds show Valor offers only. The Starstone notice, odds and review step remain.
 - Origins & Classes uses both set lists. Set 2 uses Set 1 portraits for now. New trait icons come from Arena’s public/assets/traits. A generic class symbol stands in where no matching icon exists.
 - The battlefield compares live Might and Guard with the printed form. Upright badges show net changes, including stacked effects. Attack motion and the bonus glow respect reduced motion. The battle log highlights Might, Guard and Command gains.
-- Both players can trigger entrance and two-star audio. Each side gets one entrance per champion per match session. The newest queued line expires after 1.6 seconds to avoid late dialogue. See [Champion voice sessions](CHAMPION_VOICES.md) for the proposed script and coverage.
+- Both sides use the full [card voice roster](CHAMPION_VOICES.md). All 526 entries map to 361 clips. The new clips are synthetic auditions. The existing seven Arena takes play in their original slots. The newest two pending callouts may wait briefly behind dialogue. Champions take priority over card names.
 
 ## Combat, sound and mastery
 
 - The two faces on a clash come from the field before resolution. The outcomes come from the engine report. The block forecast is a prediction before responses. A new block choice clears the earlier clash. Portrait phones scroll to the response panel and use a compact card announcement during decisions.
-- The seven ACT01 clips in public/v02/audio are from Arena’s public/audio/campaign/default/en. Kael, Rowan, Aurelia and General Varr have first-deployment lines. Kael, Rowan and Varr also have two-star lines. The announcer covers three stars. Dialogue can be skipped when another voice is speaking. Listen on device before approving the mix. The existing track speeds up as shards run low. Sound effects are synthesized locally.
+- Listen on device before approving the mix. The existing track speeds up as shards run low. Sound effects are synthesized locally.
 - Codex mastery is cosmetic. Deploy, win with the champion and reach three stars across completed matches. The Unmastered filter uses existing local records. Edition completion uses the entire edition, independent of search and rarity filters. Neither badge grants currency.
 - Browser checks covered the guided match to victory at 1600 × 900 and 390 × 844, opening a campaign bout, saved-game return through Arena, settings persistence, audio decoding and mute. The phone switched to landscape for Arena. Arena’s external Google Fonts request failed certificate validation in the test environment. Verify on the production host and check fallback type. The pack check covered a suspended opening, inspection and the collection exit.
 
