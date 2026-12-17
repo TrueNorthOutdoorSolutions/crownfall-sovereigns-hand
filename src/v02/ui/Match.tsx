@@ -73,6 +73,20 @@ function phaseHint(s: GameState): string {
 }
 
 export interface CampaignHooks { setup?: BoutSetup; objective: Objective; rivalName: string; onResult: (won: boolean) => void }
+// Stay upright when the underlying card turns sideways. Always show the
+// difference from the printed form, including auras and temporary effects.
+function FieldBonus({ game, unit }: { game: GameState; unit: ChampionInPlay }) {
+  const card = top(unit);
+  const attack = might(game, unit) - card.might;
+  const defense = guard(game, unit) - card.guard;
+  if (!attack && !defense) return null;
+  const label = (value: number, stat: string) =>
+    <span className={value < 0 ? 'penalty' : ''}>{value > 0 ? '+' : '−'}{Math.abs(value)} {stat}</span>;
+  return <div key={attack + '/' + defense} className="field-bonus" role="status">
+    {!!attack && label(attack, 'Might')}{!!defense && label(defense, 'Guard')}
+  </div>;
+}
+
 export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
   ticket: Ticket & { resume?: Resume };
   finishTraining: (screen: 'arena' | 'collection') => void;
@@ -153,6 +167,12 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
   const [showRules, setShowRules] = useState(false);
   const [view, setView] = useState<null | 'myFallen' | 'aiFallen' | 'myAsc'>(null);
   const [clash, setClash] = useState<ReturnType<typeof clashView> | null>(null);
+  const [strike, setStrike] = useState<number | null>(null);
+  useEffect(() => {
+    if (strike === null) return;
+    const timeout = setTimeout(() => setStrike(null), 480);
+    return () => clearTimeout(timeout);
+  }, [strike]);
   const previous = useRef(game);
   useBattleTempo(Math.min(...game.players.map(p => p.crown.length)), game.phase === 'over');
   const [banner, setBanner] = useState<{ key: number; text: string; tone: 'ascend' | 'shard' | 'turn' | 'scheme' } | null>(null);
@@ -173,6 +193,8 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
     const fresh = game.log.filter((e) => e.n > lastLog.current);
     lastLog.current = game.log.length;
     const previousField = previous.current;
+    const move = moves.current[moves.current.length - 1];
+    if (move?.type === 'attack' && fresh.some(e => e.kind === 'attack')) setStrike(move.uid);
     const report = game.lastClash;
     const hit = report && fresh.find(e => e.n === report.n);
     if (hit && report) setClash(clashView(report, previousField, hit.player === ME));
@@ -184,10 +206,15 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
     if (fresh.some(e => e.kind === 'shard')) sound('shard');
     else if (hit && report) sound(report.blocked ? 'block' : 'strike');
     else if (fresh.some(e => e.kind === 'ascend')) sound('ascend');
+    else if (fresh.length && game.players.some(p => p.field.some(unit => {
+      const before = findChampion(previousField, unit.uid);
+      return before && top(before).id === top(unit).id &&
+        (might(game, unit) > might(previousField, before) || guard(game, unit) > guard(previousField, before));
+    }))) sound('rally');
     else if (play) sound(!play.card || CARDS[play.card]?.kind === 'scheme' ? 'scheme' : 'play');
     const deployed = play?.card && CARDS[play.card];
-    if (play?.player === ME && deployed && isChampionCard(deployed) && play.kind === 'play' && game.phase !== 'over') {
-      const key = 'arrival.' + deployed.canonId;
+    if (play && deployed && isChampionCard(deployed) && play.kind === 'play' && game.phase !== 'over') {
+      const key = 'arrival.' + play.player + '.' + deployed.canonId;
       if (!heard.current.has(key)) {
         championVoice(deployed.canonId);
         heard.current.add(key);
@@ -215,7 +242,7 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
         setFlashUid(champ.uid);
         const f = champ.stack[champ.stack.length - 1];
         if (champ.owner === ME && champion(f).star === 3 && game.phase !== 'over') announce('champion.three_star.01', true);
-        else if (champ.owner === ME && game.phase !== 'over') championVoice(champion(f).canonId, true);
+        else if (champion(f).star === 2 && game.phase !== 'over') championVoice(champion(f).canonId, true);
         if (getSettings().celebrations !== 'off') setFx({ key: asc.n, cardId: f, star: champion(f).star, mine: champ.owner === ME });
       }
     }
@@ -391,7 +418,7 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
   const canAttackSel = selChamp && game.phase === 'battle' && selChamp.owner === ME && canAttack(game, selChamp);
 
   return (
-    <div className={training ? 'match training' : 'match'} data-turn={game.active === ME ? "mine" : "rival"} data-guide={myDecision ? expected?.type : undefined}>
+    <div className={training ? 'match training' : 'match'} data-effects={settings.celebrations} data-turn={game.active === ME ? "mine" : "rival"} data-guide={myDecision ? expected?.type : undefined}>
       <div className="arena-bg" />
       <div className="match-scroll">
       <div className="battlefield">
@@ -410,9 +437,9 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
       <div className="field rival">
         {Array.from({ length: zonesFor(game, AI) }, (_, i) => {
           const c = them.field[i];
-          return <div key={i} className={`slot ${c ? '' : 'empty'} ${i >= 4 ? 'extra' : ''}`}>{!c && <ZoneMark extra={i >= 4} />}{c && <ChampionToken s={game} c={c} flash={flashUid === c.uid}
+          return <div key={i} data-striking={c && c.uid === strike || undefined} className={`slot ${c ? '' : 'empty'} ${i >= 4 ? 'extra' : ''}`}>{!c && <ZoneMark extra={i >= 4} />}{c && <ChampionToken s={game} c={c} flash={flashUid === c.uid}
             targetable={!!canAttackSel || chooseKeys.has(`u:${c.uid}`)} selected={attackerNow?.uid === c.uid}
-            onClick={() => clickTheirs(c)} onHover={(on) => inspectChamp(on ? c : null)} />}</div>;
+            onClick={() => clickTheirs(c)} onHover={(on) => inspectChamp(on ? c : null)} />}{c && <FieldBonus game={game} unit={c}/>}</div>;
         })}
       </div>
       <div className="scheme-row rival">{[0, 1, 2].map((i) => <div key={i} className={`scheme-slot ${them.schemes[i] ? 'set' : ''}`} title={them.schemes[i] ? 'A face-down Scheme' : 'Empty Scheme Zone'}>{them.schemes[i] ? '◈' : <SchemeMark />}<span>Scheme Zone</span></div>)}</div>
@@ -433,10 +460,10 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
       <div className="field mine">
         {Array.from({ length: zonesFor(game, ME) }, (_, i) => {
           const c = me.field[i];
-          return <div key={i} data-teach={myDecision && expected && 'uid' in expected && c?.uid === expected.uid && selected !== c?.uid || undefined} className={`slot ${c ? '' : 'empty'} ${i >= 4 ? 'extra' : ''}`}>{!c && <ZoneMark extra={i >= 4} />}{c && <ChampionToken s={game} c={c} flash={flashUid === c.uid}
+          return <div key={i} data-teach={myDecision && expected && 'uid' in expected && c?.uid === expected.uid && selected !== c?.uid || undefined} data-striking={c && c.uid === strike || undefined} className={`slot ${c ? '' : 'empty'} ${i >= 4 ? 'extra' : ''}`}>{!c && <ZoneMark extra={i >= 4} />}{c && <ChampionToken s={game} c={c} flash={flashUid === c.uid}
             selected={selected === c.uid || attackerNow?.uid === c.uid}
             targetable={chooseKeys.has(`u:${c.uid}`) || blockKeys.has(c.uid) || (equipping !== null && !c.relic) || (myTurnFree && game.phase === 'battle' && canAttack(game, c))}
-            onClick={() => clickMine(c)} onHover={(on) => inspectChamp(on ? c : null)} />}</div>;
+            onClick={() => clickMine(c)} onHover={(on) => inspectChamp(on ? c : null)} />}{c && <FieldBonus game={game} unit={c}/>}</div>;
         })}
       </div>
       {/* ── My bar ── */}
@@ -781,7 +808,7 @@ function LogPanel({ log }: { log: LogEntry[] }) {
   return (
     <div className="log" aria-live="polite">
       <h4>Battle log</h4>
-      <ol>{items.map((e) => <li key={e.n} className={`k-${e.kind} ${e.player === ME ? 'me' : e.player === AI ? 'ai' : ''}`}>{eventText(e)}</li>)}</ol>
+      <ol>{items.map((e) => <li key={e.n} data-boost={e.kind === 'effect' && /[+]\d+ (Might|Guard)|gains \d+ Command/.test(e.text) || undefined} className={`k-${e.kind} ${e.player === ME ? 'me' : e.player === AI ? 'ai' : ''}`}>{eventText(e)}</li>)}</ol>
     </div>
   );
 }

@@ -45,3 +45,18 @@
 .cx-medal { position:absolute; top:5px; right:5px; background:#081520ea; border:1px solid #e3b362; padding:3px 7px; font-size:12px }
 .cx-record svg,.cx-medal svg,.edition-complete svg { width:20px; height:20px }
 @media(max-width:940px),(orientation:portrait) { .cx-record { margin:0; width:100% } }
+
+.cx-head .cx-hear { margin:10px 0 }
+.trait-atlas nav { display:flex; align-items:center; flex-wrap:wrap; gap:10px; color:#a7ddd7 }
+.trait-atlas .section-h { display:flex; align-items:center; gap:15px; margin:22px 0 12px }
+.trait-atlas .section-h::after { content:''; height:1px; flex:1; background:linear-gradient(90deg,#deb16d99,transparent) }
+.trait-atlas .cx-traits { grid-template-columns:repeat(auto-fit,minmax(min(100%,425px),1fr)); gap:18px; align-items:start }
+.trait-atlas .cx-trait { overflow:hidden; border-radius:6px; padding:0; border:1px solid #9b835e88; background:#041522eb; box-shadow:0 8px 16px #01091655 }
+.trait-atlas .cx-trait-h { margin:0; padding:10px 16px; background:linear-gradient(100deg,color-mix(in srgb,var(--oc) 23%,#091b28),#061723aa); border-bottom:1px solid #c7a2645c }
+.trait-atlas .cx-trait-h :is(img,svg) { width:36px; height:36px; color:#ffde9f }
+.trait-atlas .cx-trait-h b { font:600 21px var(--display); color:#ffdfa1 }
+.trait-atlas .cx-trait-h small { font:16px var(--ui); color:#b9d9e3 }
+.trait-atlas .cx-names { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,136px),1fr)); gap:6px; padding:10px }
+.trait-atlas .cx-names button { display:flex; align-items:center; text-align:left; padding:4px; gap:7px; background:#132d3d99; border:1px solid transparent; border-radius:4px; font:500 16px var(--ui); color:#f8f3e4; transition:background .16s }
+.trait-atlas .cx-names button:is(:hover,:focus-visible) { background:#234351; border-color:#e7bd77; color:#ffdf9b }
+.cx-names img { width:39px; height:39px; border-radius:50%; object-fit:cover; object-position:50% 30%; border:1px solid #cda65e }

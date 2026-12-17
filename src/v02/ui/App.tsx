@@ -157,7 +157,7 @@ function Game() {
   const featured = duel ? mine : hovered ?? mine;
   const modes = [
     ['collection', 'Collection'], ['decks', 'Decks'], ['codex', 'Codex'], ['challenges', 'Challenges'],
-    ['achievements', 'Achievements'], ['shop', 'Shop'], ['settings', 'Settings'], ['history', 'Match history'],
+    ['achievements', 'Achievements'], ['shop', 'Shop'], ['history', 'Match history'], ['settings', 'Settings'],
   ] as const;
   const face = (d: DeckId) => FACE[d][0] + '-3';
   const cover = (d: DeckId) => portraitImage(face(d)) ?? artUrl(...FACE[d]);

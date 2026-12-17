@@ -49,9 +49,9 @@ export const StarstoneGem = () => (
 );
 
 export const PackArt = ({ width = 300 }: { width?: number }) => (
-  <div className="packart" style={{ width, height: Math.round(width * 1.57) }}>
+  <div className="packart" style={{ width, height: Math.round(width * 1.475) }}>
     <img src={`${import.meta.env.BASE_URL}v02/shop/info.webp`} alt="" />
-    <div className="pa-sub">SET 1 · {PACK_SIZE} CARDS</div>
+
   </div>
 );
 
@@ -92,34 +92,34 @@ export function Shop({ onBack, onOpened }: { onBack: () => void; onOpened: (pack
       <main inert={!!pending || odds}>
         <aside>
           <div className="market-cover" role="img" aria-label="The Shattered Crown"/>
-          <h3>Inside each pack</h3>
+          <div className="pack-contents"><h3>Inside each pack</h3>
           <p>{COMMON_SLOTS} Commons · {UNCOMMON_SLOTS} Uncommons<br/>1 Hero or special printing<br/>1 guaranteed foil</p>
-          <small>Earn {VALOR_EARN.match} Valor per AI match, {VALOR_EARN.win} more for a win and {VALOR_EARN.firstWinOfDay} extra for your first win each day.</small>
+          <small>Earn {VALOR_EARN.match} Valor per AI match, {VALOR_EARN.win} more for a win and {VALOR_EARN.firstWinOfDay} extra for your first win each day.</small></div>
         </aside>
         <section>
           <div className="market-heading"><div><small>Set 1 &nbsp; / &nbsp; {PACK_SIZE} cards per pack</small><h2>The Shattered Crown</h2></div>
             {profile.lastOpening ? <button className="btn gold" onClick={() => onOpened(profile.lastOpening!)}>
               Resume packs · {(profile.reveal?.index ?? 0) + 1} / {profile.lastOpening.length}
-            </button> : <span>Choose a price to review your purchase.</span>}</div>
+            </button> : <span>Select a bundle to review the cost.</span>}</div>
           <div className="offers">
             {BUNDLES.map(b => <article key={b.packs}>
               <h3>{b.packs} {b.packs === 1 ? 'pack' : 'packs'}</h3>
-              <div className="pack-scene" style={{backgroundPosition: scenes[b.packs]}}/>
+              <small>{(b.packs * PACK_SIZE).toLocaleString()} cards</small>
+              <div className="pack-scene" style={scenePosition(b.packs)}/>
               <p>{b.guarantee ? GUARANTEE_TEXT[b.guarantee].replace('at least 1', 'Guaranteed · 1') : b.boost === 1 ? 'Standard odds' : 'Improved odds'}</p>
               <div className="pay">
-                {(['valor','starstones'] as const).map(currency => {
+                {(['valor','starstones'] as const).filter(c => c === 'valor' || DEV_TOOLS).map(currency => {
                   const price = b.packs * PACK_PRICE[currency];
                   const name = currency === 'valor' ? 'Valor' : 'Starstones';
-                  const locked = currency === 'starstones' && !DEV_TOOLS;
-                  return <button disabled={locked} key={currency} className={currency} aria-label={locked ? 'Starstone packs unavailable' : `${b.packs} ${b.packs === 1 ? 'pack' : 'packs'} for ${price.toLocaleString()} ${name}`}
+                  return <button key={currency} className={currency} aria-label={`${b.packs} ${b.packs === 1 ? 'pack' : 'packs'} for ${price.toLocaleString()} ${name}`}
                     onClick={() => { setMsg(''); review({bundle:b, currency}); }}>
-                    {currency === 'valor' ? <ValorGem/> : <StarstoneGem/>}{locked ? 'Unavailable' : price.toLocaleString()}
+                    {currency === 'valor' ? <ValorGem/> : <StarstoneGem/>}{price.toLocaleString()} {name}
                   </button>;
                 })}
               </div>
             </article>)}
           </div>
-          <footer><StarstoneGem/><div><b>Starstones</b><p>Real-money purchases are unavailable. Both currencies give the same cards and odds.</p></div>
+          <footer><StarstoneGem/><div><b>Starstones</b><p>Paid packs are unavailable. Earn Valor by playing matches.</p></div>
             {DEV_TOOLS && STARSTONE_OFFERS.map(o => <button className="btn" key={o.id} onClick={() => buyStarstones(o.id)}>Test +{o.stones}</button>)}
           </footer>
         </section>
@@ -144,11 +144,11 @@ export function Shop({ onBack, onOpened }: { onBack: () => void; onOpened: (pack
   );
 }
 
-// Centres of the painted bundle illustrations on the original 1536 × 1024 board.
-const scenes: Record<number,string> = {
-  1:'-128px -316px', 5:'-585px -316px', 10:'-1041px -316px', 25:'-1499px -316px',
-  50:'-209px -659px', 100:'-808px -659px', 250:'-1415px -659px',
-};
+// Centre each painting within its changing viewport. Coordinates use the 1920px CSS board.
+const centers: Record<number, number> = { 1:268, 5:725, 10:1181, 25:1639, 50:349, 100:948, 250:1555 };
+function scenePosition(packs: number) {
+  return { '--scene-x': (960 - centers[packs]) + 'px', '--scene-y': (packs < 50 ? 272 : -71) + 'px' } as React.CSSProperties;
+}
 
 /** Published odds, computed from the same tables the pack opener uses. */
 export function OddsModal({ onClose }: { onClose: () => void }) {

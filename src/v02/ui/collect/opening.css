@@ -24,7 +24,7 @@
 .vault button:hover:enabled { filter:brightness(1.12) }
 .vault button.flip:hover:enabled { filter:none }
 .vault .packart img { object-position:top }
-.vault .packart::before { background:linear-gradient(transparent 80%,#090c14 96%) }
+.vault .packart::before { background:none }
 .vault .packart .pa-sub { bottom:7px; font-size:13px; background:#090c14; padding:6px }
 .haul-grid { display:flex; justify-content:center; width:min(100%,1320px); flex-wrap:wrap; gap:20px }
 .pull-dialog { position:fixed; inset:0; width:100%; height:100%; max-width:none; max-height:none; border:none; margin:0; padding:10px; background:radial-gradient(ellipse,#bf883271,#031422ed 70%); text-align:center }

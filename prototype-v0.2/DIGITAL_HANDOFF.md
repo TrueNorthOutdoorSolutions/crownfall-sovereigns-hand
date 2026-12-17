@@ -41,6 +41,13 @@ The guided match now highlights the expected decision, including declining a blo
 
 Player builds exclude both autoplay shortcuts and disable Starstone pack spending. Developer builds can still simulate purchases. Match rewards run after the results screen renders and reuse the receipt for that match in memory. The local profile still needs server protection before taking payments.
 
+## Shop, Codex and combat feedback
+
+- The shop separates the painted mask from the contents and cost. Player builds show Valor offers only. The Starstone notice, odds and review step remain.
+- Origins & Classes uses both set lists. Set 2 uses Set 1 portraits for now. New trait icons come from Arena’s public/assets/traits. A generic class symbol stands in where no matching icon exists.
+- The battlefield compares live Might and Guard with the printed form. Upright badges show net changes, including stacked effects. Attack motion and the bonus glow respect reduced motion. The battle log highlights Might, Guard and Command gains.
+- Both players can trigger entrance and two-star audio. Each side gets one entrance per champion per match session. The newest queued line expires after 1.6 seconds to avoid late dialogue. See [Champion voice sessions](CHAMPION_VOICES.md) for the proposed script and coverage.
+
 ## Combat, sound and mastery
 
 - The two faces on a clash come from the field before resolution. The outcomes come from the engine report. The block forecast is a prediction before responses. A new block choice clears the earlier clash. Portrait phones scroll to the response panel and use a compact card announcement during decisions.

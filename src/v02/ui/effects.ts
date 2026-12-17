@@ -23,7 +23,7 @@ export function mixEffects() {
   bus.gain.setTargetAtTime(document.hidden || s.muted ? 0 : s.effects / 100, ctx.currentTime, .01);
 }
 
-type Sound = 'strike' | 'block' | 'shard' | 'ascend' | 'scheme' | 'play' | 'seal' | 'foil' | 'reveal';
+type Sound = 'rally' | 'strike' | 'block' | 'shard' | 'ascend' | 'scheme' | 'play' | 'seal' | 'foil' | 'reveal';
 export function sound(cue: Sound) {
   const audio = ctx, out = bus;
   if (!audio || !out || document.hidden || getSettings().muted || !getSettings().effects) return;
@@ -41,6 +41,11 @@ export function sound(cue: Sound) {
     osc.stop(t + duration);
   };
   switch (cue) {
+    case 'rally':
+      tone(196, 392, 0, .27, .16, 'triangle');
+      tone(587, 587, .08, .32, .12);
+      tone(784, 784, .14, .44, .10);
+      break;
     case 'strike':
     case 'block':
       tone(210, 42, 0, .35, .55, 'triangle');

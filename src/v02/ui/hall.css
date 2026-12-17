@@ -154,3 +154,23 @@
 .market table.odds { font-size:16px; table-layout:fixed }
 .market table.odds :is(td,th) { padding:5px 7px }
 .market table.odds :is(td,th):first-child { width:245px }
+
+/* Keep the illustrated cover separate from every label and control. */
+.hall.market { background:linear-gradient(100deg,#06182875,#051422bb 45%,#050f1bab),url('/v02/shop/bg.webp') center/cover }
+.market main { padding:24px 48px; gap:36px }
+.market main aside { border-radius:6px; height:752px; background:linear-gradient(#162b35,#041422f7); border-color:#ba945c }
+.market .market-cover { height:auto; aspect-ratio:1 / 1.475; background-size:100% auto; background-position:top center }
+.market .market-heading { height:77px; margin:0 0 12px }
+.market .offers article { position:relative; padding:12px 0; background:linear-gradient(#102838f5,#071724fa); border-radius:5px; box-shadow:inset 0 0 0 4px #061522,0 8px 20px #030d1999; transition:border-color .2s }
+.market .offers article:is(:hover,:focus-within) { border-color:#ffdc8b; background:linear-gradient(#1b4252,#071724) }
+.market .offers article small { font-size:13px; letter-spacing:.14em }
+.market .pack-scene {
+  height:103px; margin:0 auto;
+  background-size:calc(1920px * var(--scale-scene,1)) calc(1280px * var(--scale-scene,1));
+  background-position:calc(50% + var(--scene-x) * var(--scale-scene,1)) calc(50% + var(--scene-y) * var(--scale-scene,1))
+}
+.market .offers article p { height:42px; margin:0 10px 5px }
+.market .pay { padding:0 15px }
+.market .pay .valor { min-height:44px; color:#d5f8ff; border-color:#6ebdc6aa; background:linear-gradient(#15465e,#092536); font-size:18px }
+.market .pay .valor:is(:hover,:focus-visible) { border-color:#ffdd93; background:linear-gradient(#236582,#0d3248) }
+.market main footer { height:74px; margin-top:12px; border:none; border-top:1px solid #cead7155; border-radius:0 }

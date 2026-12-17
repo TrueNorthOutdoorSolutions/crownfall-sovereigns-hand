@@ -21,3 +21,22 @@
 @media (orientation:portrait) and (max-width:940px) {
   .court-link .arena-orientation { display:inline; font:13px var(--ui); color:var(--ice) }
 }
+@media (max-width:940px), (max-height:550px) and (max-width:1100px), (orientation:portrait) and (max-width:1200px) {
+  .stage .market main aside { display:flex; align-items:center; gap:14px; height:auto; padding:10px; text-align:left }
+  .stage .market main .market-cover { height:auto; width:34%; max-width:154px; flex:none; border:0; background-size:100% auto; background-position:top center }
+  .stage .market aside h3 { margin:0; font-size:17px }
+  .stage .market aside p,.stage .market aside small { margin:6px 0 0; font-size:15px }
+  .stage .market main .market-heading { height:auto; padding:17px 0 0; gap:5px }
+  .stage .market main h2 { font-size:24px }
+  .stage .market main .market-heading span { font-size:16px; margin:0 }
+  .stage .market .offers { grid-template-columns:repeat(auto-fit,minmax(min(265px,100%),1fr)); gap:12px }
+  .stage .market main footer { height:auto; display:grid; grid-template-columns:36px 1fr }
+  .stage .market .offers article { display:grid; grid-template-columns:38% 1fr; align-items:center; padding:12px 10px }
+  .stage .market .offers article h3 { font-size:20px }
+  .stage .market .offers article p { font-size:15px; margin:2px; height:auto; min-height:36px }
+  .stage .market .pack-scene { grid-row:1/4; grid-column:1; width:100%; height:73px; --scale-scene:.72 }
+  .stage .market .pay { grid-column:1/-1; margin-top:8px; padding:0 }
+  .stage .trait-atlas .cx-trait-h { padding:8px; gap:6px }
+  .stage .trait-atlas .cx-trait-h b { font-size:17px }
+  .stage .trait-atlas .cx-trait-h small { font-size:14px }
+}

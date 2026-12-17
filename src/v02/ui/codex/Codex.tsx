@@ -1,3 +1,5 @@
+import { championVoice, hasVoice, stopVoice } from '../audio';
+import { useSettings } from '../../settings';
 import { useProgress } from '../../progress/stats';
 import { SetPreview } from '../collect/SetPreview';
 import { Sigil } from '../Regalia';
@@ -39,6 +41,7 @@ type Tab = 'champions' | 'traits' | 'rules';
 
 export function Codex({ onBack }: { onBack: () => void }) {
   const [tab, setTab] = useState<Tab>('champions');
+  const [edition, setEdition] = useState<'s1' | 's2'>('s1');
   const [pick, setPick] = useState<string | null>(null);
   const [rules, setRules] = useState(false);
   const [preview, setPreview] = useState(false);
@@ -51,7 +54,7 @@ export function Codex({ onBack }: { onBack: () => void }) {
         <div className="spacer" /><button className="btn gold" onClick={() => setPreview(true)}>Set 2 preview</button><Wallet />
       </div>
       <div key={pick ?? tab} className="screen-body">
-        {pick ? <ChampionPage id={pick} /> : tab === 'champions' ? <ChampionGrid onPick={setPick} /> : tab === 'traits' ? <Traits onPick={setPick} /> : <Rules onRules={() => setRules(true)} />}
+        {pick ? <ChampionPage id={pick} /> : tab === 'champions' ? <ChampionGrid onPick={setPick} /> : tab === 'traits' ? <Traits onPick={setPick} edition={edition} setEdition={setEdition}/> : <Rules onRules={() => setRules(true)} />}
       </div>
       {rules && <RulesModal onClose={() => setRules(false)} />}
     </div>
@@ -109,6 +112,8 @@ function ChampionGrid({ onPick }: { onPick: (id: string) => void }) {
 function ChampionPage({ id }: { id: string }) {
   const c = CHAMPIONS.find((x) => x.id === id)!;
   const record = useMastery()(id);
+  const settings = useSettings();
+  useEffect(() => stopVoice, [id]);
   const [lore, setLore] = useState<string | null>(null);
   useEffect(() => {
     let live = true;
@@ -123,6 +128,8 @@ function ChampionPage({ id }: { id: string }) {
         <span className="cx-portrait big" style={{ backgroundImage: `url(${portraitImage(c.id + '-3') ?? artUrl(c.id, 3)})` }} />
         <div>
           <h3>{c.s1.name}</h3><div className="cx-title">{c.s1.title}</div>
+          {hasVoice(id) && <button className="btn cx-hear" disabled={settings.muted || !settings.voice}
+            onClick={() => championVoice(id, false, true)}>{settings.muted || !settings.voice ? 'Voices muted' : '▶ Hear entrance'}</button>}
           <div className="cx-tags">
             <span>Tier {ROMAN[c.s1.tier]}</span>
             {c.s1.origins.map((o) => <span key={o} className="origin">{nice(o)}</span>)}
@@ -174,26 +181,47 @@ function Lore({ text }: { text: string }) {
   );
 }
 
-function Traits({ onPick }: { onPick: (id: string) => void }) {
+const atlasIcons = new Set([...TRAIT_ICONS, 'artillerist', 'assassin', 'astral', 'crownless', 'gearbound', 'hexbound',
+  'hollow', 'riftborn', 'saboteur', 'summoner', 'titanborn', 'umbral', 'verdant', 'voltborn', 'warden']);
+
+function Traits({ onPick, edition, setEdition }: {
+  onPick: (id: string) => void; edition: 's1' | 's2'; setEdition: (set: 's1' | 's2') => void;
+}) {
   const group = (key: 'origins' | 'classes') => {
     const m = new Map<string, typeof CHAMPIONS>();
-    for (const c of CHAMPIONS) for (const t of c.s1[key]) m.set(t, [...(m.get(t) ?? []), c]);
+    for (const c of CHAMPIONS) for (const t of c[edition]?.[key] ?? []) {
+      m.set(t, [...(m.get(t) ?? []), c]);
+    }
     return [...m.entries()].sort((a, b) => a[0].localeCompare(b[0]));
   };
   const section = (title: string, rows: ReturnType<typeof group>) => (
-    <>
-      <div className="section-h">{title}</div>
+    <section>
+      <h3 className="section-h">{title}</h3>
       <div className="cx-traits">
         {rows.map(([t, cs]) => (
-          <div className="cx-trait" key={t} style={{ ['--oc' as string]: ORIGIN_COLORS[t] ?? '#c9a24a' }}>
-            <div className="cx-trait-h">{TRAIT_ICONS.has(t) ? <img src={`${B}v02/traits/${t}.webp`} alt="" /> : <span className="cx-dot" />}<b>{nice(t)}</b><small>{cs.length} champions</small></div>
-            <div className="cx-names">{cs.map((c) => <button type="button" key={c.id} onClick={() => onPick(c.id)}>{c.s1.name}</button>)}</div>
-          </div>
+          <article className="cx-trait" key={t} style={{ ['--oc' as string]: ORIGIN_COLORS[t] ?? '#c9a24a' }}>
+            <div className="cx-trait-h">
+              {atlasIcons.has(t) ? <img src={B + 'v02/traits/' + t + '.webp'} alt=""/> : <Sigil name={title === 'Origins' ? 'codex' : 'battle'}/>}
+              <b>{nice(t)}</b><small>{cs.length} {cs.length === 1 ? 'champion' : 'champions'}</small>
+            </div>
+            <div className="cx-names">{cs.map(c =>
+              <button type="button" key={c.id} onClick={() => onPick(c.id)}>
+                <img loading="lazy" alt="" src={portraitImage(c.id) ?? artUrl(c.id, 1)}/>
+                {c[edition]!.name}
+              </button>)}</div>
+          </article>
         ))}
       </div>
-    </>
+    </section>
   );
-  return <>{section('Origins', group('origins'))}{section('Classes · Set 1', group('classes'))}</>;
+  return <div className="trait-atlas">
+    <nav aria-label="Card set">
+      <button className={'chip' + (edition === 's1' ? ' on' : '')} aria-pressed={edition === 's1'} onClick={() => setEdition('s1')}>The Shattered Crown</button>
+      <button className={'chip' + (edition === 's2' ? ' on' : '')} aria-pressed={edition === 's2'} onClick={() => setEdition('s2')}>Beneath the Arena</button>
+      {edition === 's2' && <span>Set 2 preview · Set 1 portraits</span>}
+    </nav>
+    {section('Origins', group('origins'))}{section('Classes', group('classes'))}
+  </div>;
 }
 
 function Rules({ onRules }: { onRules: () => void }) {
