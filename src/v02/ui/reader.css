@@ -88,3 +88,35 @@
 .match .results .btnrow { margin-top:15px }
 .match .results .btnrow button { min-width:162px }
 .recap footer button { margin-left:auto }
+
+.history .screen-body { background:linear-gradient(#041523c9,#04101cf5),url('/v02/arena-1440.webp') center/cover }
+.ledger { max-width:1170px; margin:0 auto; padding:0 0 20px }
+.ledger p,.ledger time { color:#c1d3df; margin:6px 0; font:400 18px/1.4 var(--ui) }
+.ledger nav,.history-actions { display:flex; align-items:center; flex-wrap:wrap; gap:10px }
+.ledger nav { margin:18px 0 24px }
+.ledger strong { margin-left:auto; color:#fee2a7; font:600 20px var(--display) }
+.ledger article { display:grid; align-items:center; grid-template-columns:110px 190px 1fr 176px; gap:24px; margin:12px 0; padding:24px; --tone:#f3ac9d;
+  border:1px solid #ab906552; border-left:3px solid var(--tone); border-radius:6px;
+  background:linear-gradient(104deg,#301f28,#0b1c2dec 40%,#091828f5); box-shadow:0 10px 24px #02091366 }
+.ledger article.won { --tone:#94eddb; background:linear-gradient(104deg,#103e43,#0b1c2dec 40%,#091828f5) }
+.ledger h3 { margin:3px 0; color:var(--tone); font:600 30px var(--display) }
+.ledger small { text-transform:uppercase; letter-spacing:.14em; color:#e9c88b; font:600 14px var(--ui) }
+.ledger .pairing { min-width:0; overflow-wrap:anywhere }
+.ledger .pairing b { font:600 22px var(--display); color:#ffebbe }
+.ledger i,.ledger .pairing span { color:#a1d7d8; font:600 16px var(--ui) }
+.ledger .history-actions button { flex:1 1 140px }
+.battle-art { height:110px; border:1px solid #c5ad7970; border-radius:6px; overflow:hidden; display:grid; place-items:center; color:var(--tone) }
+.battle-art img { width:100%; height:110px; object-fit:cover; object-position:50% 20% }
+.recap .event-card { margin-left:8px; font-size:15px; padding:5px 10px; color:var(--ice) }
+.ledger .empty-history { display:block; padding:54px 18px; text-align:center; background:#091d30df; --tone:#e3c78c }
+.empty-history svg { width:56px; color:#f1cd8b }
+@media(max-width:940px),(max-height:550px),(orientation:portrait) {
+  .ledger article { grid-template-columns:64px 1fr; padding:14px; gap:12px }
+  .ledger .battle-art,.ledger .battle-art img { height:64px }
+  .ledger .pairing,.ledger .history-actions { grid-column:1/-1 }
+  .ledger .outcome { display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center }
+  .ledger .outcome h3 { order:-1; font-size:23px }
+  .ledger time { margin-left:auto; font-size:15px }
+  .ledger strong,.ledger .pairing b { font-size:18px }
+  .ledger p { font-size:16px }
+}

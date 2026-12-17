@@ -1,3 +1,4 @@
+import { History } from './History';
 import { Confirmations, useConfirm } from './Confirm';
 import { Crest, Sigil, Wordmark } from './Regalia';
 import { useSoundtrack } from './audio';
@@ -91,7 +92,7 @@ function Game() {
   const [hovered, hover] = useState<DeckId | null>(null);
   const [rivalPick, setRivalPick] = useState(0);
   const [rules, setRules] = useState(false);
-  const [screen, setScreen] = useState<'menu' | 'arena' | 'shop' | 'collection' | 'decks' | 'campaign' | 'achievements' | 'challenges' | 'codex' | 'settings'>('menu');
+  const [screen, setScreen] = useState<'menu' | 'arena' | 'shop' | 'collection' | 'decks' | 'campaign' | 'achievements' | 'challenges' | 'codex' | 'history' | 'settings'>('menu');
   useSoundtrack(!!match);
   const { muted } = useSettings();
   const achBadge = useAchievementBadge();
@@ -141,6 +142,7 @@ function Game() {
     return <Stage><div className="menu"><div className="arena-bg menu-bg" /><AscendFx m={{ key: 1, cardId: fxPreview, star, mine: true }} fast={false} hold onDone={() => { location.hash = ''; location.reload(); }} /></div></Stage>;
   }
   if (opening) return <Stage><Opening packs={opening} onLeave={destination => { setOpening(null); setScreen(destination); }} /></Stage>;
+  if (screen === 'history') return <Stage><History back={() => setScreen('menu')} rematch={decks => begin({ decks, seed: newSeed() })}/></Stage>;
   if (screen === 'shop') return <Stage><Shop onBack={() => setScreen('menu')} onOpened={setOpening} /></Stage>;
   if (screen === 'collection') return <Stage><Collection onBack={() => setScreen('menu')} /></Stage>;
   if (screen === 'campaign') return <Stage><Campaign onBack={() => setScreen('menu')} onStart={(b) => begin({ decks: [b.playerDeck, b.bout.crowning ? b.bout.crowning[b.difficulty].deck : b.bout.deck], seed: newSeed(), bout: b })} /></Stage>;
@@ -155,7 +157,7 @@ function Game() {
   const featured = duel ? mine : hovered ?? mine;
   const modes = [
     ['collection', 'Collection'], ['decks', 'Decks'], ['codex', 'Codex'], ['challenges', 'Challenges'],
-    ['achievements', 'Achievements'], ['shop', 'Shop'], ['settings', 'Settings'],
+    ['achievements', 'Achievements'], ['shop', 'Shop'], ['settings', 'Settings'], ['history', 'Match history'],
   ] as const;
   const face = (d: DeckId) => FACE[d][0] + '-3';
   const cover = (d: DeckId) => portraitImage(face(d)) ?? artUrl(...FACE[d]);

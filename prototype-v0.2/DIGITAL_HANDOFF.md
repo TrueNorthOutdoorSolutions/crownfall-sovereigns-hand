@@ -41,6 +41,10 @@ The guided match now highlights the expected decision, including declining a blo
 
 Player builds exclude both autoplay shortcuts and disable Starstone pack spending. Developer builds can still simulate purchases. Match rewards run after the results screen renders and reuse the receipt for that match in memory. The local profile still needs server protection before taking payments.
 
+## Match history
+
+Home → Match history saves the last ten AI and campaign games completed in this browser from this update onward. Guided and assisted games are excluded. Players can filter by mode, review shard losses and individual rounds, and inspect cards linked in the log. AI games between starter decks offer a fresh rematch with the usual warning if a save would be replaced. Reviewing a match grants no rewards. Resetting the profile clears history.
+
 ## Pack navigation and saves
 
 A purchase adds the cards immediately. Home pauses an unfinished opening. Resume packs on Home or in the shop restores the same cards and revealed positions. If the player buys another bundle, finishing it restores the earlier opening for later. From results, players can return Home, buy another pack in the shop or inspect their collection. Progress is local to that browser.

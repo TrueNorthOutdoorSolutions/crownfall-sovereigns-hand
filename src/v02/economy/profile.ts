@@ -242,7 +242,7 @@ export function devClearAct1() {
   save({ ...current, campaign: { ...(current.campaign ?? {}), ...Object.fromEntries(ALL_BOUTS.map((b) => [b.id, { cleared: true as const, at }])) } });
 }
 /** Every localStorage key the game uses on this device. */
-export const SAVE_KEYS = [KEY, 'sovereigns-hand-progress-v1', 'sovereigns-hand-settings-v1'];
+export const SAVE_KEYS = [KEY, 'sovereigns-hand-history-v1', 'sovereigns-hand-progress-v1', 'sovereigns-hand-settings-v1'];
 /** Development helper: erase this device's account (wallet, cards, decks, campaign, achievements, settings) and reload. */
 export function devEraseAccount() {
   try { for (const k of SAVE_KEYS) localStorage.removeItem(k); } catch { /* ignore */ }

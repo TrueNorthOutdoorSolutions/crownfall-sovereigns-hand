@@ -1,3 +1,4 @@
+import { rememberBattle } from './battleHistory';
 import { useConfirm } from './Confirm';
 import { checkpoint, type Resume, type Ticket } from './session';
 import { DEV_TOOLS } from '../devtools';
@@ -134,8 +135,9 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
   useEffect(() => {
     if (training || assisted.current || game.phase !== 'over' || (campaign && !verdict.done)) return;
     const won = verdict.done ? verdict.won : game.winner === ME;
+    rememberBattle(game, ticket, won, verdict.done ? verdict.reason : game.endReason ?? '');
     commitMatch(game.seed, summarizeMatch(game, tracked.current, { me: ME, won, deckId: decks[0], mode: campaign ? 'campaign' : 'ai' }));
-  }, [game, verdict, campaign, decks, training]);
+  }, [game, verdict, campaign, decks, training, ticket]);
   const ready = true;
   const [selected, setSelected] = useState<number | null>(null);
   const [inspect, setInspect] = useState<Inspect>(null);

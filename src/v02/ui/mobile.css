@@ -48,8 +48,8 @@
   .court-cast b { font-size:23px }
   .court-faces { justify-content:center; gap:7px; margin:9px 0 }
   .court-faces button { width:min(13vw,52px); height:min(13vw,52px) }
-  .court .court-dock { display:grid; grid-template-columns:repeat(3,1fr); gap:5px; margin-top:auto }
-  .court-dock button { width:auto; gap:5px; font-size:13px; padding:6px 0 }
+  .court .court-dock { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; margin-top:auto }
+  .court-dock button { width:auto; gap:5px; font:600 clamp(11px,3.1vw,15px) var(--ui); padding:6px 0 }
   .court-dock svg { width:24px; height:24px }
   .court-dock i { right:20%; top:5px }
   .court-dock button+button:before,.duel-foot span { display:none }

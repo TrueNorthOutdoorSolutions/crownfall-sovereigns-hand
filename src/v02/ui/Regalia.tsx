@@ -19,6 +19,7 @@ export function Wordmark() {
 }
 
 const lines = {
+  history: 'M4 12a10 10 0 1 1 1 8 M4 5v7h7 M14 8v7l5 3',
   collection: 'M7 5h14v20H7z M4 8H2v19h14 M24 8h2v19h-7 M14 9l4 6-4 6-4-6z',
   decks: 'M2 9l12-6 12 6-12 6z M2 14l12 6 12-6 M2 19l12 6 12-6',
   codex: 'M14 7Q9 3 2 5v18q7-2 12 2 5-4 12-2V5Q19 3 14 7v18 M6 10l4 1 M6 15l4 1 M22 10l-4 1 M22 15l-4 1',
