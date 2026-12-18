@@ -23,10 +23,12 @@ export function mixEffects() {
   bus.gain.setTargetAtTime(document.hidden || s.muted ? 0 : s.effects / 100, ctx.currentTime, .01);
 }
 
-type Sound = 'collapse' | 'triumph' | 'last' | 'rally' | 'strike' | 'block' | 'shard' | 'ascend' | 'scheme' | 'play' | 'seal' | 'foil' | 'reveal';
-export function sound(cue: Sound) {
+type Sound = 'awaken' | 'pierce' | 'collapse' | 'triumph' | 'last' | 'rally' | 'strike' | 'block' | 'shard' | 'ascend' | 'scheme' | 'play' | 'seal' | 'foil' | 'reveal';
+export function sound(cue: Sound, rays = 6, duration = 4.2) {
   const audio = ctx, out = bus;
   if (!audio || !out || document.hidden || getSettings().muted || !getSettings().effects) return;
+  const chord = cue === 'awaken' ? audio.createGain() : undefined;
+  chord?.connect(out);
   const tone = (hz: number, end: number, delay: number, duration: number, volume: number, wave: OscillatorType = 'sine') => {
     const t = audio.currentTime + delay;
     const osc = audio.createOscillator(), env = audio.createGain();
@@ -36,11 +38,28 @@ export function sound(cue: Sound) {
     env.gain.setValueAtTime(0, t);
     env.gain.linearRampToValueAtTime(volume, t + .007);
     env.gain.exponentialRampToValueAtTime(.0001, t + duration);
-    osc.connect(env).connect(out);
+    osc.connect(env).connect(chord ?? out);
     osc.start(t);
     osc.stop(t + duration);
   };
   switch (cue) {
+    case 'awaken': {
+      const root = [146.83, 164.81, 196, 220, 246.94][rays % 5];
+      tone(root / 2, root, 0, .55, .17, 'triangle');
+      [2, 3, 4].forEach((n,i) => {
+        const delay = duration * (.15 + .06*i);
+        tone(root*n, root*n, delay, .75, .12);
+        tone(root*n*2, root*n*2, delay, .42, .04);
+      });
+      tone(175, 42, duration*.27, .6, .25);
+      // Skipping or replaying should never stack scheduled chords.
+      return () => { chord?.gain.setTargetAtTime(0, audio.currentTime, .012); };
+    }
+    case 'pierce':
+      tone(430, 78, 0, .17, .15, 'triangle');
+      tone(195, 34, .13, .48, .32);
+      [1046, 1568, 2093].forEach((hz,i) => tone(hz, hz*.84, .15+i*.03, .38, .07));
+      break;
     case 'rally':
       tone(196, 392, 0, .27, .16, 'triangle');
       tone(587, 587, .08, .32, .12);

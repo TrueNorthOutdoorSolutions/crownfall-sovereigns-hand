@@ -1,3 +1,4 @@
+import { AscendFx } from '../AscendFx';
 import { VoicePreview } from '../VoicePreview';
 import { useProgress } from '../../progress/stats';
 import { SetPreview } from '../collect/SetPreview';
@@ -115,6 +116,7 @@ function ChampionGrid({ onPick }: { onPick: (id: string) => void }) {
 function ChampionPage({ id }: { id: string }) {
   const c = CHAMPIONS.find((x) => x.id === id)!;
   const record = useMastery()(id);
+  const [replay, play] = useState<string>();
   const ids = (l: ChampionLine) => { const lid = l.lineId ?? l.canonId; return l.forms.map((f) => (f.star === 1 ? lid : `${lid}-${f.star}`)); };
   return (
     <div className="cx-page">
@@ -150,6 +152,11 @@ function ChampionPage({ id }: { id: string }) {
       <p className="cx-lore">{loreOf(id)}</p>
       <div className="section-h">Across the seasons</div>
       <Seasons id={id}/>
+      <div className="aw-replays">
+        {[c.s1,c.s2].map((line,i) => line && <button type="button" className="aw-play" key={i}
+          onClick={() => play(ids(line)[2])}>★ Watch Set {i + 1} Awakening</button>)}
+      </div>
+      {replay && <AscendFx m={{ cardId:replay, key:1, star:3, mine:true }} fast={false} onDone={() => play(undefined)}/>}
       </article>
     </div>
   );

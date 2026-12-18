@@ -1,3 +1,4 @@
+import { signature } from './signatures';
 import React from 'react';
 import type { ClashReport, GameState } from '../rules/types';
 import { champName, top } from '../rules/engine';
@@ -12,7 +13,7 @@ export function clashView(report: ClashReport, before: GameState, mine: boolean)
     const unit = before.players[owner].field.find(c => champName(c) === label);
     if (!unit) return;
     const card = top(unit);
-    return portraitImage(card.id) ?? artUrl(card.canonId, card.star);
+    return { src: portraitImage(card.id) ?? artUrl(card.canonId, card.star), design: signature(card.canonId, card.set === 2) };
   };
   return { ...report, mine, left: face(report.attacker, mine ? 0 : 1), right: face(report.defender, mine ? 1 : 0) };
 }
@@ -21,7 +22,7 @@ export function Clash({ result: r, animate }: { result: ReturnType<typeof clashV
   const through = r.defenderDefeated && !r.attackerDefeated;
   const fighter = (attacks: boolean) => {
     const mine = attacks === r.mine;
-    const src = attacks ? r.left : r.right;
+    const src = (attacks ? r.left : r.right)?.src;
     const fallen = attacks ? r.attackerDefeated : r.defenderDefeated;
     return <div className={'fighter' + (fallen ? ' fallen' : '')}>
       <small>{mine ? 'You' : 'Rival'} · {attacks ? 'Attacker' : r.blocked ? 'Blocker' : 'Defender'}</small>
@@ -31,10 +32,17 @@ export function Clash({ result: r, animate }: { result: ReturnType<typeof clashV
       <em>{fallen ? 'Defeated' : 'Survives'}</em>
     </div>;
   };
+  const held = r.blocked && !through;
+  const design = (held ? r.right : r.left)?.design;
   const notes = r.notes.filter(s => !s.startsWith('Breakthrough:'));
   return <div className="clash impact" role="status" data-motion={animate} data-guard={r.blocked ? through ? 'broken' : 'held' : undefined}>
     {r.blocked && <div className="block-outcome"><Sigil name="challenges"/> {through ? 'Breakthrough · 1 shard breaks' : 'Crown protected · 0 shards lost'}</div>}
-    <div className="clash-row">{fighter(true)}<div className="vs"><Sigil name={r.blocked && !through ? 'challenges' : 'battle'}/></div>{fighter(false)}</div>
+    <div className="clash-row">{fighter(true)}<div className="vs">
+      {animate && design && <svg aria-hidden="true" className="impact-marks" viewBox="-185 -185 370 370" style={{color:design.tint}}>
+        {Array.from({length: Math.min(10,design.rays)},(_,i) =>
+          <path key={i} d={design.mark} transform={`rotate(${i*360/Math.min(10,design.rays)}) translate(0 -40)`}/>)}
+      </svg>}
+      <Sigil name={r.blocked && !through ? 'challenges' : 'battle'}/></div>{fighter(false)}</div>
     {!!notes.length && <div className="clash-why">{notes.join(' ')}</div>}
   </div>;
 }

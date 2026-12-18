@@ -222,20 +222,31 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
     // Spotlight the most recent card played this update (face-down Schemes show the card back).
     const play = [...fresh].reverse().find((e) => e.card || /sets a Scheme face-down/.test(e.text));
     const losses = fresh.filter(e => e.kind === 'shard');
+    const asc = [...fresh].reverse().find((e) => e.kind === 'ascend');
+    if (asc) {
+      const champ = game.players.flatMap(p => p.field).find(c => c.owner === asc.player &&
+        previousField.players[c.owner].field.some(old => old.uid === c.uid && top(old).star < top(c).star));
+      if (champ) {
+        setFlashUid(champ.uid);
+        const f = champ.stack[champ.stack.length - 1];
+        if (!losses.length && (champion(f).star < 3 || getSettings().celebrations === 'off')) sound('ascend');
+        if (getSettings().celebrations !== 'off') setFx({ key: asc.n, cardId: f, star: champion(f).star, mine: champ.owner === ME });
+      }
+    }
     if (losses.length) {
       const fallen = game.players.findIndex(p => !p.crown.length);
       if (fallen >= 0) sound(fallen === ME ? 'collapse' : 'triumph');
       else if (game.players[ME].crown.length === 1 && previousField.players[ME].crown.length > 1) sound('last');
+      else if (report?.blocked && hit && report.defenderDefeated && !report.attackerDefeated) sound('pierce');
       else sound('shard');
     }
     else if (hit && report) sound(report.blocked ? 'block' : 'strike');
-    else if (fresh.some(e => e.kind === 'ascend')) sound('ascend');
-    else if (fresh.length && game.players.some(p => p.field.some(unit => {
+    else if (!asc && fresh.length && game.players.some(p => p.field.some(unit => {
       const before = findChampion(previousField, unit.uid);
       return before && top(before).id === top(unit).id &&
         (might(game, unit) > might(previousField, before) || guard(game, unit) > guard(previousField, before));
     }))) sound('rally');
-    else if (play) sound(!play.card || CARDS[play.card]?.kind === 'scheme' ? 'scheme' : 'play');
+    else if (!asc && play) sound(!play.card || CARDS[play.card]?.kind === 'scheme' ? 'scheme' : 'play');
     for (const id of publicCues(previousField, game, fresh)) speakCard(id);
     if (play && getSettings().celebrations !== 'off') {
       const mine = play.player === ME;
@@ -253,16 +264,6 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
         : pick.kind === 'ascend' ? humanize(pick.text).replace(/ for \d+ Command.*$/, '!')
         : pick.kind === 'shard' ? lossText : humanize(pick.text).replace(/!.*$/, '!');
       if (tone !== 'ascend') setBanner({ key: pick.n, text, tone });
-    }
-    const asc = [...fresh].reverse().find((e) => e.kind === 'ascend');
-    if (asc) {
-      const champ = game.players.flatMap(p => p.field).find(c => c.owner === asc.player &&
-        previousField.players[c.owner].field.some(old => old.uid === c.uid && top(old).star < top(c).star));
-      if (champ) {
-        setFlashUid(champ.uid);
-        const f = champ.stack[champ.stack.length - 1];
-        if (getSettings().celebrations !== 'off') setFx({ key: asc.n, cardId: f, star: champion(f).star, mine: champ.owner === ME });
-      }
     }
   }, [game, ready]);
 
