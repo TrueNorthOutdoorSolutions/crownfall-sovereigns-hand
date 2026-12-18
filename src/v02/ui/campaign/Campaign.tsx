@@ -1,3 +1,4 @@
+import { Chronicle } from './Chronicle';
 import { findBout, isWatch, watch } from '../../campaign/side';
 import { chapterOpen as canEnterChapter, boutOpen } from './access';
 import { AchievementToast } from '../progress/AchievementToast';
@@ -61,6 +62,7 @@ export function Campaign({ destination, onBack, onStart }: { destination?: Desti
     const target = findBout(chapter, destination?.open);
     return target && (STUDIO || unlocked(target)) ? target : null;
   });
+  const [reading, read] = useState(false);
   const [intro, setIntro] = useState(() => destination ? !!destination.prologue : !chapter.bouts.some(b => cleared(b.id)));
   React.useEffect(() => {
     if (!open && !intro) return;
@@ -75,6 +77,7 @@ export function Campaign({ destination, onBack, onStart }: { destination?: Desti
 
   return (
     <div className="screen campaign">
+      {(reading || (intro && chapterIdx === 0)) && <Chronicle campaign close={() => { read(false); setIntro(false); }}/>}
       <div className="camp-bg" aria-hidden="true" />
       <div inert={intro || !!open} className="screen-top"><button type="button" className="btn" onClick={onBack}>← Menu</button>
         <h2>{STUDIO && 'Sandbox · '}Act I · {ACT_I.title}</h2><div className="spacer" /><Wallet /></div>
@@ -101,7 +104,8 @@ export function Campaign({ destination, onBack, onStart }: { destination?: Desti
             <div>
               {next ? <button type="button" className="btn gold" onClick={() => setOpen(next)}>Next · {next.title}</button> :
                 <strong>{chapterIdx === ACT_I.chapters.length - 1 ? 'Act I complete' : 'Chapter complete'}</strong>}
-              <button type="button" className="btn" onClick={() => setIntro(true)}>Prologue</button>
+              <button type="button" className="btn" onClick={() => read(true)}>Arena story</button>
+              {chapterIdx !== 0 && <button type="button" className="btn" onClick={() => setIntro(true)}>Chapter notes</button>}
             </div>
           </section>
           {!intro && !open && <AchievementToast />}
@@ -142,11 +146,11 @@ export function Campaign({ destination, onBack, onStart }: { destination?: Desti
         </div>
       </div>
 
-      {intro && (
+      {intro && chapterIdx !== 0 && (
         <div className="modal-back" onClick={() => setIntro(false)}>
           <div className="story-panel" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Prologue">
             <div className="sp-art wide" style={{ backgroundImage: 'url(' + portraitImage(chapter.legend + '-3') + ')' }} />
-            <div className="sp-text"><span className="camp-num">Act I · Chapter {chapter.numeral}</span><h3>{chapter.title}</h3><Lines lines={chapter.intro} />
+            <div className="sp-text"><span className="camp-num">Card campaign · Chapter {chapter.numeral} · Proposed</span><h3>{chapter.title}</h3><Lines lines={chapter.intro} />
               <button type="button" className="btn gold" onClick={() => setIntro(false)}>Begin</button></div>
           </div>
         </div>
@@ -160,7 +164,10 @@ export function Campaign({ destination, onBack, onStart }: { destination?: Desti
               <button type="button" className="btn to-map" onClick={() => setOpen(null)}>← Campaign map</button>
               <span className="camp-num">{label(open)}</span>
               <h3>{open.title}</h3>
-              <Lines lines={open.story} />
+              {isWatch(open) ? <Lines lines={open.story}/> : <details className="bout-notes">
+                <summary>Card campaign notes · Proposed</summary>
+                <Lines lines={open.story}/>
+              </details>}
               <div className="sp-rules">
                 <div><b>Objective</b> {objectiveText(open.objective)}</div>
                 {open.rules && <div><b>Rules</b> {open.rules}</div>}

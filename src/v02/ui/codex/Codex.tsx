@@ -2,7 +2,7 @@ import { VoicePreview } from '../VoicePreview';
 import { useProgress } from '../../progress/stats';
 import { SetPreview } from '../collect/SetPreview';
 import { Sigil } from '../Regalia';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { ALL_LINES, ORIGIN_COLORS } from '../../content/cards';
 import type { ChampionLine } from '../../content/cards';
 import { TRAIT_ICONS, portraitImage } from '../cardart';
@@ -13,9 +13,7 @@ import { Wallet } from '../collect/Shop';
 import './codex.css';
 
 // The Codex: every champion with its cards and story, the Origins and Classes, and the rules and keywords.
-// Champion stories come from prototype-v0.2/lore/champions/*.md (approved by the owner 2026-10-11) and load on demand.
-const LORE = import.meta.glob('../../../../prototype-v0.2/lore/champions/*.md', { query: '?raw', import: 'default' }) as Record<string, () => Promise<string>>;
-const loreFile = (canonId: string) => Object.entries(LORE).find(([path]) => path.endsWith(`/${canonId}.md`))?.[1];
+import { Chronicle, loreOf, Seasons } from '../campaign/Chronicle';
 
 const B = import.meta.env.BASE_URL;
 
@@ -39,22 +37,28 @@ const CHAMPIONS = (() => {
 type Tab = 'champions' | 'traits' | 'rules';
 
 export function Codex({ onBack }: { onBack: () => void }) {
+  const screen = React.useRef<HTMLDivElement>(null);
+  const [story, showStory] = useState(false);
   const [tab, setTab] = useState<Tab>('champions');
   const [edition, setEdition] = useState<'s1' | 's2'>('s1');
   const [pick, setPick] = useState<string | null>(null);
   const [rules, setRules] = useState(false);
   const [preview, setPreview] = useState(false);
+  React.useLayoutEffect(() => {
+    if (screen.current) screen.current.scrollTop = 0;
+  }, [pick, tab]);
   if (preview) return <SetPreview source="Codex" initial={CHAMPIONS.find(c => c.id === pick)?.s1.name} back={() => setPreview(false)}/>;
   return (
-    <div className="screen hall hall-codex codex">
+    <div ref={screen} className="screen hall hall-codex codex">
       <div className="screen-top">
         <button type="button" className="btn" onClick={pick ? () => setPick(null) : onBack}>{pick ? '← Codex' : '← Menu'}</button><h2><Sigil name="codex"/>Codex</h2>
         {!pick && <div className="cx-tabs">{(['champions', 'traits', 'rules'] as Tab[]).map((t) => <button type="button" key={t} className={`chip ${tab === t ? 'on' : ''}`} onClick={() => setTab(t)}>{t === 'champions' ? 'Champions' : t === 'traits' ? 'Origins & Classes' : 'Rules & Keywords'}</button>)}</div>}
-        <div className="spacer" /><button className="btn gold" onClick={() => setPreview(true)}>Set 2 preview</button><Wallet />
+        <div className="spacer" /><button className="btn" onClick={() => showStory(true)}>Arena story</button><button className="btn gold" onClick={() => setPreview(true)}>Set 2 preview</button><Wallet />
       </div>
       <div key={pick ?? tab} className="screen-body">
         {pick ? <ChampionPage id={pick} /> : tab === 'champions' ? <ChampionGrid onPick={setPick} /> : tab === 'traits' ? <Traits onPick={setPick} edition={edition} setEdition={setEdition}/> : <Rules onRules={() => setRules(true)} />}
       </div>
+      {story && <Chronicle close={() => showStory(false)}/>}
       {rules && <RulesModal onClose={() => setRules(false)} />}
     </div>
   );
@@ -111,13 +115,6 @@ function ChampionGrid({ onPick }: { onPick: (id: string) => void }) {
 function ChampionPage({ id }: { id: string }) {
   const c = CHAMPIONS.find((x) => x.id === id)!;
   const record = useMastery()(id);
-  const [lore, setLore] = useState<string | null>(null);
-  useEffect(() => {
-    let live = true;
-    const f = loreFile(id);
-    if (f) f().then((t) => live && setLore(t)); else setLore('');
-    return () => { live = false; };
-  }, [id]);
   const ids = (l: ChampionLine) => { const lid = l.lineId ?? l.canonId; return l.forms.map((f) => (f.star === 1 ? lid : `${lid}-${f.star}`)); };
   return (
     <div className="cx-page">
@@ -149,30 +146,11 @@ function ChampionPage({ id }: { id: string }) {
       </>}
       </section>
       <article>
-      <div className="section-h">Story</div>
-      {lore === null ? <p className="note">Opening the archive…</p> : lore ? <Lore text={lore} /> : <p className="note">This champion's story has not been written yet.</p>}
+      <div className="section-h">Arena of Ascension · Codex</div>
+      <p className="cx-lore">{loreOf(id)}</p>
+      <div className="section-h">Across the seasons</div>
+      <Seasons id={id}/>
       </article>
-    </div>
-  );
-}
-
-/** Renders a lore file's simple Markdown, without the drafting notes meant for the owner. */
-function Lore({ text }: { text: string }) {
-  const blocks = text
-    .replace(/\r/g, '')
-    .replace(/^(## [^\n]+)\n/gm, '$1\n\n')
-    .split(/\n{2,}/)
-    .map((b) => b.trim())
-    .filter((b) => b && !/^#\s/.test(b) && !/^\*[^*]+\*$/.test(b) && !/Status:\s*PROPOSED/i.test(b))
-    .map((b) => b.replace(/\s*\[canon[^\]]*\]/gi, '').replace(/^PROPOSED:\s*/i, ''));
-  const inline = (s: string) => s.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g).map((part, i) =>
-    part.startsWith('**') ? <b key={i}>{part.slice(2, -2)}</b> : part.startsWith('*') && part.length > 2 ? <i key={i}>{part.slice(1, -1)}</i> : part);
-  return (
-    <div className="cx-lore">
-      {blocks.map((b, i) => b.startsWith('## ') ? <h4 key={i}>{b.slice(3)}</h4>
-        : b.startsWith('>') ? <blockquote key={i}>{inline(b.replace(/^>\s?/gm, ''))}</blockquote>
-        : /^[-*] /.test(b) ? <ul key={i}>{b.split('\n').map((li, j) => <li key={j}>{inline(li.replace(/^[-*] /, ''))}</li>)}</ul>
-        : <p key={i}>{inline(b)}</p>)}
     </div>
   );
 }
