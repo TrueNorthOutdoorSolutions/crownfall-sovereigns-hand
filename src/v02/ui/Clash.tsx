@@ -32,9 +32,9 @@ export function Clash({ result: r, animate }: { result: ReturnType<typeof clashV
     </div>;
   };
   const notes = r.notes.filter(s => !s.startsWith('Breakthrough:'));
-  return <div className="clash impact" role="status" data-motion={animate}>
+  return <div className="clash impact" role="status" data-motion={animate} data-guard={r.blocked ? through ? 'broken' : 'held' : undefined}>
     {r.blocked && <div className="block-outcome"><Sigil name="challenges"/> {through ? 'Breakthrough · 1 shard breaks' : 'Crown protected · 0 shards lost'}</div>}
-    <div className="clash-row">{fighter(true)}<div className="vs"><Sigil name="battle"/></div>{fighter(false)}</div>
+    <div className="clash-row">{fighter(true)}<div className="vs"><Sigil name={r.blocked && !through ? 'challenges' : 'battle'}/></div>{fighter(false)}</div>
     {!!notes.length && <div className="clash-why">{notes.join(' ')}</div>}
   </div>;
 }

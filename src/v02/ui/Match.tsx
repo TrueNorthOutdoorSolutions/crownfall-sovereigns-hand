@@ -1,3 +1,4 @@
+import { AttackPath, CrownSeal, FallenCrown } from './LivingCrown';
 import { AchievementToast } from './progress/AchievementToast';
 import { AfterBout, followUp, type Destination } from './campaign/AfterBout';
 import { canStartDuel } from './deckAccess';
@@ -190,7 +191,8 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
     return () => clearTimeout(timeout);
   }, [strike]);
   const previous = useRef(game);
-  useBattleTempo(Math.min(...game.players.map(p => p.crown.length)), game.phase === 'over');
+  const pressure = Math.min(...game.players.map(p => p.crown.length));
+  useBattleTempo(pressure, game.phase === 'over');
   const [banner, setBanner] = useState<{ key: number; text: string; tone: 'ascend' | 'shard' | 'turn' | 'scheme' } | null>(null);
   const [flashUid, setFlashUid] = useState<number | null>(null);
   const [fx, setFx] = useState<AscendMoment | null>(null);
@@ -214,12 +216,18 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
     const report = game.lastClash;
     const hit = report && fresh.find(e => e.n === report.n);
     if (hit && report) setClash(clashView(report, previousField, hit.player === ME));
-    else if (fresh.length && game.pending?.player === ME) setClash(null);
+    else if (fresh.length && (game.pending?.player === ME || fresh.some(e => e.kind === 'attack'))) setClash(null);
     previous.current = game;
     const pick = [...fresh].reverse().find((e) => e.kind === 'ascend' || e.kind === 'shard' || e.kind === 'scheme' || e.kind === 'turn');
     // Spotlight the most recent card played this update (face-down Schemes show the card back).
     const play = [...fresh].reverse().find((e) => e.card || /sets a Scheme face-down/.test(e.text));
-    if (fresh.some(e => e.kind === 'shard')) sound('shard');
+    const losses = fresh.filter(e => e.kind === 'shard');
+    if (losses.length) {
+      const fallen = game.players.findIndex(p => !p.crown.length);
+      if (fallen >= 0) sound(fallen === ME ? 'collapse' : 'triumph');
+      else if (game.players[ME].crown.length === 1 && previousField.players[ME].crown.length > 1) sound('last');
+      else sound('shard');
+    }
     else if (hit && report) sound(report.blocked ? 'block' : 'strike');
     else if (fresh.some(e => e.kind === 'ascend')) sound('ascend');
     else if (fresh.length && game.players.some(p => p.field.some(unit => {
@@ -238,9 +246,12 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
     }
     if (pick && !(play && pick.kind === 'scheme' && play.n === pick.n)) {
       const tone = pick.kind === 'ascend' ? 'ascend' : pick.kind === 'shard' ? 'shard' : pick.kind === 'scheme' ? 'scheme' : 'turn';
+      const lost = losses.filter(e => e.player === pick.player).length;
+      const remaining = pick.player == null ? 0 : game.players[pick.player].crown.length;
+      const lossText = `${pick.player === ME ? 'You lose' : 'Rival loses'} ${lost} ${lost === 1 ? 'shard' : 'shards'} · ${remaining} left`;
       const text = pick.kind === 'turn' ? (game.active === ME ? `Round ${round(game)} · Your turn` : `Round ${round(game)} · Rival's turn`)
         : pick.kind === 'ascend' ? humanize(pick.text).replace(/ for \d+ Command.*$/, '!')
-        : pick.kind === 'shard' ? `${pick.player === ME ? 'Your' : "Rival's"} Crown Shard breaks!` : humanize(pick.text).replace(/!.*$/, '!');
+        : pick.kind === 'shard' ? lossText : humanize(pick.text).replace(/!.*$/, '!');
       if (tone !== 'ascend') setBanner({ key: pick.n, text, tone });
     }
     const asc = [...fresh].reverse().find((e) => e.kind === 'ascend');
@@ -427,10 +438,13 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
   const canAttackSel = selChamp && game.phase === 'battle' && selChamp.owner === ME && canAttack(game, selChamp);
 
   return (
-    <div className={training ? 'match training' : 'match'} data-effects={settings.celebrations} data-turn={game.active === ME ? "mine" : "rival"} data-guide={myDecision ? expected?.type : undefined}>
+    <div className={training ? 'match training' : 'match'} data-effects={settings.celebrations} data-speed={fast ? 'fast' : 'normal'}
+      data-pressure={pressure === 1 ? 'last' : pressure <= 3 ? 'cracked' : 'whole'} data-turn={game.active === ME ? "mine" : "rival"} data-guide={myDecision ? expected?.type : undefined}>
       <div className="arena-bg" />
       <div className="match-scroll">
       <div className="battlefield">
+      {game.combat && game.phase !== 'over' && !viewing && !view && !showRules && !fx &&
+        <AttackPath combat={game.combat}/>}
       {/* ── Rival bar ── */}
       <div className="pbar rival">
         <div className="who"><b>{campaign ? campaign.rivalName : 'Rival · AI'}</b><span>{DECKS[them.deckId].name}</span></div>
@@ -448,7 +462,7 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
       <div className="field rival">
         {Array.from({ length: zonesFor(game, AI) }, (_, i) => {
           const c = them.field[i];
-          return <div key={i} data-striking={c && c.uid === strike || undefined} className={`slot ${c ? '' : 'empty'} ${i >= 4 ? 'extra' : ''}`}>{!c && <ZoneMark extra={i >= 4} />}{c && <ChampionToken s={game} c={c} flash={flashUid === c.uid}
+          return <div key={i} data-unit={c?.uid} data-striking={c && c.uid === strike || undefined} className={`slot ${c ? '' : 'empty'} ${i >= 4 ? 'extra' : ''}`}>{!c && <ZoneMark extra={i >= 4} />}{c && <ChampionToken s={game} c={c} flash={flashUid === c.uid}
             targetable={!!canAttackSel || chooseKeys.has(`u:${c.uid}`)} selected={attackerNow?.uid === c.uid}
             onClick={() => clickTheirs(c)} onHover={(on) => inspectChamp(on ? c : null)} />}{c && <FieldBonus game={game} unit={c}/>}</div>;
         })}
@@ -471,7 +485,7 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
       <div className="field mine">
         {Array.from({ length: zonesFor(game, ME) }, (_, i) => {
           const c = me.field[i];
-          return <div key={i} data-teach={myDecision && expected && 'uid' in expected && c?.uid === expected.uid && selected !== c?.uid || undefined} data-striking={c && c.uid === strike || undefined} className={`slot ${c ? '' : 'empty'} ${i >= 4 ? 'extra' : ''}`}>{!c && <ZoneMark extra={i >= 4} />}{c && <ChampionToken s={game} c={c} flash={flashUid === c.uid}
+          return <div key={i} data-teach={myDecision && expected && 'uid' in expected && c?.uid === expected.uid && selected !== c?.uid || undefined} data-unit={c?.uid} data-striking={c && c.uid === strike || undefined} className={`slot ${c ? '' : 'empty'} ${i >= 4 ? 'extra' : ''}`}>{!c && <ZoneMark extra={i >= 4} />}{c && <ChampionToken s={game} c={c} flash={flashUid === c.uid}
             selected={selected === c.uid || attackerNow?.uid === c.uid}
             targetable={chooseKeys.has(`u:${c.uid}`) || blockKeys.has(c.uid) || (equipping !== null && !c.relic) || (myTurnFree && game.phase === 'battle' && canAttack(game, c))}
             onClick={() => clickMine(c)} onHover={(on) => inspectChamp(on ? c : null)} />}{c && <FieldBonus game={game} unit={c}/>}</div>;
@@ -605,7 +619,7 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
       {!viewing && !showRules && !view && inspect && <div className="inspector"><CardFace id={inspect.id} size="lg" live={inspect.live} /><KeywordHelp id={inspect.id} /></div>}
       {clash && !pend && !viewing && !showRules && !view && !fx && game.phase !== 'over' &&
         <Clash key={clash.n} result={clash} animate={settings.celebrations !== 'off'}/>}
-      {banner && !viewing && !showRules && !view && !fx && game.phase !== 'over' && <div className={`banner ${banner.tone === 'shard' ? 'shard-event' : banner.tone}`} key={banner.key}>{banner.text}
+      {banner && !(clash && !pend) && !viewing && !showRules && !view && !fx && game.phase !== 'over' && <div className={`banner ${banner.tone === 'shard' ? 'shard-event' : banner.tone}`} key={banner.key}>{banner.text}
         {banner.tone === 'shard' && settings.celebrations !== 'off' && <span className="shard-spray" aria-hidden="true">
           {Array.from({length:12}, (_,i) => <i key={i} style={{['--angle' as string]: i * 30 + 'deg'}}/>)}
         </span>}</div>}
@@ -633,6 +647,7 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
       {review && <Recap review={reviewOf(game, commands.current)} live={review} close={() => setReview(undefined)} backLabel="Resume match"/>}
       {showRules && <RulesModal onClose={() => setShowRules(false)} />}
       {game.phase === 'over' && training && <div className="overlay results"><div className="modal">
+        {game.players.some(p => !p.crown.length) && <FallenCrown mine={!game.players[ME].crown.length}/>}
         <div className="init-kicker">Training complete</div>
         <h1>{game.winner === ME ? 'Victory' : 'Defeat'}</h1>
         <p>{game.winner === ME ? 'The rival Crown has fallen.' : 'Your last shard broke. Try a new plan in your next battle.'}</p>
@@ -673,12 +688,12 @@ function TurnStrip({ phase }: { phase: string }) {
 /** Five visible facets per Crown. Keep the complete crest clickable when targeting. */
 function CrownFan({ count, side, onClick, targetable }: { count: number; side: 'rival' | 'mine'; onClick?: () => void; targetable?: boolean }) {
   return (
-    <button type="button" className={`crownfan ${side} ${targetable ? 'targetable' : ''}`} onClick={onClick} disabled={!onClick}
+    <button type="button" data-shards={count} className={`crownfan ${side} ${targetable ? 'targetable' : ''}`} onClick={onClick} disabled={!onClick}
       aria-label={`${side === 'rival' ? 'Rival' : 'Your'} Crown: ${count} of 5 shards${targetable ? '. Click to attack it.' : ''}`}>
-      <span className="crest-orbit"><Crest /></span>
+      <CrownSeal count={count}/>
       <b>{side === 'mine' ? 'Your' : 'Rival'} Crown</b>
       <span className="facets">{[0,1,2,3,4].map(i => <i key={i} className={i < count ? 'lit' : 'lost'}/>)}</span>
-      <span className="crown-count">{targetable ? 'Attack the Crown' : `${count} / 5 shards`}</span>
+      <span className="crown-count">{targetable ? 'Attack the Crown' : count === 1 ? 'Last shard' : `${count} / 5 shards`}</span>
     </button>
   );
 }
@@ -695,14 +710,18 @@ function Piles({ side, deck, asc, fallen, onAsc, onFallen }: { side: 'rival' | '
 
 function Crown({ count, onClick, targetable, label }: { count: number; onClick?: () => void; targetable?: boolean; label: string }) {
   const prev = useRef(count);
-  const [cracking, setCracking] = useState<number | null>(null);
+  const [cracking, setCracking] = useState<number[]>([]);
   useEffect(() => {
-    if (count < prev.current) { setCracking(count); const t = setTimeout(() => setCracking(null), 1200); prev.current = count; return () => clearTimeout(t); }
+    const prior = prev.current;
     prev.current = count;
+    if (count === prior) return;
+    setCracking(Array.from({length: Math.max(0, prior-count)}, (_,i) => count+i));
+    const t = setTimeout(() => setCracking([]), 1200);
+    return () => clearTimeout(t);
   }, [count]);
   return (
-    <button type="button" className={`crown ${targetable ? 'targetable' : ''}`} onClick={onClick} disabled={!onClick} aria-label={`${label}: ${count} of 5 shards`}>
-      {Array.from({ length: 5 }, (_, i) => <span key={i} className={`shard ${i < count ? 'whole' : 'broken'} ${cracking !== null && i >= cracking && i < cracking + 2 && i >= count ? 'cracking' : ''}`} />)}
+    <button type="button" data-shards={count} className={`crown ${targetable ? 'targetable' : ''}`} onClick={onClick} disabled={!onClick} aria-label={`${label}: ${count} of 5 shards`}>
+      {Array.from({ length: 5 }, (_, i) => <span key={i} className={`shard ${i < count ? 'whole' : 'broken'} ${cracking.includes(i) ? 'cracking' : ''}`} />)}
       <b>{count}</b>{targetable && <em>Attack the Crown</em>}
     </button>
   );
@@ -753,8 +772,17 @@ function DecisionPanel({ game, pend, act, setInspect, expected }: { expected?: A
   if (!pend || pend.kind === 'mulligan') return null;
   const att = game.combat ? findChampion(game, game.combat.attacker) : null;
   const def = game.combat?.defender != null ? findChampion(game, game.combat.defender) : null;
+  const portrait = att && portraitImage(top(att).id);
+  const pressure = game.players[ME].crown.length;
+  const incoming = att?.owner === AI && game.combat?.target === 'crown';
   const context = att ? (
-    <p className="ctx">{`${att.owner === ME ? 'Your' : "Rival's"} ${champLabel(att)} (⚔${might(game, att)} ⛨${guard(game, att)}) is attacking `}
+    <p className="ctx">
+      {incoming && <span className="incoming" data-critical={pressure === 1}>
+        {portrait && <img src={portrait} alt=""/>}
+        <span>{champLabel(att)}</span><span aria-hidden="true">{def ? <Sigil name="challenges"/> : '→'}</span>
+        <Crest/><strong>{pressure === 1 ? 'Last shard' : pressure + ' shards'}</strong>
+      </span>}
+      {`${att.owner === ME ? 'Your' : "Rival's"} ${champLabel(att)} (⚔${might(game, att)} ⛨${guard(game, att)}) is attacking `}
       {def ? `${def.owner === ME ? 'your' : 'their'} ${champLabel(def)} (⚔${might(game, def)} ⛨${guard(game, def)}).` : game.combat?.target === 'crown' ? (att.owner === ME ? 'the rival Crown.' : 'your Crown.') : '.'}
       {att && def && <Forecast game={game} attacker={att} defender={def} blocking={game.combat?.target === 'crown'}/>}
     </p>
@@ -892,6 +920,7 @@ function Results({ bout, advance, firstClear, unlock, game, commands, onRematch,
   return (
     <div className="overlay results">
       <div className={`modal ${won ? 'victory' : 'defeat'}`}>
+        {game.players.some(p => !p.crown.length) && <FallenCrown mine={!game.players[ME].crown.length}/>}
         <h1>{won ? 'Victory' : 'Defeat'}</h1>
         <p className="lead">{campaign?.done ? campaign.reason === 'Victory.' ? bout?.title : campaign.reason : reason}</p>
         {bout && won && !assisted && <AfterBout bout={bout} first={firstClear} unlock={unlock}/>}

@@ -23,7 +23,7 @@ export function mixEffects() {
   bus.gain.setTargetAtTime(document.hidden || s.muted ? 0 : s.effects / 100, ctx.currentTime, .01);
 }
 
-type Sound = 'rally' | 'strike' | 'block' | 'shard' | 'ascend' | 'scheme' | 'play' | 'seal' | 'foil' | 'reveal';
+type Sound = 'collapse' | 'triumph' | 'last' | 'rally' | 'strike' | 'block' | 'shard' | 'ascend' | 'scheme' | 'play' | 'seal' | 'foil' | 'reveal';
 export function sound(cue: Sound) {
   const audio = ctx, out = bus;
   if (!audio || !out || document.hidden || getSettings().muted || !getSettings().effects) return;
@@ -51,6 +51,19 @@ export function sound(cue: Sound) {
       tone(210, 42, 0, .35, .55, 'triangle');
       if (cue === 'block') [587, 894, 1510].forEach(f => tone(f, f * .99, .04, .45, .09));
       break;
+    case 'collapse':
+    case 'triumph': {
+      tone(155, 32, 0, .86, .42, 'triangle');
+      const chord = cue === 'triumph' ? [294, 440, 587, 740] : [294, 220, 175, 147];
+      chord.forEach((hz,i) => tone(hz, hz, .16+i*.092, 1.12, .095));
+      [1976, 2637, 1568, 3136].forEach((hz,i) => tone(hz, hz*.92, .08+i*.03, .7, .055));
+      break;
+    }
+    case 'last':
+      // A brief double beat on arrival, never a loop under the player's decision.
+      tone(103, 48, .20, .24, .34);
+      tone(86, 43, .39, .28, .25);
+      // fall through to the glass impact
     case 'shard':
       tone(130, 38, 0, .58, .45);
       [1568, 1175, 2349, 988, 1760].forEach((f,i) => tone(f, f * .94, .031*i, .48, .073));
