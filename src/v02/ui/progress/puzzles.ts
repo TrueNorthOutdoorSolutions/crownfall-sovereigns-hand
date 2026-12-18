@@ -30,7 +30,7 @@ export const puzzles: Puzzle[] = [
     lesson:'Compare the live stats after a block. Effects on the field can change both Might and Guard.' },
 ];
 
-function play(game: GameState, action: Action) {
+export function play(game: GameState, action: Action) {
   const who = actor(game);
   if (who === null) throw new Error('No active player');
   const result = apply(game,who,action);

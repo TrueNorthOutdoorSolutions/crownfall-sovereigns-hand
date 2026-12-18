@@ -1,3 +1,4 @@
+import { ResponsePuzzles } from './ResponsePuzzles';
 import React, { useMemo, useRef, useState } from 'react';
 import { champName, guard, might, top } from '../../rules/engine';
 import type { ChampionInPlay, GameState } from '../../rules/types';
@@ -30,6 +31,17 @@ function Fighter({ unit, game }: { unit:ChampionInPlay; game:GameState }) {
 }
 
 export function CombatPuzzles() {
+  const [advanced, setAdvanced] = useState(false);
+  return <>
+    <div className="puzzle-series" role="group" aria-label="Puzzle series">
+      <button className="chip" aria-pressed={!advanced} onClick={() => setAdvanced(false)}>Blocking</button>
+      <button className="chip" aria-pressed={advanced} onClick={() => setAdvanced(true)}>Schemes &amp; Swift</button>
+    </div>
+    {advanced ? <ResponsePuzzles/> : <BlockPuzzles/>}
+  </>;
+}
+
+function BlockPuzzles() {
   const [done, setDone] = useState(progress);
   const [index, setIndex] = useState(() => Math.max(0,puzzles.findIndex(p => !done.includes(p.id))));
   const [attempted, setAttempted] = useState<{ uid:number|null; result:ReturnType<typeof resolve> }>();
