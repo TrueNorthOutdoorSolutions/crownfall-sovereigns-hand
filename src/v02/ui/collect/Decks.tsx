@@ -1,3 +1,4 @@
+import { DeckCoach } from './DeckCoach';
 import { useDeferredRibbons } from '../progress/AchievementToast';
 import { STUDIO } from '../../studio';
 import { CardReader } from '../CardReader';
@@ -35,8 +36,11 @@ export function Decks({ onBack, onPlay, champion }: { champion?: string; onBack:
     return { id:newId(), name:CARDS[champion].name, main:[[champion,1]], ascension, updated:Date.now() };
   });
   const original = React.useRef<SavedDeck | null>(edit);
+  const [coach, setCoach] = useState(false);
+  const [undo, setUndo] = useState<SavedDeck>();
   const [listView, showList] = useState(false);
   const openDeck = (deck: SavedDeck) => {
+    setUndo(undefined);
     original.current = deck;
     showList(false);
     setKind('all');
@@ -120,10 +124,12 @@ export function Decks({ onBack, onPlay, champion }: { champion?: string; onBack:
   };
   const add = (id: string) => {
     if (!canAdd(id)) return;
+    setUndo(undefined);
     if (kindOf(id) === 'ascension') setEdit({ ...edit, ascension: [...edit.ascension, id] });
     else setEdit({ ...edit, main: inMain(id) ? edit.main.map(([c, n]) => [c, c === id ? n + 1 : n] as [string, number]) : [...edit.main, [id, 1]] });
   };
   const remove = (id: string) => {
+    setUndo(undefined);
     if (kindOf(id) === 'ascension') { const i = edit.ascension.lastIndexOf(id); setEdit({ ...edit, ascension: edit.ascension.filter((_, j) => j !== i) }); }
     else setEdit({ ...edit, main: edit.main.map(([c, n]) => [c, c === id ? n - 1 : n] as [string, number]).filter(([, n]) => n > 0) });
   };
@@ -144,8 +150,19 @@ export function Decks({ onBack, onPlay, champion }: { champion?: string; onBack:
         {STUDIO && <label className="note" style={{ display: 'flex', gap: 6, alignItems: 'center' }} title="Build with every Set 1 card, owned or not, for playtesting">
           <input type="checkbox" checked={playtest} onChange={(e) => { setPlaytest(e.target.checked); setSource(e.target.checked ? 'all' : 'owned'); }} /> Playtest: all cards
         </label>}
+        <button type="button" className="btn" onClick={() => setCoach(true)}>Deck coach</button>
         <button type="button" className="btn gold" onClick={() => { saveDeck(edit); setEdit(null); }}>Save deck</button>
       </div>
+      {coach && <DeckCoach deck={edit} owned={id => inventory.counts.get(id) ?? 0}
+        close={() => setCoach(false)} apply={draft => {
+          setUndo(edit);
+          setEdit(draft);
+          showList(true);
+          setCoach(false);
+        }}/>}
+      {undo && <div className="coach-undo" role="status">Cards added to draft
+        <button className="chip" onClick={() => { setEdit({ ...undo, name:edit.name }); setUndo(undefined); }}>Undo additions</button>
+      </div>}
       <nav className="deck-switch" aria-label="Deck builder">
         <button aria-pressed={!listView} onClick={() => showList(false)}>Cards</button>
         <button aria-pressed={listView} onClick={() => showList(true)}>Deck {chk.mainCount}/{DECK_SIZE} · Ascension {chk.ascCount}/{ASCENSION_MAX}</button>

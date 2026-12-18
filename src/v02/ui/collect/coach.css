@@ -1,0 +1,43 @@
+.deck-coach { width:min(920px,95vw); max-width:none; max-height:none; padding:0; margin:auto; color:#d9e7e9; border:1px solid #caa465; border-radius:14px; background:radial-gradient(ellipse at top left,#174452,#071925 64%); font:16px/1.42 var(--ui); box-shadow:0 22px 80px #000b }
+.deck-coach[open] { display:flex; flex-direction:column; height:min(800px,94dvh) }
+.deck-coach::backdrop { background:#020c17da; backdrop-filter:blur(5px) }
+.deck-coach :is(header,footer),.coach-undo { display:flex; gap:14px; align-items:center; padding:14px 24px; background:#04101eb8; justify-content:space-between; color:#ffe8b2 }
+.deck-coach header { justify-content:flex-start; border-bottom:1px solid #ad8b5166 }
+.deck-coach header div { min-width:0 }
+.deck-coach header img { width:68px; height:68px; border-radius:50%; object-fit:cover; object-position:center 21%; border:2px solid #cba469 }
+.deck-coach header small { text-transform:uppercase; letter-spacing:.17em; color:#8fddd6 }
+.deck-coach header button { margin-left:auto }
+.deck-coach :is(h2,h3) { margin:0; font:600 25px/1.3 var(--display); color:#ffe2a1; overflow:hidden; white-space:nowrap; text-overflow:ellipsis }
+.deck-coach h3 { font-size:18px; margin-bottom:12px; white-space:normal }
+.deck-coach button { cursor:pointer; color:#e5f4ff; background:#0d2536; border:1px solid #5a8293; border-radius:7px; font:600 16px var(--ui); padding:10px 14px }
+.deck-coach button:hover,.deck-coach button[aria-pressed=true] { background:#195058; border-color:#e9c477; color:#ffe5ab }
+.deck-coach .coach-apply { background:linear-gradient(#ffeab2,#d5a556); color:#211507; border-color:#edc47b }
+.coach-scroll { flex:1; overflow:auto; padding:22px; overscroll-behavior:contain }
+.coach-options { display:flex; gap:7px }
+.coach-options button { flex:1 }
+.coach-body { display:grid; grid-template-columns:1fr 1fr; gap:22px; align-items:start }
+.coach-body>section { min-width:0; padding:16px; background:#061320a3; border-top:1px solid #51818a }
+.coach-bars { display:flex; gap:8px; justify-content:space-around; align-items:flex-end }
+.coach-bars div { flex:1; text-align:center }
+.coach-bars i { display:block; min-height:2px; background:linear-gradient(#8ee7cf,#246571); border-top:2px solid #fde0a1; margin:4px auto }
+.coach-bars small,.coach-cards small { display:block; color:#a3d9dc }
+.coach-cards { margin-bottom:20px }
+.coach-cards>button { display:flex; width:100%; text-align:left; border:0; background:transparent; font-weight:400; align-items:center; gap:12px; padding:7px 0; border-bottom:1px solid #719caa40 }
+.coach-cards img { width:46px; height:46px; object-fit:cover; border-radius:5px }
+.coach-cards b { margin-left:auto; color:#ffe3a4 }
+.coach-hand { padding-top:16px; border-top:1px solid #a58a5c77 }
+.coach-draw { display:grid; grid-template-columns:repeat(3,1fr); margin-top:12px; gap:6px }
+.coach-draw button { padding:0; border-color:transparent; overflow:hidden }
+.coach-draw img { width:100%; display:block }
+.coach-error { color:#ffb8a5 }
+.coach-undo { justify-content:center; font:16px var(--ui); padding:6px }
+@media(max-width:700px) {
+  .coach-body { grid-template-columns:1fr; gap:10px }
+  .deck-coach :is(header,footer),.coach-scroll,.coach-body>section { padding:10px; gap:8px }
+  .deck-coach header img { height:45px; width:45px }
+  .deck-coach h2 { font-size:18px }
+  .deck-coach button { font-size:14px; padding:10px 7px }
+  .deck-coach footer { font-size:14px }
+  .deck-coach footer button { flex:none }
+  .stage .editing .screen-top .btn { font-size:14px; padding:9px 7px }
+}
