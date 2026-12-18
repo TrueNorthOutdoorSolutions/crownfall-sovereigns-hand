@@ -28,6 +28,7 @@ export function Recap({ review, live, close, backLabel = 'Back to results' }: {
   const [selected, select] = useState(review.rounds);
   const [reading, read] = useState<string>();
   const [mode, filter] = useState<'round' | 'command' | 'shards'>(live ?? 'round');
+  const [highlight, highlightShard] = useState<number>();
   const shards = mode === 'shards';
   useLayoutEffect(() => {
     const el = dialog.current!;
@@ -37,8 +38,14 @@ export function Recap({ review, live, close, backLabel = 'Back to results' }: {
   useLayoutEffect(() => {
     const el = list.current!;
     dialog.current?.querySelector('nav [aria-pressed=true]')?.scrollIntoView({ block:'nearest', inline:'nearest' });
+    const target = el.querySelector<HTMLElement>('.review-target');
+    if (target) {
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({ block: 'center' });
+      return;
+    }
     el.scrollTop = mode === 'command' || (!shards && selected === review.rounds) ? el.scrollHeight : 0;
-  }, [selected, mode, review.rounds]);
+  }, [selected, mode, review.rounds, highlight]);
   const entries = review.log.filter(e => shards ? e.kind === 'shard' : Math.floor(e.turn / 2) + 1 === selected);
   function detail(e: LogEntry) {
     return <div key={e.n}>{eventText(e)}
@@ -50,7 +57,7 @@ export function Recap({ review, live, close, backLabel = 'Back to results' }: {
     onCancel={e => { if (e.target === e.currentTarget) { e.preventDefault(); close(); } }} onClick={e => { if (e.target === e.currentTarget) close(); }}>
     <section className="reader-panel">
       <header>{live ? 'Match paused' : 'Match review'}<button className="reader-dismiss" aria-label="Close review" onClick={close}>×</button></header>
-      <nav aria-label="Review by round">
+      <nav aria-label="Review by round" onClick={() => highlightShard(undefined)}>
         <button aria-pressed={shards} onClick={() => filter('shards')}>Shards lost</button>
         {Array.from({length:review.rounds}, (_, i) =>
           <button key={i} aria-pressed={mode === 'round' && selected === i + 1} onClick={() => { select(i + 1); filter('round'); }}>Round {i+1}</button>)}
@@ -78,9 +85,17 @@ export function Recap({ review, live, close, backLabel = 'Back to results' }: {
           })}
         </> : <>
           {!entries.length && <li>No shards broke during this match.</li>}
-          {entries.map(e => <li key={e.n} className={'event-' + e.kind}>
+          {entries.map(e => <li key={e.n} tabIndex={highlight === e.n ? -1 : undefined}
+            className={'event-' + e.kind + (highlight === e.n ? ' review-target' : '')}>
             <small>{shards ? 'Round ' + (Math.floor(e.turn / 2) + 1) : labels[e.kind]}</small>
-            {detail(e)}
+            <div>
+              {detail(e)}
+              {shards && <button className="shard-context" onClick={() => {
+                select(Math.floor(e.turn / 2) + 1);
+                highlightShard(e.n);
+                filter('round');
+              }}>Show in round ›</button>}
+            </div>
           </li>)}
         </>}
       </ol>

@@ -157,7 +157,9 @@ function Game() {
   }
   if (Studio && screen === 'studio') return <Stage><React.Suspense fallback="Loading studio…"><Studio campaign={() => setScreen('campaign')} home={() => setScreen('menu')}/></React.Suspense></Stage>;
   if (opening) return <Stage><Opening packs={opening} onLeave={destination => { showRecent(destination === 'collection'); setOpening(null); setScreen(destination); }} /></Stage>;
-  if (screen === 'history') return <Stage><History back={() => setScreen('menu')} rematch={decks => begin({ decks, seed: newSeed() })}/></Stage>;
+  if (screen === 'history') return <Stage><History back={() => setScreen('menu')}
+    briefing={target => { navigate(target); setScreen('campaign'); }}
+    rematch={decks => begin({ decks, seed: newSeed() })}/></Stage>;
   if (screen === 'shop') return <Stage><Shop onBack={() => setScreen('menu')} onOpened={setOpening} /></Stage>;
   if (screen === 'collection') return <Stage><Collection recent={recent} onBack={() => { showRecent(false); setScreen('menu'); }} /></Stage>;
   if (screen === 'campaign') return <Stage ribbons={false}><Campaign destination={destination} onBack={() => { navigate(undefined); setScreen('menu'); }} onStart={(b) => begin({ decks: [b.playerDeck, b.bout.crowning ? b.bout.crowning[b.difficulty].deck : b.bout.deck], seed: newSeed(), bout: b })} /></Stage>;

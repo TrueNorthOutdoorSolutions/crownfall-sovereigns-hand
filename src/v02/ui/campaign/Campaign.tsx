@@ -1,3 +1,4 @@
+import { chapterOpen as canEnterChapter, boutOpen } from './access';
 import { AchievementToast } from '../progress/AchievementToast';
 import type { Destination } from './AfterBout';
 import './journey.css';
@@ -36,7 +37,7 @@ export function Campaign({ destination, onBack, onStart }: { destination?: Desti
   const profile = useProfile();
   const cleared = (id: string) => !!profile.campaign?.[id];
   // A chapter opens once the previous chapter's Crowning is won; the screen opens on the furthest open chapter.
-  const chapterOpen = (i: number) => i === 0 || cleared(ACT_I.chapters[i - 1].bouts.at(-1)!.id);
+  const chapterOpen = (i: number) => canEnterChapter(profile, i);
   const [chapterIdx, setChapterIdx] = useState(() => {
     const target = destination?.chapter;
     if (target !== undefined && ACT_I.chapters[target] && (STUDIO || chapterOpen(target))) return target;
@@ -53,7 +54,7 @@ export function Campaign({ destination, onBack, onStart }: { destination?: Desti
     }
   }, [chapterIdx]);
   const chapter: Chapter = ACT_I.chapters[chapterIdx];
-  const unlocked = (b: Bout) => { const i = chapter.bouts.indexOf(b); return i === 0 || cleared(chapter.bouts[i - 1].id); };
+  const unlocked = (b: Bout) => boutOpen(profile, chapter, b);
   const next = chapter.bouts.find(b => !cleared(b.id) && unlocked(b));
   const [open, setOpen] = useState<Bout | null>(() =>
     chapter.bouts.find(b => b.id === destination?.open && (STUDIO || unlocked(b))) ?? null);

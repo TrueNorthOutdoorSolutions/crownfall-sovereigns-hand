@@ -130,3 +130,7 @@
 .recap .command-change strong { color:#ffd1ae; margin-left:10px; font:600 15px var(--ui) }
 .recap .command-change strong.gain { color:#92e6cf }
 .recap .command-change div div { margin-top:4px }
+.ledger .history-bout { color:#9de3da; font:600 16px/1.4 var(--ui); margin-bottom:5px }
+.ledger .pairing > span { display:block; margin-top:6px }
+.recap .shard-context { margin-top:8px; padding:7px 12px; color:#ffdf99; font-size:15px }
+.recap .review-target { background:#533d2866; box-shadow:inset 3px 0 #ecbd68; padding-left:12px; outline-offset:-2px }
