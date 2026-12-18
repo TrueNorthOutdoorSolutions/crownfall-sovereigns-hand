@@ -24,12 +24,17 @@ const costOf = (id: string) => (CARDS[id] as { cost: number }).cost;
 const newId = () => Math.random().toString(36).slice(2, 10);
 const OPPONENTS = STARTER_DECK_IDS.filter((d) => (DECKS[d].set ?? 1) === 1);
 
-export function Decks({ onBack, onPlay }: { onBack: () => void; onPlay: (deckId: string, opponent: string) => void }) {
+export function Decks({ onBack, onPlay, champion }: { champion?: string; onBack: () => void; onPlay: (deckId: string, opponent: string) => void }) {
   useDeferredRibbons();
   const profile = useProfile();
   const ask = useConfirm();
-  const original = React.useRef<SavedDeck | null>(null);
-  const [edit, setEdit] = useState<SavedDeck | null>(null);
+  const [edit, setEdit] = useState<SavedDeck | null>(() => {
+    if (!champion) return null;
+    const ascension = [champion+'-2',champion+'-3'];
+    if (![champion,...ascension].every(id => copiesOfCard(profile,id) > 0)) return null;
+    return { id:newId(), name:CARDS[champion].name, main:[[champion,1]], ascension, updated:Date.now() };
+  });
+  const original = React.useRef<SavedDeck | null>(edit);
   const [listView, showList] = useState(false);
   const openDeck = (deck: SavedDeck) => {
     original.current = deck;

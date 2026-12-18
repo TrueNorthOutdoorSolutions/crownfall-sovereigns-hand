@@ -1,0 +1,38 @@
+.master-banner { display:flex; width:100%; align-items:center; gap:22px; padding:0 28px 0 0; margin-bottom:14px; cursor:pointer; border:1px solid #967442; background:linear-gradient(105deg,#215159,#0b2735 44%,#071426); border-radius:10px; text-align:left; overflow:hidden; color:#daece9; font:16px var(--ui) }
+.master-banner:hover { border-color:#ffdd87 }
+.master-banner img { width:180px; height:112px; object-fit:cover; object-position:50% 20%; mask-image:linear-gradient(90deg,black 65%,transparent) }
+.master-banner span { display:grid; gap:4px; padding:10px 0 }
+.master-banner span:last-child { margin-left:auto; text-align:right }
+.master-banner small { color:#92dfd2; text-transform:uppercase; letter-spacing:.12em; font-size:12px }
+.master-banner strong { color:#ffe3a1; font:600 24px/1.2 var(--display) }
+.master-banner progress { width:100%; height:7px; accent-color:#dfb25e }
+.master-marks { display:flex; gap:7px; margin:5px }
+.master-marks i { width:8px; height:8px; border:1px solid #819799; transform:rotate(45deg) }
+.master-marks i[data-met=true] { background:#f8d582; border-color:#ffeac2; box-shadow:0 0 6px #fbae38a6 }
+.hall .cx-page .master-routes { grid-column:1/-1; display:flex; flex-wrap:wrap; align-items:center; gap:12px; padding:12px 18px; background:#061b29; color:#c9d9de; font:15px var(--ui) }
+.master-routes .btn { display:grid; gap:4px }
+.master-routes small { font:14px var(--ui); text-transform:none; letter-spacing:normal }
+.master-routes .chip[aria-pressed=true] { color:#92e3cf; border-color:currentColor }
+.master-results { color:#c9dfe5; font:15px var(--ui); margin:10px auto; max-width:500px; border-block:1px solid #b8975c59; padding:6px; background:#051925a3 }
+.master-results summary { cursor:pointer; color:#ffdf99; padding:6px; font-weight:600 }
+.master-results div { display:flex; gap:12px; align-items:center; text-align:left; padding:5px 10px }
+.master-results img { border-radius:50%; object-fit:cover; width:40px; height:40px; border:1px solid #b9945a }
+.master-results b { color:#95e3dc }
+@media(max-width:940px),(orientation:portrait) {
+  .hall .cx-page .master-routes { grid-row:2; padding:10px; gap:8px }
+  .hall.hall-codex .cx-page>article { grid-row:3 }
+  .hall.hall-codex .cx-page>section { grid-row:4 }
+  .master-routes button { flex:1 1 150px; white-space:normal }
+  .master-banner { gap:8px; padding-right:8px; font-size:13px }
+  .master-banner strong { font-size:17px }
+  .master-banner small { font-size:10px; letter-spacing:.04em }
+  .master-banner img { width:24%; height:110px }
+  .master-banner span:last-child { max-width:29% }
+}
+.hall .cx-champ .master-marks { background:#021021bb; border-radius:14px; padding:5px 9px; margin:2px }
+.hall .cx-champ .master-marks i { border-color:#b3c9cb }
+.hall .cx-champ .master-marks i[data-met=true] { border-color:#ffdf97 }
+@media(max-width:940px),(orientation:portrait) {
+  .hall .cx-champ b { font-size:17px; overflow-wrap:anywhere }
+  .hall .cx-champ small { font-size:14px }
+}

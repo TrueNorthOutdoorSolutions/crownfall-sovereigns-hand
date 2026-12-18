@@ -1,3 +1,5 @@
+import { useDeferredRibbons } from '../progress/AchievementToast';
+import { MasteryBanner, MasteryRoutes, recordFor, type Routes } from './Mastery';
 import { AscendFx } from '../AscendFx';
 import { VoicePreview } from '../VoicePreview';
 import { useProgress } from '../../progress/stats';
@@ -37,7 +39,8 @@ const CHAMPIONS = (() => {
 
 type Tab = 'champions' | 'traits' | 'rules';
 
-export function Codex({ onBack }: { onBack: () => void }) {
+export function Codex({ onBack, ...routes }: Routes & { onBack: () => void }) {
+  useDeferredRibbons();
   const screen = React.useRef<HTMLDivElement>(null);
   const [story, showStory] = useState(false);
   const [tab, setTab] = useState<Tab>('champions');
@@ -57,7 +60,7 @@ export function Codex({ onBack }: { onBack: () => void }) {
         <div className="spacer" /><button className="btn" onClick={() => showStory(true)}>Arena story</button><button className="btn gold" onClick={() => setPreview(true)}>Set 2 preview</button><Wallet />
       </div>
       <div key={pick ?? tab} className="screen-body">
-        {pick ? <ChampionPage id={pick} /> : tab === 'champions' ? <ChampionGrid onPick={setPick} /> : tab === 'traits' ? <Traits onPick={setPick} edition={edition} setEdition={setEdition}/> : <Rules onRules={() => setRules(true)} />}
+        {pick ? <ChampionPage id={pick} {...routes} /> : tab === 'champions' ? <ChampionGrid onPick={setPick} /> : tab === 'traits' ? <Traits onPick={setPick} edition={edition} setEdition={setEdition}/> : <Rules onRules={() => setRules(true)} />}
       </div>
       {story && <Chronicle close={() => showStory(false)}/>}
       {rules && <RulesModal onClose={() => setRules(false)} />}
@@ -68,24 +71,27 @@ export function Codex({ onBack }: { onBack: () => void }) {
 // Cosmetic milestones use completed matches already recorded by the profile.
 function useMastery() {
   const { stats } = useProgress();
-  return (id: string) => {
-    const played = !!stats.set.champions_played?.includes(id);
-    const wins = stats.sum['wins_with.' + id] ?? 0;
-    const awakened = stats.sum['awaken.' + id] ?? 0;
-    return { played, wins, awakened, complete: played && wins > 0 && awakened > 0 };
-  };
+  return (id: string) => recordFor(stats,id);
 }
 
 function ChampionGrid({ onPick }: { onPick: (id: string) => void }) {
   const mastery = useMastery();
-  const [unfinished, setUnfinished] = useState(false);
+  const [filter, setFilter] = useState('all');
+  const visible = (id: string) => {
+    const record = mastery(id);
+    if (filter === 'unfinished') return !record.complete;
+    if (filter === 'close') return record.count === 2;
+    if (filter === 'done') return record.complete;
+    return true;
+  };
   const [query, setQuery] = useState('');
   const [tier, setTier] = useState<number | 0>(0);
   const [origin, setOrigin] = useState('');
   const origins = useMemo(() => [...new Set(CHAMPIONS.flatMap((c) => c.s1.origins))].sort(), []);
-  const list = CHAMPIONS.filter((c) => (!unfinished || !mastery(c.id).complete) && ([c.s1.name, c.s1.title, c.s2?.title].join(' ')).toLowerCase().includes(query.trim().toLowerCase()) && (!tier || c.s1.tier === tier) && (!origin || c.s1.origins.includes(origin)));
+  const list = CHAMPIONS.filter((c) => visible(c.id) && ([c.s1.name, c.s1.title, c.s2?.title].join(' ')).toLowerCase().includes(query.trim().toLowerCase()) && (!tier || c.s1.tier === tier) && (!origin || c.s1.origins.includes(origin)));
   return (
     <>
+      <MasteryBanner pick={onPick}/>
       <div className="coll-filters">
         <input type="search" placeholder="Champion or title" aria-label="Find a champion" value={query} onChange={e => setQuery(e.target.value)} />
         <button type="button" className={`chip ${tier === 0 ? 'on' : ''}`} onClick={() => setTier(0)}>All tiers</button>
@@ -95,7 +101,12 @@ function ChampionGrid({ onPick }: { onPick: (id: string) => void }) {
           <option value="">Every Origin</option>
           {origins.map((o) => <option key={o} value={o}>{nice(o)}</option>)}
         </select>
-        <button className={'chip' + (unfinished ? ' on' : '')} aria-pressed={unfinished} onClick={() => setUnfinished(!unfinished)}>Unmastered</button>
+        <select className="cx-select" value={filter} onChange={e => setFilter(e.target.value)} aria-label="Filter by mastery">
+          <option value="all">All progress</option>
+          <option value="unfinished">Unmastered</option>
+          <option value="close">One goal left</option>
+          <option value="done">Mastered</option>
+        </select>
         <span className="cx-count">{list.length} of {CHAMPIONS.length} champions</span>
       </div>
       <div className="cx-grid">
@@ -104,6 +115,7 @@ function ChampionGrid({ onPick }: { onPick: (id: string) => void }) {
           <button type="button" key={c.id} className="cx-champ" onClick={() => onPick(c.id)} style={{ ['--oc' as string]: ORIGIN_COLORS[c.s1.origins[0]] ?? '#c9a24a' }}>
             <span className="cx-portrait" style={{ backgroundImage: `url(${portraitImage(c.id) ?? artUrl(c.id, 1)})` }} />
             {mastery(c.id).complete && <span className="cx-medal"><Sigil name="achievements"/> Mastered</span>}
+            <span className="master-marks" aria-label={mastery(c.id).count+' of 3 milestones'}>{mastery(c.id).marks.map((met,i) => <i key={i} data-met={met}/>)}</span>
             <b>{c.s1.name}</b><small>{c.s1.title}</small>
             <span className="cx-meta">Tier {ROMAN[c.s1.tier]} · {c.s1.origins.map(nice).join(' / ')}</span>
           </button>
@@ -113,7 +125,7 @@ function ChampionGrid({ onPick }: { onPick: (id: string) => void }) {
   );
 }
 
-function ChampionPage({ id }: { id: string }) {
+function ChampionPage({ id, ...routes }: Routes & { id: string }) {
   const c = CHAMPIONS.find((x) => x.id === id)!;
   const record = useMastery()(id);
   const [replay, play] = useState<string>();
@@ -139,6 +151,7 @@ function ChampionPage({ id }: { id: string }) {
           <span data-met={!!record.awakened}>{record.awakened ? '✓ Awakenings · ' + record.awakened : 'Reach three stars'}</span>
         </div>
       </header>
+      <MasteryRoutes id={id} {...routes}/>
       <section>
       <div className="section-h">The Shattered Crown · Set 1</div>
       <div className="cx-cards"><CardShelf ids={ids(c.s1)} label="Set 1" size="md"/></div>

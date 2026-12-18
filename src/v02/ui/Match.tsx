@@ -1,3 +1,4 @@
+import { MasteryResults } from './codex/Mastery';
 import { AttackPath, CrownSeal, FallenCrown } from './LivingCrown';
 import { AchievementToast } from './progress/AchievementToast';
 import { battleById } from '../campaign/oath';
@@ -37,7 +38,7 @@ import { rewardMatch } from '../economy/profile';
 import { applySetup, judge, objectiveText } from '../campaign/setup';
 import type { Verdict } from '../campaign/setup';
 import type { Bout, BoutSetup, Objective } from '../campaign/act1';
-import { commitMatch, summarizeMatch, trackField } from '../progress/stats';
+import { getProgress, type Stats, commitMatch, summarizeMatch, trackField } from '../progress/stats';
 import type { FieldTracker } from '../progress/stats';
 
 const ME: PlayerIndex = 0;
@@ -163,6 +164,7 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
     }
   }, [game, campaign, verdict]);
   // Progression (achievements / challenges): follow the player's field, record the match once when it ends.
+  const [before] = useState(() => getProgress().stats);
   const tracked = useRef<FieldTracker>(resume?.tracker ?? {});
   React.useLayoutEffect(() => {
     setSaved(checkpoint(ticket, { actions: moves.current, step, guided, assisted: assisted.current }, game.phase === 'over'));
@@ -661,7 +663,7 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
           <button className="secondary" onClick={onExit}>Menu</button>
         </div>
       </div></div>}
-      {game.phase === 'over' && !training && (!campaign || verdict.done) && <Results bout={ticket.bout?.bout} advance={campaign?.advance} firstClear={firstClear} unlock={unlock} game={game} commands={commands.current} onRematch={onRematch} onExit={onExit} campaign={campaign ? verdict : undefined} assisted={assisted.current} />}
+      {game.phase === 'over' && !training && (!campaign || verdict.done) && <Results before={before} bout={ticket.bout?.bout} advance={campaign?.advance} firstClear={firstClear} unlock={unlock} game={game} commands={commands.current} onRematch={onRematch} onExit={onExit} campaign={campaign ? verdict : undefined} assisted={assisted.current} />}
     </div>
   );
 }
@@ -907,8 +909,8 @@ function rewardOnce(seed: number, won: boolean) {
   return rewarded.get(seed)!;
 }
 
-function Results({ bout, advance, firstClear, unlock, game, commands, onRematch, onExit, campaign, assisted = false }: {
-  bout?: Bout; advance?: CampaignHooks['advance']; firstClear: boolean; unlock?: string;
+function Results({ before, bout, advance, firstClear, unlock, game, commands, onRematch, onExit, campaign, assisted = false }: {
+  before: Stats; bout?: Bout; advance?: CampaignHooks['advance']; firstClear: boolean; unlock?: string;
   game: GameState; commands: CommandChange[]; onRematch: (swap: boolean) => void;
   onExit: () => void; campaign?: Verdict; assisted?: boolean;
 }) {
@@ -935,6 +937,7 @@ function Results({ bout, advance, firstClear, unlock, game, commands, onRematch,
         </div>
         {assisted && <p className="note">Test aids played part of this match, so it earns no Valor or progress.</p>}
         {reward && <div className="valor-reward" aria-label="Valor earned"><b>+{reward.total} ✧ Valor</b>{reward.lines.map(([l, n]) => <span key={l}>{l} +{n}</span>)}</div>}
+        {!assisted && <MasteryResults before={before}/>}
         <AchievementToast />
         {!!lastMoves.length && <details className="recent-moves" open={!campaign}>
           <summary>Last moves</summary>

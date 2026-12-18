@@ -97,6 +97,7 @@ function Game() {
       accept: 'Start new match', cancel: 'Keep save', proceed: start,
     });
   };
+  const [draft, setDraft] = useState<string>();
   const [mine, setMine] = useState<DeckId>('banner');
   const [hovered, hover] = useState<DeckId | null>(null);
   const [rivalPick, setRivalPick] = useState(0);
@@ -166,8 +167,11 @@ function Game() {
   if (screen === 'achievements') return <Stage><Achievements onBack={() => setScreen('menu')} /></Stage>;
   if (screen === 'challenges') return <Stage><Challenges onBack={() => setScreen('menu')} /></Stage>;
   if (screen === 'settings') return <Stage><Settings onBack={() => { setSaved(loadMatch()); setScreen('menu'); }} /></Stage>;
-  if (screen === 'codex') return <Stage><Codex onBack={() => setScreen('menu')} /></Stage>;
-  if (screen === 'decks') return <Stage><Decks onBack={() => setScreen('menu')} onPlay={(deck, opp) => { setScreen('decks'); begin({ decks: [deck, opp], seed: newSeed() }); }} /></Stage>;
+  if (screen === 'codex') return <Stage><Codex
+    choose={deck => { setMine(deck); setRivalPick(0); setScreen('arena'); }}
+    build={id => { setDraft(id); setScreen('decks'); }}
+    onBack={() => setScreen('menu')} /></Stage>;
+  if (screen === 'decks') return <Stage><Decks champion={draft} onBack={() => { setDraft(undefined); setScreen('menu'); }} onPlay={(deck, opp) => { setDraft(undefined); setScreen('decks'); begin({ decks: [deck, opp], seed: newSeed() }); }} /></Stage>;
   const selectDeck = (d: DeckId) => { setMine(d); setRivalPick(0); };
   const opponent = other(mine);
   const lock = (id: string) => deckLock(getProfile(), id);
