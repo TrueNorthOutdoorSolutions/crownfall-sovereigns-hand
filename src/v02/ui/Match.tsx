@@ -1,3 +1,5 @@
+import { decisions, practiceFrom, type Decision } from './practice';
+import { PracticePicker } from './PracticePicker';
 import { MasteryResults } from './codex/Mastery';
 import { AttackPath, CrownSeal, FallenCrown } from './LivingCrown';
 import { AchievementToast } from './progress/AchievementToast';
@@ -97,7 +99,10 @@ function FieldBonus({ game, unit }: { game: GameState; unit: ChampionInPlay }) {
   </div>;
 }
 
-export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
+type Attempt = Decision & { original: { won: boolean; rounds: number; shards: number[] } };
+
+export function Match({ ticket, onExit, onRematch, campaign, finishTraining, practice }: {
+  practice?: Attempt;
   ticket: Ticket & { resume?: Resume };
   finishTraining: (screen: 'arena' | 'collection') => void;
   onExit: () => void;
@@ -124,7 +129,10 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
     if (expected) setStep(step + (alreadySet ? 2 : 1));
     else if (guided) setGuided(false);
   };
-  const assisted = useRef(resume?.assisted ?? false);
+  const assisted = useRef(!!practice || !!resume?.assisted);
+  const [choices, setChoices] = useState<Decision[]>();
+  const [attempt, setAttempt] = useState<{ choice: Attempt; at: Resume; run: number }>();
+  const deal = () => applySetup(newGame({ seed, decks }), campaign?.setup);
   const [unlock] = useState(() => {
     const prize = prizes.find((_, i) => ticket.bout?.bout.id === 'c' + (i + 1) + '-crowning');
     return prize && deckLock(getProfile(), prize) ? DECKS[prize].name : undefined;
@@ -167,6 +175,7 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
   const [before] = useState(() => getProgress().stats);
   const tracked = useRef<FieldTracker>(resume?.tracker ?? {});
   React.useLayoutEffect(() => {
+    if (practice) return;
     setSaved(checkpoint(ticket, { actions: moves.current, step, guided, assisted: assisted.current }, game.phase === 'over'));
   }, [ticket, game, step, guided]);
   useEffect(() => { tracked.current = trackField(tracked.current, game, ME); }, [game]);
@@ -284,7 +293,7 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
   // The AI acts whenever it holds the decision, at a pace a person can follow.
   // Test aids: #autoplay = the AI also plays your seat; #autoturns = it plays your turns but leaves blocks,
   // responses, Shardfall and target choices to you.
-  const autoplay = DEV_TOOLS && !training && typeof location !== 'undefined' &&
+  const autoplay = DEV_TOOLS && !practice && !training && typeof location !== 'undefined' &&
     (location.hash === '#autoplay' || (location.hash === '#autoturns' && !game.pending));
   useEffect(() => {
     const who = actor(game);
@@ -441,9 +450,22 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
   const myTurnFree = game.active === ME && !game.pending && game.phase !== 'over';
   const canAttackSel = selChamp && game.phase === 'battle' && selChamp.owner === ME && canAttack(game, selChamp);
 
+  // Keep the completed match mounted. A separate instance owns the temporary board.
+  if (attempt) return <Match key={attempt.run} ticket={{ ...ticket, resume:attempt.at }} practice={attempt.choice}
+    campaign={campaign} finishTraining={finishTraining} onExit={() => setAttempt(undefined)}
+    onRematch={() => setAttempt({ ...attempt, run:attempt.run+1 })}/>;
+
   return (
     <div className={training ? 'match training' : 'match'} data-effects={settings.celebrations} data-speed={fast ? 'fast' : 'normal'}
       data-pressure={pressure === 1 ? 'last' : pressure <= 3 ? 'cracked' : 'whole'} data-turn={game.active === ME ? "mine" : "rival"} data-guide={myDecision ? expected?.type : undefined}>
+      {choices && <PracticePicker choices={choices} close={() => setChoices(undefined)} choose={choice => {
+        const at = practiceFrom(deal(), moves.current, choice.index);
+        if (at) setAttempt({ at, run:0, choice:{ ...choice, original:{
+          won:verdict.done ? verdict.won : game.winner === ME,
+          rounds:round(game), shards:game.players.map(p => p.crown.length),
+        } } });
+        setChoices(undefined);
+      }}/>}
       <div className="arena-bg" />
       <div className="match-scroll">
       <div className="battlefield">
@@ -550,15 +572,21 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
       {/* ── Side panel ── */}
       <aside className="side" ref={side}>
         <div className="side-title"><Crest/> {training ? 'Training' : campaign ? 'Campaign' : 'Play vs AI'}</div>
+        {practice && <div className="practice-status">
+          <b>Practice · Round {practice.round}</b>
+          <span>Original move · {practice.label}</span>
+          <button className="ghost" onClick={() => onRematch(false)}>Restart practice</button>
+        </div>}
         <div className="side-top">
           <button type="button" className="ghost" onClick={() => setShowRules(true)}>Rules</button>
           <button type="button" aria-label={fast ? 'Speed: fast' : 'Speed: normal'} title="Toggle game speed" className={`ghost ${fast ? 'on' : ''}`} onClick={() => { setFast(!fast); setSetting('speed', fast ? 'normal' : 'fast'); }}>{fast ? 'Fast' : 'Normal'}</button>
           <button type="button" className="ghost" aria-pressed={settings.muted} onClick={() => setSetting('muted', !settings.muted)}>{settings.muted ? 'Unmute' : 'Mute'}</button>
+          {practice ? <button className="ghost" onClick={onExit}>End practice</button> :
           <button type="button" className="ghost" title={saved ? 'Resume from the main menu on this device' : 'Storage unavailable'} onClick={() => {
             if (saved) onExit();
             else ask({ title: 'Leave without saving?', detail: 'This device could not save the match. Leaving will lose your progress.',
               cancel: 'Keep playing', accept: 'Leave match', proceed: onExit });
-          }}>{saved ? 'Save & exit' : 'Exit unsaved'}</button>
+          }}>{saved ? 'Save & exit' : 'Exit unsaved'}</button>}
         </div>
         {campaign && <section className="bout-goal" aria-label="Bout objective">
           <div><strong>Objective</strong>
@@ -636,6 +664,7 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
               ? <img className="rival-face" src={portraitImage(ticket.bout.bout.portrait)} alt=""/>
               : <Crest/>}
             <div className="deal-names">{DECKS[decks[0]].name} <i>vs</i> {campaign?.rivalName ?? DECKS[decks[1]].name}</div>
+            {practice && <button className="secondary" onClick={onExit}>End practice</button>}
             <h2>{coaching ? 'Five shards defend your Crown' : 'Your opening hand'}</h2>
             {campaign && <p className="deal-goal">{objectiveText(campaign.objective)}</p>}
             {coaching && <p>Break all five rival shards to win. Keep this hand to follow the gold highlights.</p>}
@@ -663,7 +692,7 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining }: {
           <button className="secondary" onClick={onExit}>Menu</button>
         </div>
       </div></div>}
-      {game.phase === 'over' && !training && (!campaign || verdict.done) && <Results before={before} bout={ticket.bout?.bout} advance={campaign?.advance} firstClear={firstClear} unlock={unlock} game={game} commands={commands.current} onRematch={onRematch} onExit={onExit} campaign={campaign ? verdict : undefined} assisted={assisted.current} />}
+      {game.phase === 'over' && !training && (!campaign || verdict.done) && <Results practice={practice} openPractice={() => setChoices(decisions(deal(),moves.current))} before={before} bout={ticket.bout?.bout} advance={campaign?.advance} firstClear={firstClear} unlock={unlock} game={game} commands={commands.current} onRematch={onRematch} onExit={onExit} campaign={campaign ? verdict : undefined} assisted={assisted.current} />}
     </div>
   );
 }
@@ -909,7 +938,8 @@ function rewardOnce(seed: number, won: boolean) {
   return rewarded.get(seed)!;
 }
 
-function Results({ before, bout, advance, firstClear, unlock, game, commands, onRematch, onExit, campaign, assisted = false }: {
+function Results({ practice, openPractice, before, bout, advance, firstClear, unlock, game, commands, onRematch, onExit, campaign, assisted = false }: {
+  practice?: Attempt; openPractice: () => void;
   before: Stats; bout?: Bout; advance?: CampaignHooks['advance']; firstClear: boolean; unlock?: string;
   game: GameState; commands: CommandChange[]; onRematch: (swap: boolean) => void;
   onExit: () => void; campaign?: Verdict; assisted?: boolean;
@@ -935,17 +965,30 @@ function Results({ before, bout, advance, firstClear, unlock, game, commands, on
           <div><b>{game.stats.ascends[ME]}</b><span>your Ascensions</span></div>
           <div><b>{game.stats.schemes[ME]}</b><span>Schemes you sprang</span></div>
         </div>
-        {assisted && <p className="note">Test aids played part of this match, so it earns no Valor or progress.</p>}
+        {practice && <table className="practice-compare">
+          <caption>Practice from round {practice.round} · Original rewards unchanged</caption>
+          <thead><tr><th>Match</th><th>Result</th><th>Rounds</th><th>You</th><th>Rival</th></tr></thead>
+          <tbody>{[practice.original,{ won, rounds:round(game), shards:game.players.map(p => p.crown.length) }].map((row,i) =>
+            <tr key={i}><th scope="row">{i ? 'Practice' : 'Original'}</th><td>{row.won ? 'Won' : 'Lost'}</td>
+              <td>{row.rounds}</td>{row.shards.map((n,k) => <td key={k}>{n} {n===1 ? 'shard' : 'shards'}</td>)}</tr>)}</tbody>
+        </table>}
+        {assisted && !practice && <p className="note">Test aids played part of this match, so it earns no Valor or progress.</p>}
         {reward && <div className="valor-reward" aria-label="Valor earned"><b>+{reward.total} ✧ Valor</b>{reward.lines.map(([l, n]) => <span key={l}>{l} +{n}</span>)}</div>}
         {!assisted && <MasteryResults before={before}/>}
-        <AchievementToast />
+        {!practice && <AchievementToast />}
         {!!lastMoves.length && <details className="recent-moves" open={!campaign}>
           <summary>Last moves</summary>
           <ol className="res-log">{lastMoves.map(e => <li key={e.n}>{eventText(e)}</li>)}</ol>
         </details>}
-        <ReviewButton game={game} commands={commands} outcome={{won, reason: campaign?.done ? campaign.reason : game.endReason ?? ''}}/>
+        <div className="review-tools">
+          {!assisted && <button type="button" className="review-launch" onClick={openPractice}>Practice a decision</button>}
+          <ReviewButton game={game} commands={commands} outcome={{won, reason: campaign?.done ? campaign.reason : game.endReason ?? ''}}/>
+        </div>
         <div className="btnrow center">
-          {campaign ? <>
+          {practice ? <>
+            <button className="primary" onClick={() => onRematch(false)}>Try again</button>
+            <button className="secondary" onClick={onExit}>Original results</button>
+          </> : campaign ? <>
             {next && advance && <button type="button" className="primary big" onClick={() => advance(next.to)}>{next.label}</button>}
             <button type="button" className={next ? 'secondary' : 'primary big'} onClick={onExit}>Campaign map</button>
             <button type="button" className="secondary" onClick={() => onRematch(false)}>Retry Bout</button>
