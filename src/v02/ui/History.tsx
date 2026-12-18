@@ -99,6 +99,6 @@ export function History({ back, rematch, briefing }: {
         })}
       </section>
     </div>
-    {selected && <Recap review={selected} close={() => select(undefined)} backLabel="Back to history"/>}
+    {selected && <Recap outcome={selected} review={selected} close={() => select(undefined)} backLabel="Back to history"/>}
   </main>;
 }

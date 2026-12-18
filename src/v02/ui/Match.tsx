@@ -943,7 +943,7 @@ function Results({ before, bout, advance, firstClear, unlock, game, commands, on
           <summary>Last moves</summary>
           <ol className="res-log">{lastMoves.map(e => <li key={e.n}>{eventText(e)}</li>)}</ol>
         </details>}
-        <ReviewButton game={game} commands={commands}/>
+        <ReviewButton game={game} commands={commands} outcome={{won, reason: campaign?.done ? campaign.reason : game.endReason ?? ''}}/>
         <div className="btnrow center">
           {campaign ? <>
             {next && advance && <button type="button" className="primary big" onClick={() => advance(next.to)}>{next.label}</button>}

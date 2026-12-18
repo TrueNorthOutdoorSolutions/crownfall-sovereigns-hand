@@ -1,3 +1,5 @@
+import { Highlights } from './MatchHighlights';
+import { roundOf } from './highlights';
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { GameState, LogEntry } from '../rules/types';
@@ -20,14 +22,14 @@ const labels: Record<LogEntry['kind'], string> = {
   scheme:'Response', effect:'Effect', info:'Match', win:'Result',
 };
 
-export function Recap({ review, live, close, backLabel = 'Back to results' }: {
-  review: Review; live?: 'round' | 'command'; close: () => void; backLabel?: string;
+export function Recap({ review, outcome, live, close, backLabel = 'Back to results' }: {
+  review: Review; outcome?: { won: boolean; reason: string }; live?: 'round' | 'command'; close: () => void; backLabel?: string;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const list = useRef<HTMLOListElement>(null);
   const [selected, select] = useState(review.rounds);
   const [reading, read] = useState<string>();
-  const [mode, filter] = useState<'round' | 'command' | 'shards'>(live ?? 'round');
+  const [mode, filter] = useState<'round' | 'command' | 'shards' | 'highlights'>(live ?? (outcome ? 'highlights' : 'round'));
   const [highlight, highlightShard] = useState<number>();
   const shards = mode === 'shards';
   useLayoutEffect(() => {
@@ -36,8 +38,9 @@ export function Recap({ review, live, close, backLabel = 'Back to results' }: {
     return () => el.close();
   }, []);
   useLayoutEffect(() => {
-    const el = list.current!;
+    const el = list.current;
     dialog.current?.querySelector('nav [aria-pressed=true]')?.scrollIntoView({ block:'nearest', inline:'nearest' });
+    if (!el) return;
     const target = el.querySelector<HTMLElement>('.review-target');
     if (target) {
       target.focus({ preventScroll: true });
@@ -58,11 +61,14 @@ export function Recap({ review, live, close, backLabel = 'Back to results' }: {
     <section className="reader-panel">
       <header>{live ? 'Match paused' : 'Match review'}<button className="reader-dismiss" aria-label="Close review" onClick={close}>×</button></header>
       <nav aria-label="Review by round" onClick={() => highlightShard(undefined)}>
+        {outcome && <button className="hl-tab" aria-pressed={mode === 'highlights'} onClick={() => filter('highlights')}>Highlights</button>}
         <button aria-pressed={shards} onClick={() => filter('shards')}>Shards lost</button>
         {Array.from({length:review.rounds}, (_, i) =>
           <button key={i} aria-pressed={mode === 'round' && selected === i + 1} onClick={() => { select(i + 1); filter('round'); }}>Round {i+1}</button>)}
         {review.commands && <button aria-pressed={mode === 'command'} onClick={() => filter('command')}>Command</button>}
       </nav>
+      {mode === 'highlights' && outcome ? <Highlights review={review} outcome={outcome} round={selected} select={select}
+        jump={event => { select(roundOf(event)); highlightShard(event.n); filter('round'); }}/> :
       <ol ref={list} tabIndex={0} aria-label={mode === 'command' ? 'Command history' : shards ? 'All broken shards' : 'Round ' + selected}>
         {mode === 'command' ? <>
           {!review.commands?.length && <li>Command history begins on the first turn.</li>}
@@ -98,7 +104,7 @@ export function Recap({ review, live, close, backLabel = 'Back to results' }: {
             </div>
           </li>)}
         </>}
-      </ol>
+      </ol>}
       <footer>
         <span>{live ? 'Shards' : 'Final shards'} · You {review.shards[0]}</span>
         <span>Rival {review.shards[1]}</span>
@@ -109,10 +115,10 @@ export function Recap({ review, live, close, backLabel = 'Back to results' }: {
   </dialog>, document.body);
 }
 
-export function ReviewButton({ game, commands }: { game: GameState; commands: Review['commands'] }) {
+export function ReviewButton({ game, commands, outcome }: { outcome?: { won: boolean; reason: string }; game: GameState; commands: Review['commands'] }) {
   const [open, setOpen] = useState(false);
   return <>
     <button className="review-launch" onClick={() => setOpen(true)}>Review match ›</button>
-    {open && <Recap review={reviewOf(game, commands)} close={() => setOpen(false)}/>}
+    {open && <Recap outcome={outcome} review={reviewOf(game, commands)} close={() => setOpen(false)}/>}
   </>;
 }
