@@ -45,3 +45,8 @@
   .hall .cx-page>article { grid-row:2; padding:0 14px 12px }
   .hall .cx-page>section { grid-row:3 }
 }
+.oath-brief,.oath-outcome { display:grid; gap:5px; padding:12px 16px; background:linear-gradient(105deg,#123743,#071825); border-left:3px solid #dcb469; margin:0 0 18px; color:#c4dddf; text-align:left; font:16px/1.4 var(--ui) }
+.oath-brief strong,.oath-outcome strong { color:#ffe2a3 }
+.oath-brief small,.oath-outcome b { color:#94e5db; margin-right:6px }
+.oath-outcome { margin:10px auto; max-width:540px; max-height:180px; overflow:auto }
+@media(max-width:800px) { .oath-brief,.oath-outcome { padding:9px; font-size:14px } }

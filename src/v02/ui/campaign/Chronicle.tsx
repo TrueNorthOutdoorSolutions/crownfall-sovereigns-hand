@@ -2,7 +2,10 @@ import React, { useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { scenes } from '../../campaign/arenaStory.json';
 import canon from '../../../../prototype-v0.2/data/canon-snapshot.json';
-import { ALL_LINES } from '../../content/cards';
+import { battleAt, playKey, reached, saveStory, type Oath, type Mark } from '../../campaign/oath';
+import type { Bout } from '../../campaign/act1';
+import { getProfile } from '../../economy/profile';
+import { ALL_LINES, CARDS } from '../../content/cards';
 import { saveKey } from '../../studio';
 import { portraitImage } from '../cardart';
 import './chronicle.css';
@@ -14,12 +17,11 @@ const pages = [
 ];
 const choicePage = 3;
 const key = saveKey('arena-reading');
-type Oath = 'aurelia' | 'varr';
-type Mark = { page: number; oath?: Oath };
-function bookmark(): Mark {
+function bookmark(key: string, start?: Mark): Mark {
   try {
-    const m = JSON.parse(localStorage.getItem(key) || 'null');
+    const m = start ?? JSON.parse(localStorage.getItem(key) || 'null');
     if (Number.isInteger(m?.page) && pages[m.page] &&
+        (key !== playKey || reached(m, id => !!getProfile().campaign?.[id])) &&
         (m.page <= choicePage || m.oath === 'aurelia' || m.oath === 'varr')) return m;
   } catch { /* Reading without storage is supported. */ }
   return { page: 0 };
@@ -36,16 +38,22 @@ export function Seasons({ id }: { id: string }) {
   })}</div>;
 }
 
-export function Chronicle({ close, campaign = false }: { close: () => void; campaign?: boolean }) {
+export function Chronicle({ close, play, start }: { close: () => void; play?: (bout: Bout) => void; start?: Mark }) {
+  const storage = play ? playKey : key;
   const dialog = useRef<HTMLDialogElement>(null);
   const text = useRef<HTMLDivElement>(null);
-  const [{page,oath}, setMark] = useState(bookmark);
+  const [mark, setMark] = useState(() => bookmark(storage, start));
+  const {page,oath} = mark;
+  const battle = play && battleAt(mark);
+  useLayoutEffect(() => {
+    if (storage === playKey) return saveStory(mark);
+    try { localStorage.setItem(storage, JSON.stringify(mark)); } catch { /* Session only. */ }
+  }, [storage, mark]);
   const [pick, setPick] = useState<string>();
   function go(index: number, branch = oath) {
     const next = { page: index, oath: branch };
     setPick(undefined);
     setMark(next);
-    try { localStorage.setItem(key, JSON.stringify(next)); } catch { /* Session only. */ }
   }
   useLayoutEffect(() => {
     const node = dialog.current!;
@@ -63,7 +71,8 @@ export function Chronicle({ close, campaign = false }: { close: () => void; camp
     const scene = scenes.find(s => s.key === k)!;
     const lines = scene.items.flatMap(i => 'line' in i && i.line && (!i.line.branch || i.line.branch === oath) ? [i.line] : []);
     return { scene, lines };
-  }).filter(s => s.lines.length || s.scene.kind === 'choice');
+  }).filter(s => s.lines.length || s.scene.kind === 'choice')
+    .filter(({scene}) => !play || (!['victory','defeat'].includes(scene.kind) && !['02.03','02.04','12.05'].includes(scene.key)));
   const cast = [...new Set(sections.flatMap(s => s.lines.map(l => l.speaker)).filter(id => loreOf(id)))];
   const hero = pick ?? cast[0] ?? (page === 7 ? 'crownless' : 'kael');
   const name = canon.champions.find(c => c.id === hero)!.name;
@@ -75,8 +84,18 @@ export function Chronicle({ close, campaign = false }: { close: () => void; camp
       </aside>
       <section>
         <header><span>Arena of Ascension · The Broken Oath</span>
-          <button onClick={close}>{campaign ? 'Campaign map' : 'Back to Codex'}</button></header>
+          <button onClick={close}>{play ? 'Campaign map' : 'Back to Codex'}</button></header>
         <div className="book-text" ref={text} tabIndex={-1}>
+          {play && page === 0 && <div className="oath-brief">
+            <strong>The Broken Oath · Five optional battles</strong>
+            <span>Fight alongside Kael and Rowan. Choose your ally on the Arena stair. Your progress stays on this device.</span>
+          </div>}
+          {battle && <div className="oath-brief">
+            <small>Proposed card battle · Opening field</small>
+            <strong>{battle.rules}</strong>
+            <span>Your shards · {battle.setup?.myCrown} &nbsp; Rival shards · {battle.setup?.rivalCrown}</span>
+            {page === 6 && <span>Break the rival Crown to win. {CARDS['guardian-golem'].text}</span>}
+          </div>}
           <h2>{sections[0].scene.title}</h2>
           {cast.length > 1 && <nav aria-label="Characters">{cast.map(id =>
             <button key={id} aria-pressed={hero === id} onClick={() => setPick(id)}>
@@ -91,16 +110,19 @@ export function Chronicle({ close, campaign = false }: { close: () => void; camp
               return <details key={scene.key}><summary>{scene.title}</summary>{words}</details>;
             return <div key={scene.key}>
               {!!i && <h4>{scene.title}</h4>}{words}
-              {scene.kind === 'choice' && <small>This choice follows you through the story on this device. It has no effect on your deck or Arena save.</small>}
+              {scene.kind === 'choice' && <small>{play ? 'Your chosen ally starts the next two battles beside you. Your deck and Arena save stay the same.' : 'This choice follows you through the story on this device. It has no effect on your deck or Arena save.'}</small>}
             </div>;
           })}
         </div>
         <footer className={page === choicePage ? "book-choice" : undefined}>
           <button onClick={() => go(page - 1)} disabled={!page}>Back</button>
-          <span>{page + 1} / {pages.length}</span>
+          {battle && getProfile().campaign?.[battle.id]
+            ? <button onClick={() => go(page+1)}>Continue story</button>
+            : <span>{page + 1} / {pages.length}</span>}
           {page === choicePage ? sections.at(-1)!.scene.items.map(item => 'option' in item &&
             <button key={item.option} className="book-gold" onClick={() => go(page+1,item.option as Oath)}>{item.label}</button>) :
-            <button className="book-gold" onClick={() => go((page+1)%pages.length)}>{page === pages.length-1 ? 'Read again' : 'Continue story'}</button>}
+            play && battle ? <button className="book-gold" onClick={() => play(battle)}>Play battle</button> :
+            <button className="book-gold" onClick={() => go((page+1)%pages.length)}>{page === pages.length-1 ? (play ? 'Play again' : 'Read again') : 'Continue story'}</button>}
         </footer>
       </section>
     </div>

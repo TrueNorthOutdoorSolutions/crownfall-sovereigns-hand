@@ -1,8 +1,14 @@
 # Shared Crownfall story
 
-The **Arena story** reader in Campaign and Codex presents the approved Act I dialogue from Arena of Ascension. It follows The Broken Oath through the Crystal Golem and the Chronicle. The oath is a choice of loyalties. Both branches are available for rereading. The bookmark and oath stay in this browser and do not change either game's roster or rewards.
+The **Arena story** reader in Codex presents the approved Act I dialogue from Arena of Ascension. It follows The Broken Oath through the Crystal Golem and the Chronicle. The oath is a choice of loyalties. Both branches are available for rereading. The bookmark and oath stay in this browser and do not change either game's roster or rewards.
 
 The card game's eight chapters are a separate set of trials. Their proposed notes and Lantern Watch remain distinct from the Arena script. The card battle against Crownless is outside the reader. Arena round instructions, recruitment notices and unlock prompts belong to Arena only.
+
+## Play Arena story
+
+Campaign offers five optional PROPOSED card battles using existing decks, objectives and card abilities. Kael and Rowan face Mites and Shardlings. Choosing Aurelia or General Varr changes the starting fields in the next two fights. Both join the last fight. Defeat the rival Crown to win. The Golem uses its printed Block ability. Arena's stun and round mechanics are dialogue context only.
+
+The story checkpoint is separate from the Codex bookmark. Wins save the next scene, losses allow a retry, and cleared battles can be skipped on a return visit. Restarting the campaign resets the playable path. The battles have no first-clear awards or deck unlocks. Ordinary match achievements still apply.
 
 ## Refresh from an approved Arena checkout
 

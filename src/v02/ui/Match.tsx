@@ -1,6 +1,7 @@
 import { AttackPath, CrownSeal, FallenCrown } from './LivingCrown';
 import { AchievementToast } from './progress/AchievementToast';
-import { AfterBout, followUp, type Destination } from './campaign/AfterBout';
+import { battleById } from '../campaign/oath';
+import { AfterBout, StoryOutcome, followUp, type Destination } from './campaign/AfterBout';
 import { canStartDuel } from './deckAccess';
 import { getProfile } from '../economy/profile';
 import { deckLock, prizes } from '../economy/unlocks';
@@ -924,7 +925,7 @@ function Results({ bout, advance, firstClear, unlock, game, commands, onRematch,
         {game.players.some(p => !p.crown.length) && <FallenCrown mine={!game.players[ME].crown.length}/>}
         <h1>{won ? 'Victory' : 'Defeat'}</h1>
         <p className="lead">{campaign?.done ? campaign.reason === 'Victory.' ? bout?.title : campaign.reason : reason}</p>
-        {bout && won && !assisted && <AfterBout bout={bout} first={firstClear} unlock={unlock}/>}
+        {bout && !assisted && (battleById(bout.id) ? <StoryOutcome id={bout.id} won={won}/> : won && <AfterBout bout={bout} first={firstClear} unlock={unlock}/>)}
         <div className="res-stats">
           <div><b>{round(game)}</b><span>rounds</span></div>
           <div><b>{game.stats.shardsBroken[ME]}</b><span>shards you broke</span></div>

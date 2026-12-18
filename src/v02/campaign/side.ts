@@ -1,3 +1,4 @@
+import { battleById } from './oath';
 import { ACT_I, type Bout, type BoutSetup, type Chapter } from './act1';
 import { CARDS, DECKS } from '../content/cards';
 
@@ -26,7 +27,7 @@ export const watch = [
 ];
 
 export const isWatch = (b: Bout) => watch.some(w => w.id === b.id);
-export const chapterOf = (id: string) => watch.some(b => b.id === id) ? 0 :
+export const chapterOf = (id: string) => battleById(id) || watch.some(b => b.id === id) ? 0 :
   ACT_I.chapters.findIndex(c => c.bouts.some(b => b.id === id));
 export const findBout = (chapter: Chapter, id?: string) =>
-  chapter.bouts.find(b => b.id === id) ?? (chapter === ACT_I.chapters[0] ? watch.find(b => b.id === id) : undefined);
+  chapter.bouts.find(b => b.id === id) ?? (chapter === ACT_I.chapters[0] ? watch.find(b => b.id === id) ?? battleById(id) : undefined);

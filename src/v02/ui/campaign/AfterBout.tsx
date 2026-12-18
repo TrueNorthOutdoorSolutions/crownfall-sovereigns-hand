@@ -1,3 +1,5 @@
+import { battleById, saveStory, type Mark } from '../../campaign/oath';
+import { scenes } from '../../campaign/arenaStory.json';
 import { chapterOf, watch, isWatch } from '../../campaign/side';
 import React, { useState } from 'react';
 import { ACT_I, type Bout } from '../../campaign/act1';
@@ -6,10 +8,12 @@ import { getProfile } from '../../economy/profile';
 import { CardReader } from '../CardReader';
 import { portraitImage } from '../cardart';
 
-export type Destination = { chapter: number; open?: string; prologue?: boolean };
+export type Destination = { chapter: number; open?: string; prologue?: boolean; story?: Mark };
 
 export function followUp(bout: Bout) {
   const chapter = chapterOf(bout.id);
+  const battle = battleById(bout.id);
+  if (battle) return { label: 'Continue story', to: { chapter, story: { page: battle.page + 1, oath: battle.oath } } };
   const path = isWatch(bout) ? watch : ACT_I.chapters[chapter].bouts;
   const next = path[path.findIndex(b => b.id === bout.id) + 1];
   const later = ACT_I.chapters[chapter + 1];
@@ -44,5 +48,21 @@ export function AfterBout({ bout, first, unlock }: { bout: Bout; first: boolean;
       </button>;
     })}
     {reading && <CardReader id={reading} onClose={() => read(undefined)} closeLabel="Back to rewards"/>}
+  </section>;
+}
+
+export function StoryOutcome({ id, won }: { id: string; won: boolean }) {
+  const battle = battleById(id)!;
+  React.useEffect(() => {
+    if (won) saveStory({ page: battle.page + 1, oath: battle.oath });
+  }, [battle, won]);
+  const scene = scenes.find(s => s.key === (won ? battle.victory : battle.defeat));
+  return <section className="oath-outcome" aria-label="The Broken Oath">
+    <strong>The Broken Oath · Battle {[1,2,4,5,6].indexOf(battle.page) + 1} of 5</strong>
+    {scene?.items.map(item => {
+      const line = 'line' in item && item.line;
+      if (!line || (line.branch && line.branch !== battle.oath)) return null;
+      return <div key={line.id}><b>{line.name}</b> {line.text}</div>;
+    })}
   </section>;
 }

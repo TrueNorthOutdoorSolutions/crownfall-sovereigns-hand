@@ -1,3 +1,4 @@
+import { saveStory } from '../../campaign/oath';
 import { clearCheckpoint } from '../session';
 import { announce } from '../audio';
 import { Sigil } from '../Regalia';
@@ -66,7 +67,7 @@ export function Settings({ onBack }: { onBack: () => void }) {
             <Section title="Your progress">
               <p className="st-note">Saved on this device only. Campaign: {cleared} Bout{cleared === 1 ? '' : 's'} cleared.</p>
               <Row label="Restart the campaign" help="Clears completed Bouts and your saved campaign match. You keep your rewards. Each Bout pays its first-clear reward only once.">
-                <Confirm label="Restart campaign" again="Press again to restart" onConfirm={() => { resetCampaign(); clearCheckpoint(true); setMsg('Campaign restarted.'); }} />
+                <Confirm label="Restart campaign" again="Press again to restart" onConfirm={() => { resetCampaign(); saveStory({ page: 0 }); clearCheckpoint(true); setMsg('Campaign restarted.'); }} />
               </Row>
               <Row label="Default settings" help="Put every option on this page back to how it started.">
                 <Confirm label="Restore defaults" again="Press again to restore" onConfirm={() => { resetSettings(); setMsg('Settings restored.'); }} />

@@ -1,3 +1,4 @@
+import { battleById, type Mark } from '../../campaign/oath';
 import { Chronicle } from './Chronicle';
 import { findBout, isWatch, watch } from '../../campaign/side';
 import { chapterOpen as canEnterChapter, boutOpen } from './access';
@@ -60,9 +61,12 @@ export function Campaign({ destination, onBack, onStart }: { destination?: Desti
   const next = chapter.bouts.find(b => !cleared(b.id) && unlocked(b));
   const [open, setOpen] = useState<Bout | null>(() => {
     const target = findBout(chapter, destination?.open);
-    return target && (STUDIO || unlocked(target)) ? target : null;
+    return target && !battleById(target.id) && (STUDIO || unlocked(target)) ? target : null;
   });
-  const [reading, read] = useState(false);
+  const [reading, read] = useState<Mark | boolean>(() => {
+    const battle = battleById(destination?.open);
+    return destination?.story ?? (battle && unlocked(battle) ? { page: battle.page, oath: battle.oath } : false);
+  });
   const [intro, setIntro] = useState(() => destination ? !!destination.prologue : !chapter.bouts.some(b => cleared(b.id)));
   React.useEffect(() => {
     if (!open && !intro) return;
@@ -77,7 +81,13 @@ export function Campaign({ destination, onBack, onStart }: { destination?: Desti
 
   return (
     <div className="screen campaign">
-      {(reading || (intro && chapterIdx === 0)) && <Chronicle campaign close={() => { read(false); setIntro(false); }}/>}
+      {(reading || (intro && chapterIdx === 0)) && <Chronicle
+        start={typeof reading === 'object' ? reading : undefined}
+        play={bout => {
+          read(false);
+          setIntro(false);
+          onStart({ bout, difficulty: 'contender', playerDeck: ACT_I.chapters[0].playerDeck });
+        }} close={() => { read(false); setIntro(false); }}/>}
       <div className="camp-bg" aria-hidden="true" />
       <div inert={intro || !!open} className="screen-top"><button type="button" className="btn" onClick={onBack}>← Menu</button>
         <h2>{STUDIO && 'Sandbox · '}Act I · {ACT_I.title}</h2><div className="spacer" /><Wallet /></div>
@@ -104,7 +114,7 @@ export function Campaign({ destination, onBack, onStart }: { destination?: Desti
             <div>
               {next ? <button type="button" className="btn gold" onClick={() => setOpen(next)}>Next · {next.title}</button> :
                 <strong>{chapterIdx === ACT_I.chapters.length - 1 ? 'Act I complete' : 'Chapter complete'}</strong>}
-              <button type="button" className="btn" onClick={() => read(true)}>Arena story</button>
+              <button type="button" className="btn" onClick={() => read(true)}>Play Arena story</button>
               {chapterIdx !== 0 && <button type="button" className="btn" onClick={() => setIntro(true)}>Chapter notes</button>}
             </div>
           </section>
