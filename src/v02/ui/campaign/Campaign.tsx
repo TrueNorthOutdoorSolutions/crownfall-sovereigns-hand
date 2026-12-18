@@ -1,3 +1,4 @@
+import { findBout, isWatch, watch } from '../../campaign/side';
 import { chapterOpen as canEnterChapter, boutOpen } from './access';
 import { AchievementToast } from '../progress/AchievementToast';
 import type { Destination } from './AfterBout';
@@ -17,7 +18,7 @@ import { Wallet } from '../collect/Shop';
 export interface StartBout { bout: Bout; difficulty: Difficulty; playerDeck: string }
 
 const DIFF_NAMES: Record<Difficulty, string> = { contender: 'Contender', masterwork: 'Masterwork', omega: 'Omega' };
-const label = (b: Bout) => (b.crowning ? 'The Crowning' : `Trial ${b.trial} · Bout ${b.bout}`);
+const label = (b: Bout) => (isWatch(b) ? 'Lantern Watch · ' + b.bout + ' / 3 · Proposed' : b.crowning ? 'The Crowning' : `Trial ${b.trial} · Bout ${b.bout}`);
 
 function Lines({ lines }: { lines: StoryLine[] }) {
   return (
@@ -56,8 +57,10 @@ export function Campaign({ destination, onBack, onStart }: { destination?: Desti
   const chapter: Chapter = ACT_I.chapters[chapterIdx];
   const unlocked = (b: Bout) => boutOpen(profile, chapter, b);
   const next = chapter.bouts.find(b => !cleared(b.id) && unlocked(b));
-  const [open, setOpen] = useState<Bout | null>(() =>
-    chapter.bouts.find(b => b.id === destination?.open && (STUDIO || unlocked(b))) ?? null);
+  const [open, setOpen] = useState<Bout | null>(() => {
+    const target = findBout(chapter, destination?.open);
+    return target && (STUDIO || unlocked(target)) ? target : null;
+  });
   const [intro, setIntro] = useState(() => destination ? !!destination.prologue : !chapter.bouts.some(b => cleared(b.id)));
   React.useEffect(() => {
     if (!open && !intro) return;
@@ -102,6 +105,19 @@ export function Campaign({ destination, onBack, onStart }: { destination?: Desti
             </div>
           </section>
           {!intro && !open && <AchievementToast />}
+          {chapterIdx === 0 && <section className="watch-route" aria-label="Lantern Watch">
+            <div><span>Optional · Proposed</span><h3>Lantern Watch</h3>
+              <small>{watch.filter(b => cleared(b.id)).length} / {watch.length} cleared · No bout rewards</small>
+            </div>
+            {watch.map((b,i) => {
+              const locked = !STUDIO && !unlocked(b);
+              return <button type="button" key={b.id} disabled={locked} onClick={() => setOpen(b)}
+                style={{ backgroundImage: 'url(' + portraitImage(b.portrait) + ')' }}>
+                <span>{cleared(b.id) ? '✓ Cleared' : locked ? 'Locked' : ['Survive','Defend','Duel'][i]}</span>
+                <b>{b.title}</b>
+              </button>;
+            })}
+          </section>}
           {[1, 2, 3, 4].map((t) => (
             <div key={t} className="camp-trial">
               <div className="camp-trial-name">{t <= 3 ? `Trial ${t} · ${chapter.trials[t - 1]}` : 'The Crowning'}</div>
@@ -149,7 +165,8 @@ export function Campaign({ destination, onBack, onStart }: { destination?: Desti
                 <div><b>Objective</b> {objectiveText(open.objective)}</div>
                 {open.rules && <div><b>Rules</b> {open.rules}</div>}
                 <div><b>Rival</b> {open.rival} · <b>Your deck</b> {chapter.playerDeckName}</div>
-                <div><b>Reward</b> ✧ {open.reward.valor} Valor{open.reward.cards?.length ? ` · ${open.reward.cards.map((c) => `${CARDS[c].name}${(CARDS[c] as { star?: number }).star && (CARDS[c] as { star: number }).star > 1 ? ` ${'★'.repeat((CARDS[c] as { star: number }).star)}` : ''}`).join(', ')}` : ''}{cleared(open.id) || profile.previousClears?.includes(open.id) ? ' (already claimed)' : ''}</div>
+                {isWatch(open) ? <div>Optional side story. No Valor or cards for clearing this bout.</div> :
+                <div><b>Reward</b> ✧ {open.reward.valor} Valor{open.reward.cards?.length ? ` · ${open.reward.cards.map((c) => `${CARDS[c].name}${(CARDS[c] as { star?: number }).star && (CARDS[c] as { star: number }).star > 1 ? ` ${'★'.repeat((CARDS[c] as { star: number }).star)}` : ''}`).join(', ')}` : ''}{cleared(open.id) || profile.previousClears?.includes(open.id) ? ' (already claimed)' : ''}</div>}
               </div>
               {open.crowning ? (
                 <div className="sp-diff">

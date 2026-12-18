@@ -1,3 +1,4 @@
+import { chapterOf, watch, isWatch } from '../../campaign/side';
 import React, { useState } from 'react';
 import { ACT_I, type Bout } from '../../campaign/act1';
 import { CARDS, isChampionCard } from '../../content/cards';
@@ -8,9 +9,9 @@ import { portraitImage } from '../cardart';
 export type Destination = { chapter: number; open?: string; prologue?: boolean };
 
 export function followUp(bout: Bout) {
-  const chapter = ACT_I.chapters.findIndex(c => c.bouts.some(b => b.id === bout.id));
-  const current = ACT_I.chapters[chapter];
-  const next = current.bouts[current.bouts.findIndex(b => b.id === bout.id) + 1];
+  const chapter = chapterOf(bout.id);
+  const path = isWatch(bout) ? watch : ACT_I.chapters[chapter].bouts;
+  const next = path[path.findIndex(b => b.id === bout.id) + 1];
   const later = ACT_I.chapters[chapter + 1];
   if (next && !getProfile().campaign?.[next.id]) {
     return { label: 'Next bout · ' + next.title, to: { chapter, open: next.id } };
@@ -22,6 +23,11 @@ export function followUp(bout: Bout) {
 
 export function AfterBout({ bout, first, unlock }: { bout: Bout; first: boolean; unlock?: string }) {
   const [reading, read] = useState<string>();
+  if (isWatch(bout)) return <section className="bout-loot" role="status">
+    <div><small>Lantern Watch · {bout.bout} / {watch.length}</small>
+      <strong>{bout === watch.at(-1) ? 'Lantern Watch complete' : 'Side bout cleared'}</strong>
+    </div>
+  </section>;
   const last = ACT_I.chapters.at(-1)!.bouts.at(-1)!.id === bout.id;
   return <section className="bout-loot" aria-label="Campaign rewards">
     <div role="status">

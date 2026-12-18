@@ -1,3 +1,4 @@
+import { chapterOf, findBout } from '../campaign/side';
 import { saveKey } from '../studio';
 // Keep the moves, never a second editable copy of the board or campaign rewards.
 import { commandChanges, type CommandChange } from './commandReview';
@@ -69,9 +70,10 @@ export function loadMatch(): (Ticket & { resume: Resume }) | null {
     let bout: StartBout | undefined;
     if (campaign) {
       const { id, difficulty } = campaign;
-      const chapter = ACT_I.chapters.find(c => c.bouts.some(b => b.id === id));
+      const chapter = ACT_I.chapters[chapterOf(id)];
       if (!chapter || chapter.playerDeck !== decks[0] || !['contender','masterwork','omega'].includes(difficulty)) return null;
-      const original = chapter.bouts.find(b => b.id === id)!;
+      const original = findBout(chapter, id);
+      if (!original || (!original.crowning && difficulty !== 'contender')) return null;
       if (decks[1] !== (original.crowning ? original.crowning[difficulty].deck : original.deck)) return null;
       bout = { bout: original, difficulty, playerDeck: decks[0] };
     }

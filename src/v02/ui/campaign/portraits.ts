@@ -1,3 +1,4 @@
+import { watch } from '../../campaign/side';
 import { ACT_I, ALL_BOUTS } from '../../campaign/act1';
 import { DECKS } from '../../content/cards';
 import { SET1_PRINTINGS } from '../../content/printings';
@@ -6,7 +7,7 @@ import { SET1_PRINTINGS } from '../../content/printings';
 const printed = new Set(SET1_PRINTINGS.filter(p => p.kind === 'base').map(p => p.cardId));
 const used = new Set<string>();
 const speakers = new Set(ALL_BOUTS.map(b => b.portrait));
-export const scene = new Map<string, string>();
+export const scene = new Map<string, string>(watch.map(b => [b.id, b.portrait]));
 for (const chapter of ACT_I.chapters) {
   const boss = chapter.legend + '-3';
   for (const b of chapter.bouts) {

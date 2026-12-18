@@ -1,5 +1,5 @@
 import type { Destination } from './campaign/AfterBout';
-import { ACT_I } from '../campaign/act1';
+import { chapterOf } from '../campaign/side';
 import { canStartDuel } from './deckAccess';
 import './showroom.css';
 import { STUDIO } from '../studio';
@@ -134,7 +134,7 @@ function Game() {
           const pending = loadMatch();
           setSaved(pending);
           if (pending || !match.bout) setScreen('menu');
-          else navigate({ chapter: ACT_I.chapters.findIndex(c => c.bouts.some(b => b.id === match.bout!.bout.id)) });
+          else navigate({ chapter: chapterOf(match.bout.bout.id) });
           setMatch(null);
         }}
           campaign={match.bout ? {

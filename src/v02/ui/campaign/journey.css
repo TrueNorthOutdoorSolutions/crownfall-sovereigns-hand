@@ -61,3 +61,38 @@
   .stage :is(.results .modal,.camp-chapter)>.pg-toast { gap:8px }
   .stage :is(.results .modal,.camp-chapter)>.pg-toast b { font-size:14px }
 }
+
+.campaign .watch-route {
+  display:grid; grid-template-columns:1fr repeat(3,1.25fr); gap:10px; padding:12px; align-items:stretch;
+  background:linear-gradient(100deg,#12323eeb,#061524ef); border:1px solid #4e8587; border-radius:12px
+}
+.watch-route>div { padding:5px 10px; align-self:center }
+.watch-route h3 { color:#ffe0a3; font:600 24px var(--display); margin:4px 0 }
+.watch-route span { color:#98eee5; font:600 13px var(--ui); text-transform:uppercase; letter-spacing:.09em }
+.watch-route small { color:#c5d9e1; font:400 15px var(--ui) }
+.watch-route button {
+  position:relative; isolation:isolate; border-radius:8px; overflow:hidden; padding:14px; text-align:left;
+  border:1px solid #799b99; background:#061827 right 24% / 60% auto no-repeat; cursor:pointer
+}
+.watch-route button::before { content:''; position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg,#061827 41%,#061827d1 55%,transparent 88%) }
+.watch-route b { display:block; max-width:64%; margin-top:5px; font:600 19px/1.15 var(--display); color:#ffe7b9 }
+.watch-route button:disabled { filter:saturate(.35); border-color:#435e6b; cursor:default }
+.watch-route button:enabled:is(:hover,:focus-visible) { border-color:#ffda88; box-shadow:0 0 15px #e8af4940 }
+@media (max-width:1050px), (max-height:550px) {
+  .stage .watch-route { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+@media (max-width:620px) {
+  .stage .watch-route { grid-template-columns:1fr }
+  .watch-route b { font-size:17px }
+  .watch-route button { padding:10px 14px }
+}
+.campaign .story-panel { background:linear-gradient(115deg,#133447,#071726 75%); border-color:#c5a36a }
+.campaign .sp-rules,.campaign .camp-trial { background:#041422db; border-color:#59829085 }
+.campaign .sp-rules b { color:#a4e5df }
+.campaign .btn:not(.gold),.campaign .camp-tabs .chip:not(.on) {
+  color:#e4f2f4; background:#0a2032; border:1px solid #617e91; border-radius:6px
+}
+.campaign .btn.gold,.campaign .camp-tabs .chip.on {
+  background:linear-gradient(#ffe7ad,#daaa5b); border:1px solid #f5d48c; border-radius:6px; color:#201709
+}
+.campaign :is(.btn,.chip):enabled:is(:hover,:focus-visible) { border-color:#ffdf97; box-shadow:0 0 10px #f3b95955 }

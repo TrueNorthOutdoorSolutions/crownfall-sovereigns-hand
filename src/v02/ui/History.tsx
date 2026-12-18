@@ -1,3 +1,4 @@
+import { chapterOf, findBout } from '../campaign/side';
 import { ACT_I } from '../campaign/act1';
 import { STUDIO } from '../studio';
 import { chapterOpen, boutOpen } from './campaign/access';
@@ -31,9 +32,9 @@ function campaignEntry(battle: Battle) {
   try { key = JSON.parse(battle.id); } catch { return; }
   if (!Array.isArray(key)) return;
   const id = key[2];
-  const index = ACT_I.chapters.findIndex(c => c.bouts.some(b => b.id === id));
+  const index = chapterOf(id);
   const chapter = ACT_I.chapters[index];
-  const bout = chapter?.bouts.find(b => b.id === id);
+  const bout = chapter && findBout(chapter, id);
   if (!bout) return;
   const profile = getProfile();
   const allowed = STUDIO || (chapterOpen(profile, index) && boutOpen(profile, chapter, bout));

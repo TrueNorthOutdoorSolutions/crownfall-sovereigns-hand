@@ -142,7 +142,7 @@
 .checks .err { color: #ff9c9c } .checks .warn { color: #ffd27a } .checks .okmsg { color: #7dff9a; font-weight: 700 }
 
 /* ---------- campaign ---------- */
-.campaign .camp-bg { position: absolute; inset: 0; background: url(/v02/menu-bg.webp) center / cover; filter: brightness(.38) saturate(.9) }
+.campaign .camp-bg { position: absolute; inset: 0; background: linear-gradient(112deg,#041120da,#0b283cb8,#051223e8), url(/v02/arena-1440.webp) center / cover }
 .campaign .screen-top, .campaign .screen-body { position: relative; z-index: 1 }
 .camp-body { display: flex; justify-content: center }
 .camp-chapter { width: 1380px; display: flex; flex-direction: column; gap: 14px }
