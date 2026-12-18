@@ -12,6 +12,7 @@ import { ValorGem, Wallet } from '../collect/Shop';
 import { DECKS, STARTER_DECK_IDS } from '../../content/cards';
 import './progress.css';
 import './challenges.css';
+import { CombatPuzzles } from './CombatPuzzles';
 
 function left(ms: number): string {
   const s = Math.max(0, Math.floor(ms / 1000));
@@ -50,7 +51,8 @@ function Meter({ name, value, target }: { name: string; value: number; target: n
 export function Challenges({ onBack }: { onBack: () => void }) {
   const p = useProgress();
   const [now, setNow] = useState(() => new Date());
-  const [legends, showLegends] = useState(false);
+  const [group, setGroup] = useState<'timed' | 'legends' | 'puzzles'>('timed');
+  const legends = group === 'legends';
   const [selected, select] = useState(LEGENDS[0][0]);
   const [swap, setSwap] = useState<ActiveChallenge | null>(null);
   const [msg, setMsg] = useState('');
@@ -96,11 +98,12 @@ export function Challenges({ onBack }: { onBack: () => void }) {
     </header>
     <main className="quests">
       <nav aria-label="Challenge groups">
-        <button aria-pressed={!legends} onClick={() => showLegends(false)}>Daily &amp; weekly {timed.some(x => x.owed) && <i/>}</button>
-        <button aria-pressed={legends} onClick={() => showLegends(true)}>Champion challenges {permanent.some(x => x.owed) && <i/>}</button>
-        <span>{legends ? 'Permanent · Progress carries over between matches' : rerollOk ? 'One free reroll today · Daily or weekly' : 'Next reroll at midnight'}</span>
+        <button aria-pressed={group==='timed'} onClick={() => setGroup('timed')}>Daily &amp; weekly {timed.some(x => x.owed) && <i/>}</button>
+        <button aria-pressed={legends} onClick={() => setGroup('legends')}>Champion challenges {permanent.some(x => x.owed) && <i/>}</button>
+        <button aria-pressed={group==='puzzles'} onClick={() => setGroup('puzzles')}>Combat puzzles</button>
+        <span>{group==='puzzles' ? 'Practice · No Valor or match rewards' : legends ? 'Permanent · Progress carries over between matches' : rerollOk ? 'One free reroll today · Daily or weekly' : 'Next reroll at midnight'}</span>
       </nav>
-      {!legends ? (['daily','weekly'] as const).map(period => {
+      {group==='puzzles' ? <CombatPuzzles/> : !legends ? (['daily','weekly'] as const).map(period => {
         const list = timed.filter(x => x.a.def.category === period);
         return <section key={period} className={period}>
           <header><h3>{period === 'daily' ? 'Daily' : 'Weekly'}</h3>
