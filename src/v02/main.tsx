@@ -1,3 +1,4 @@
+import {inCourt} from './ui/courtRoster';
 import { VarrPractice } from './ui/VarrFigure';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
@@ -9,4 +10,5 @@ import './ui/reader.css';
 import './ui/mobile.css';
 import './ui/collect/opening.css';
 
-createRoot(document.getElementById('root')!).render(<React.StrictMode>{location.search === "?varr" ? <VarrPractice onExit={() => location.assign(import.meta.env.BASE_URL)} /> : <App />}</React.StrictMode>);
+const practice=location.search==='?varr'?'varr':new URLSearchParams(location.search).get('practice');
+createRoot(document.getElementById('root')!).render(<React.StrictMode>{practice && inCourt(practice) ? <VarrPractice initial={practice} onExit={() => location.assign(import.meta.env.BASE_URL)} /> : <App />}</React.StrictMode>);

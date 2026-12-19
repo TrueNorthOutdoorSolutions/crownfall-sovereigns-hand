@@ -1,10 +1,13 @@
+import {roster,type CourtId} from './courtRoster';
+import {champion} from '../content/cards';
+import {portraitImage} from './cardart';
 import React, { useEffect, useRef, useState } from 'react';
 import {setSetting,useSettings} from '../settings';
 import type {Maneuver} from './varrCombat';
 import './varrFigure.css';
 
-export function VarrFigure({action, large=false, close=false, take=0, facing=.42}:{
-  action:Maneuver; large?:boolean; close?:boolean; take?:number; facing?:number;
+export function VarrFigure({id,action, large=false, close=false, take=0, facing=.42}:{
+  id:CourtId; action:Maneuver; large?:boolean; close?:boolean; take?:number; facing?:number;
 }) {
   const resolution=large ? Math.min(760,Math.ceil(innerWidth*1.2)) : 192;
   const ref=useRef<HTMLCanvasElement>(null);
@@ -30,7 +33,7 @@ export function VarrFigure({action, large=false, close=false, take=0, facing=.42
     }
     import('./varrCombat').then(async ({enlist})=>{
       if(!running)return;
-      const {paint,leave}=await enlist();
+      const {paint,leave}=await enlist(id);
       if(!running){leave();return;}
       release=leave;
       let elapsed=0,last=0;
@@ -58,26 +61,34 @@ export function VarrFigure({action, large=false, close=false, take=0, facing=.42
       canvas.removeEventListener('pointermove',move);
       release?.();
     };
-  },[action,close,large,still,take]);
-  return <span className="varr-live" data-status={status} data-action={action} data-close={close||undefined}>
-    {status!=='ready' && <img alt="" src={import.meta.env.BASE_URL+'v02/summons/varr/varr.webp'}/>}
+  },[id,action,close,large,still,take]);
+  return <span className="varr-live" data-champion={id} data-status={status} data-action={action} data-close={close||undefined}>
+    {status!=='ready' && <img alt="" src={id==='varr'?import.meta.env.BASE_URL+'v02/summons/varr/varr.webp':portraitImage(id)}/>}
     <canvas aria-hidden="true" ref={ref} width={resolution} height={resolution}/>
     {large && status!=='ready' && <small>{status==='fallback'?'3D unavailable · Artwork':'Preparing 3D…'}</small>}
   </span>;
 }
 
-export function VarrPractice({onExit}:{onExit:()=>void}){
+export function VarrPractice({initial='varr',onExit}:{initial?:CourtId;onExit:()=>void}){
+  const [id,setId]=useState(initial);
+  const card=champion(id);
   const {miniatures}=useSettings();
   const [action,setAction]=useState<Maneuver>('Ready');
   const [take,setTake]=useState(0);
   const [close,setClose]=useState(false);
   return <div className="varr-practice">
-    <header>General Varr</header>
+    <header>
+      <nav aria-label="Choose champion">
+        {roster.map(key=><button key={key} aria-pressed={id===key} onClick={()=>{
+          setId(key);setAction('Ready');setClose(false);
+        }}><img src={portraitImage(key)} alt=""/>{champion(key).name}</button>)}
+      </nav>
+    </header>
     <div className="varr-stage">
-      <VarrFigure large action={action} take={take} close={close}/>
+      <VarrFigure key={id} id={id} large action={action} take={take} close={close}/>
     </div>
-    <small>Drag to rotate</small>
-    <nav aria-label="General Varr moves">
+    <small>{card.title} · Drag to rotate</small>
+    <nav aria-label={card.name+" moves"}>
       {(['Ready','Move','Attack','Defend'] as const).map(a=>
         <button key={a} className="btn" aria-pressed={a===action} onClick={()=>{
           setClose(false); setAction(a); setTake(n=>n+1);

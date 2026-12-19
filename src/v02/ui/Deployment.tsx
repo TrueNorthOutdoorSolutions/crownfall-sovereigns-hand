@@ -1,3 +1,4 @@
+import {inCourt} from './courtRoster';
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { sound } from './effects';
@@ -38,11 +39,11 @@ function SummonFigure({preview,id}:{preview:boolean; id:string}) {
 
 export function Deployment({ id, ms, preview=false, models=false, close=false }: { close?: boolean; id: string; ms: number; preview?: boolean; models?: boolean }) {
   const c = champion(id);
-  if (c.canonId === 'varr') {
+  if (inCourt(c.canonId)) {
     return <div className="deployment varr-court">
       <div className="varr-stage" data-close={close || undefined}>
-        {preview ? <img src={import.meta.env.BASE_URL + 'v02/summons/varr/varr.webp'} alt={c.name}/> :
-          <VarrFigure action="Move" large/>}
+        {preview && c.canonId==='varr' ? <img src={import.meta.env.BASE_URL + 'v02/summons/varr/varr.webp'} alt={c.name}/> :
+          <VarrFigure id={c.canonId} action="Move" large close={close}/>}
       </div>
       {!preview && <div className="varr-reveal"><CardFace id={id} size="lg"/></div>}
     </div>;
@@ -69,7 +70,8 @@ export function EntrancePreview({ id }: { id: string }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [close, setClose] = useState(false);
   const [rotate, setRotate] = useState(false);
-  const isVarr = champion(id).canonId === 'varr';
+  const key=champion(id).canonId;
+  const hasPractice = inCourt(key);
   const [take, setTake] = useState(0);
   useEffect(() => {
     if (!take) return;
@@ -84,12 +86,12 @@ export function EntrancePreview({ id }: { id: string }) {
   return <>
     <button type="button" className="aw-play" onClick={play}>Watch entrance</button>
     {take > 0 && createPortal(<dialog ref={dialog} className="deploy-preview" data-portrait={close || undefined} aria-label={champion(id).name + ' entrance'}
-      data-varr={isVarr || undefined} onClose={() => { setTake(0); setRotate(false); }}>
-      {rotate ? <VarrPractice onExit={()=>setRotate(false)}/> : <>
+      data-varr={hasPractice || undefined} onClose={() => { setTake(0); setRotate(false); }}>
+      {rotate && hasPractice ? <VarrPractice initial={key} onExit={()=>setRotate(false)}/> : <>
       <Deployment key={take} id={id} ms={1150} preview close={close}/>
       <div>
 
-          {isVarr && <button className="btn" onClick={() => {
+          {hasPractice && <button className="btn" onClick={() => {
             setClose(false);
             setRotate(!rotate);
           }}>3D model</button>}

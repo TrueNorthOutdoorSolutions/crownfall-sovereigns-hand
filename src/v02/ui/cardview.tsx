@@ -1,3 +1,4 @@
+import {inCourt} from './courtRoster';
 import React from 'react';
 import { useSettings } from '../settings';
 import './miniatures.css';
@@ -136,7 +137,7 @@ function ChampionFace({ c, size, live }: { c: ChampionCard; size: 'sm' | 'md' | 
 /** A champion on the battlefield. */
 function useFigure(f:ChampionCard) {
   const enabled = useSettings().miniatures && f.family === 'champion';
-  const live = enabled && f.canonId === 'varr';
+  const live = enabled && inCourt(f.canonId);
   const [pose, setPose] = React.useState<{ id:string; src:string }>();
   React.useEffect(() => {
     if (!enabled || live) return;
@@ -146,7 +147,7 @@ function useFigure(f:ChampionCard) {
     }).catch(() => { /* Keep the card on unpaired hosts and devices without WebGL. */ });
     return () => { current = false; };
   },[enabled,live,f.id,f.canonId,f.star]);
-  if (live) return 'varr';
+  if (live) return 'court';
   return enabled && pose?.id === f.id ? pose.src : undefined;
 }
 
@@ -164,11 +165,11 @@ export function ChampionToken({ s, c, selected, targetable, dim, onClick, onHove
     // (green up, red down) so changes in a fight stay readable; Shield, Relic and sideways status overlay it.
     return (
       <button type="button" className={`token printed ${figure ? 'miniature' : ''} s${f.star} ${c.exhausted ? 'exhausted' : ''} ${selected ? 'selected' : ''} ${targetable ? 'targetable' : ''} ${dim ? 'dim' : ''} ${flash ? 'flash' : ''} ${c.shield ? 'shielded' : ''}`}
-        data-court={figure === 'varr' ? 'varr' : undefined}
+        data-court={figure === 'court' ? 'varr' : undefined}
         style={deckStyle(f)} onClick={onClick} onMouseEnter={() => onHover?.(true)} onMouseLeave={() => onHover?.(false)}
         aria-label={`${f.name} ${f.star} star, Might ${m}, Guard ${g}${c.relic ? `, holding ${CARDS[c.relic].name}` : ''}${c.exhausted ? ', sideways' : ''}${c.shield ? ', shielded' : ''}`}>
         {figure ? <>
-          {figure==='varr' ? <VarrFigure action={motion ?? (selected ? 'Move' : 'Ready')}/> :
+          {figure==='court' && inCourt(f.canonId) ? <VarrFigure key={f.canonId} id={f.canonId} action={motion ?? (selected ? 'Move' : 'Ready')}/> :
             <img className="mini-pose" src={figure} alt="" draggable={false}/>}
           <span className="mini-rank">{'★'.repeat(f.star)}</span>
           <span className="mini-name">{f.name}</span>

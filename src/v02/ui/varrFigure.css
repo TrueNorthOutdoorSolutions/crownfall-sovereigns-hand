@@ -8,7 +8,7 @@
   text-align:center; color:#f5db9e; font:16px var(--ui)
 }
 .varr-practice header { font:600 25px var(--display); letter-spacing:.06em }
-.varr-practice .varr-stage { width:min(96vw,calc(100dvh - 210px),960px); border:1px solid #b89354; border-radius:14px }
+.varr-practice .varr-stage { width:min(96vw,calc(100dvh - 235px),960px); border:1px solid #b89354; border-radius:14px }
 .varr-practice .varr-live { pointer-events:auto }
 .varr-practice canvas { cursor:grab; touch-action:none }
 .varr-practice canvas:active { cursor:grabbing }
@@ -27,4 +27,25 @@
 .match .impact .fighter .varr-live img { width:auto; height:80%; border:0; mask:none }
 @media(max-height:580px) {
   .match .impact .fighter .varr-stage { width:19vh }
+}
+.varr-live:not([data-champion=varr]) > img { inset:0; width:100%; height:100%; object-fit:cover; transform:none }
+.varr-practice header nav { gap:8px; justify-content:center }
+.varr-practice header button {
+  display:flex; align-items:center; gap:9px; font:600 17px var(--display);
+  color:#d1c5b3; cursor:pointer; background:linear-gradient(#1b2e40,#0b1623);
+  border:1px solid #706040; border-radius:8px; padding:4px 16px 4px 5px;
+}
+.varr-practice header button[aria-pressed=true],.varr-practice header button:hover {
+  color:#ffe6a5; border-color:#ecc477; background:linear-gradient(#563f20,#191613);
+  box-shadow:0 0 18px #ebaf442b
+}
+.varr-practice header img { width:42px; height:42px; object-fit:cover; object-position:center 23%; border-radius:5px }
+@media(max-width:600px),(max-height:520px) {
+  .varr-practice header nav { gap:4px }
+  .varr-practice header button { padding:4px 6px; font-size:13px; gap:4px }
+  .varr-practice header img { width:26px; height:32px }
+}
+@media(max-width:365px){ .varr-practice header button { flex-direction:column } }
+@media(max-height:520px) and (orientation:landscape){
+  .varr-practice header nav { flex-wrap:wrap }
 }

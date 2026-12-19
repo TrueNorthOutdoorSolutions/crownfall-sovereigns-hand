@@ -1,3 +1,5 @@
+import {companion} from './companions';
+import type {CourtId} from './courtRoster';
 import * as T from 'three';
 import { varrModel } from './varrModel';
 import { disposeFigure } from './arenaFigures';
@@ -5,13 +7,13 @@ import { disposeFigure } from './arenaFigures';
 export type Maneuver = 'Ready' | 'Move' | 'Attack' | 'Defend';
 const smooth = T.MathUtils.smoothstep;
 
-// One shared rig and offscreen renderer. Board pieces and the clash panel can
+// One offscreen renderer shared by all three rigs. Board pieces and the clash panel can
 // sample different points in the action without competing for WebGL contexts.
-function createCourt(map:T.Texture,fur:T.Texture) {
-  const renderer = new T.WebGLRenderer({alpha:true, antialias:false});
+function createCourt(renderer:T.WebGLRenderer,id:CourtId,map:T.Texture,fur:T.Texture) {
   const scene = new T.Scene();
-  const rig = varrModel(map,fur);
-  const { root, body, legs, shins, thighs, elbows, arm, head, mane, guard, cloak, sword } = rig;
+  const rig=id==='varr'?varrModel(map,fur):undefined;
+  const guest=id!=='varr'?companion(id,map):undefined;
+  const root=rig?.root ?? guest!.root;
   const camera = new T.OrthographicCamera(-3,3,3,-3,.1,40);
   scene.add(root,new T.HemisphereLight(0xd4e5ff,0xa17554,1.02));
   function light(color:number,intensity:number,x:number,y:number,z:number) {
@@ -41,8 +43,19 @@ function createCourt(map:T.Texture,fur:T.Texture) {
   }));
   trail.frustumCulled=false;
   scene.add(trail);
+  // Floor contact follows the moving boots on the general's lunge.
+  const contacts=rig ? rig.legs.map(()=>{
+    const shadow=new T.Mesh(new T.CircleGeometry(1,28),new T.MeshBasicMaterial({
+      color:0x090607,transparent:true,opacity:.49,depthWrite:false
+    }));
+    shadow.rotation.x=-Math.PI/2;
+    root.add(shadow);
+    return shadow;
+  }) : [];
   const up=new T.Vector3(0,1,0), axis=new T.Vector3();
   function pose(action:Maneuver,t:number,angle:number) {
+    if(!rig)return guest!.pose(action,t,angle);
+    const {body,legs,shins,thighs,elbows,arm,head,mane,guard,cloak,sword}=rig;
     const attack=action==='Attack', defend=action==='Defend', walk=action==='Move';
     // Measure each footfall in local space. Shift the hips after planting
     // the leading foot so the rear foot can stay put through the lunge.
@@ -65,7 +78,7 @@ function createCourt(map:T.Texture,fur:T.Texture) {
     body.position.set(.115*cut+sway,2.21+breath-.22*cut-.19*brace-.08*stride-.06*wind,0);
     head.rotation.set(-body.rotation.x-.105+.14*brace+.07*recoil,.22-body.rotation.y*.79,.06*wind);
     mane.rotation.set(.068*cut-.061*follow-.065*recoil,.08*wind-.1*cut+.13*follow,.053*stride);
-    cloak.rotation.set(.07+breath+.18*front+.12*rear+.19*cut+.24*follow+.1*brace,
+    cloak.rotation.set(.07+breath+.18*front+.12*rear+.19*cut+.146*follow+.1*brace,
       .2*wind-.33*cut+.18*follow,.04+.13*stride-.062*brace);
     arm.rotation.set(-.12-1.53*wind-1.08*cut-.67*brace-.38*stride,.28*wind+.42*cut,
       -.1-.76*wind+.39*cut+.27*brace+.19*follow);
@@ -81,6 +94,10 @@ function createCourt(map:T.Texture,fur:T.Texture) {
       const spread=i===0 && defend?pulse(0,.24,1.11,1.48):0;
       const lift=.17*Math.sin(Math.PI*step)+.085*Math.sin(Math.PI*spread);
       leg.position.set(side*(.54+.18*spread),lift,side*.14+(walk ? .86:.65)*step-travel-.2*spread);
+      const shadow=contacts[i];
+      shadow.position.set(leg.position.x,.008,leg.position.z+.097);
+      shadow.scale.set(.294+lift,.504+lift,1);
+      shadow.material.opacity=.52-lift*2;
       const dy=body.position.y-lift-.2, dz=-leg.position.z;
       const bend=Math.acos(Math.min(1,Math.hypot(dy,dz)/2.09));
       const shin=Math.atan2(dz,dy)+bend;
@@ -102,7 +119,7 @@ function createCourt(map:T.Texture,fur:T.Texture) {
     const size=canvas.width;
     if (renderer.domElement.width!==size) renderer.setSize(size,size,false);
     const attack=action==='Attack';
-    const pull=attack?smooth(t,0,.28)-smooth(t,.82,1.48):0;
+    const pull=attack?(smooth(t,0,.28)-smooth(t,.82,1.48))*(id==='rowan'?1.37:1):0;
     const radius=close?1.075:3.04+.51*pull;
     camera.top=camera.right=radius;
     camera.bottom=camera.left=-radius;
@@ -110,8 +127,9 @@ function createCourt(map:T.Texture,fur:T.Texture) {
     camera.position.set(0,y+(close ? -.48 : 2.14),13);
     camera.lookAt(0,y,0);
     camera.updateProjectionMatrix();
-    trail.visible=attack && t>.36 && t<.81;
-    if(trail.visible){
+    trail.visible=!!rig && attack && t>.36 && t<.81;
+    if(trail.visible && rig){
+      const {sword}=rig;
       const point=new T.Vector3();
       for(let i=0;i<=16;i++){
         pose(action,Math.max(.32,t-(16-i)*.009),angle);
@@ -131,27 +149,41 @@ function createCourt(map:T.Texture,fur:T.Texture) {
     disposeFigure(root);
     strip.dispose();
     trail.material.dispose();
-    renderer.dispose();
-    renderer.forceContextLoss();
+    guest?.dispose();
   }
   return {paint,dispose};
 }
 
-let court:ReturnType<typeof createCourt> | undefined;
+let shared:T.WebGLRenderer | undefined;
+const courts=new Map<CourtId,ReturnType<typeof createCourt>>();
+const textures=new Map<string,Promise<T.Texture>>();
 let users=0;
 let release:number | undefined;
-let atlas:Promise<T.Texture[]> | undefined;
-export async function enlist(){
-  atlas ??= Promise.all(['regalia','mantle'].map(async name=>{
-    const map=await new T.TextureLoader().loadAsync(import.meta.env.BASE_URL+'v02/summons/varr/'+name+'.webp');
-    map.colorSpace=T.SRGBColorSpace;
-    return map;
-  })).catch(error=>{atlas=undefined;throw error;});
-  const [map,fur]=await atlas;
+function texture(name:string){
+  let current=textures.get(name);
+  if(!current){
+    current=new T.TextureLoader().loadAsync(import.meta.env.BASE_URL+'v02/summons/'+name+'.webp')
+      .then(map=>{map.colorSpace=T.SRGBColorSpace;return map;})
+      .catch(error=>{textures.delete(name);throw error;});
+    textures.set(name,current);
+  }
+  return current;
+}
+export async function enlist(id:CourtId='varr'){
+  const [map,fur=map]=await Promise.all(id==='varr' ?
+    [texture('varr/regalia'),texture('varr/mantle')] : [texture('companions')]);
   window.clearTimeout(release);
-  const active=court??=createCourt(map,fur);
+  shared??=new T.WebGLRenderer({alpha:true,antialias:false});
+  const active=courts.get(id) ?? createCourt(shared,id,map,fur);
+  courts.set(id,active);
   users++;
   return {paint:active.paint,leave(){
-    if(--users===0) release=window.setTimeout(()=>{court?.dispose(); court=undefined;},8000);
+    if(--users===0) release=window.setTimeout(()=>{
+      courts.forEach(court=>court.dispose());
+      courts.clear();
+      shared?.dispose();
+      shared?.forceContextLoss();
+      shared=undefined;
+    },8000);
   }};
 }

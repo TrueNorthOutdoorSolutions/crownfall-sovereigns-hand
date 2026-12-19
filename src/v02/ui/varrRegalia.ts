@@ -1,8 +1,15 @@
+import type {CourtId} from './courtRoster';
 import * as T from 'three';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 // All four materials share one atlas. Keep a small inset at the tile edges.
-export function regalia(map:T.Texture) {
+export function regalia(map:T.Texture,id:CourtId='varr') {
+  const general=id==='varr', dawn=id==='solara';
+  const faceTile=dawn ? 1 : 0;
+  function hairUV(g:T.BufferGeometry,i:number,u:number,v:number){
+    if(general) uv(g,i,1,u,v);
+    else uv(g,i,faceTile,.002+.132*u,.03+v*.87);
+  }
   const silk=new T.MeshStandardMaterial({map,side:T.DoubleSide,roughness:.89});
   const plate=new T.MeshStandardMaterial({map,roughness:.4,metalness:.35,side:T.DoubleSide});
   const locks=new T.MeshStandardMaterial({map,roughness:.61,side:T.DoubleSide});
@@ -46,13 +53,14 @@ export function regalia(map:T.Texture) {
       const lips=.025*feature(0,.72,.12,.03)-.02*feature(0,.765,.126,.021)+.035*feature(0,.845,.14,.07);
       const z=(front+back)/2+(front-back)/2*c + Math.max(0,c)*(sockets+cheeks+nose+lips);
       const y=.754-.97*v+.094*(1-c)*T.MathUtils.smoothstep(v,.65,1);
-      const beard=T.MathUtils.smoothstep(v+.155*(x/.34)**2,.768,.853);
+      const beard=general ? T.MathUtils.smoothstep(v+.155*(x/.34)**2,.768,.853) : 0;
       const eye=feature(.163,.396,.076,.022);
       const tone=(1-.46*beard)*(1+1.59*eye);
       colors.set([tone,tone,tone],3*i);
-      pos.setXYZ(i,x,y,z);
-      const u=.54+.86*x+.07*Math.sign(a)*(1-c);
-      uv(face,i,0,u,.008+v*.963);
+      const jaw=T.MathUtils.smoothstep(v,.56,.96);
+      pos.setXYZ(i,x*(1-jaw*(dawn ? .27 : general ? 0 : .094)),y,z-(dawn ? .045*feature(0,.54,.096,.111) : 0));
+      const u=(dawn ? .504 : .54)+.86*x+.07*Math.sign(a)*(1-c);
+      uv(face,i,faceTile,u,(dawn ? .022 : .008)+v*.963);
     }
     face.setAttribute('color',new T.BufferAttribute(colors,3));
     face.computeVertexNormals();
@@ -67,7 +75,7 @@ export function regalia(map:T.Texture) {
     for(let i=0;i<cap.attributes.position.count;i++){
       const p=cap.attributes.position, x=p.getX(i), y=p.getY(i), z=p.getZ(i);
       p.setXYZ(i,x*.408,.35+y*.539,z*.425-.109);
-      uv(cap,i,1,cap.attributes.uv.getX(i),1-cap.attributes.uv.getY(i));
+      hairUV(cap,i,cap.attributes.uv.getX(i),1-cap.attributes.uv.getY(i));
     }
     cap.computeVertexNormals();
     hair.push(cap);
@@ -85,7 +93,7 @@ export function regalia(map:T.Texture) {
             .addScaledVector(g.binormals[j],r*.68*Math.sin(a));
           const id=j*7+n;
           g.attributes.position.setXYZ(id,p.x,p.y,p.z);
-          uv(g,id,1,(index*17%71)/100+.28*n/6,t);
+          hairUV(g,id,(index*17%71)/100+.28*n/6,t);
         }
       }
       g.computeVertexNormals();
@@ -129,6 +137,12 @@ export function regalia(map:T.Texture) {
       const d=Math.sin(13*i)*.054;
       lock([[.124,.698,.356],[.012,.825+d,.339],[-.12,.761+d,.391],
         [-.258+d,.593,.372],[-.379,.506+d,.304],[-.478,.476+d,.215],[-.526,.55+d,.08]],.016,i);
+    }
+    if(!general) for(const s of [-1,1]) for(let i=0;i<17;i++){
+      const k=i/16,l=dawn ? 1.48 : .75, d=Math.sin(41*i)*.11;
+      lock([[s*.2,.63,.08-k*.42],[s*.43,.26,-.03-k*.45],
+        [s*(.47+d),-.14,-.26-k*.32],[s*.59,-l*.4,-.46-k*.27],
+        [s*(.52+d),-l*.7,-.614-k*.31],[s*.71,-l+d,-.79-k*.35]],.077,i);
     }
     mane.add(new T.Mesh(mergeGeometries(hair),locks));
     return mane;

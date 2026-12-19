@@ -1,3 +1,4 @@
+import {inCourt} from './courtRoster';
 import { decisions, practiceFrom, type Decision } from './practice';
 import { PracticePicker } from './PracticePicker';
 import { MasteryResults } from './codex/Mastery';
@@ -286,7 +287,7 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining, pra
 
   const [landing, setLanding] = useState<number>();
   const entrance = spot?.arrival != null && settings.celebrations === 'full' && !fast;
-  const showFigure = entrance && spot.id && champion(spot.id).family === 'champion' && (settings.miniatures || champion(spot.id).canonId === 'varr') && !settings.reduceMotion && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const showFigure = entrance && spot.id && champion(spot.id).family === 'champion' && (settings.miniatures || inCourt(champion(spot.id).canonId)) && !settings.reduceMotion && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   const spotMs = showFigure ? summonTime : entrance ? (spot.mine ? 1150 : 1500) : spot?.mine ? (fast ? 500 : 900) : (fast ? 700 : 1500);
   useEffect(() => {
     if (!spot) return;

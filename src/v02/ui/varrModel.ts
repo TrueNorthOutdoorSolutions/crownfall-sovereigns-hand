@@ -272,6 +272,11 @@ export function varrModel(map:T.Texture,furMap:T.Texture) {
   sword.rotation.set(-.22,0,-.32);
   band(sword,leather,[0,0,0],.072,.072,.68);
   stud(sword,gold,[0,.4,0],.139);
+  for(let i=-3;i<=3;i++) band(sword,gold,[0,i*.086,0],.076,.076,.016);
+  for(const s of [-1,1]){
+    trim(sword,edge,[[s*.113,-.441,.054],[s*.091,-1.047,.055],[s*.065,-1.6,.053],[0,-1.84,.048]],.008);
+    for(let j=0;j<5;j++)stud(sword,gold,[s*.044,-.543-.11*j,.064],.016);
+  }
   plate(sword,gold,[0,-.34,-.066],[[-.42,-.1],[-.36,.025],[0,.088],[.36,.025],[.42,-.1],[0,-.05]],.13);
   for(const side of [-1,1]){
     trim(sword,gold,[[0,-.298,.014],[side*.249,-.218,.014],[side*.393,-.263,.014],[side*.466,-.406,.014]],.032);
