@@ -1,4 +1,6 @@
 import React from 'react';
+import { useSettings } from '../settings';
+import './miniatures.css';
 import { CARDS, DECKS, ORIGIN_COLORS, isChampionCard, isEdictCard, isRelicCard } from '../content/cards';
 import type { Card, ChampionCard } from '../content/cards';
 import { guard, hasKeyword, might, top } from '../rules/engine';
@@ -131,6 +133,20 @@ function ChampionFace({ c, size, live }: { c: ChampionCard; size: 'sm' | 'md' | 
 }
 
 /** A champion on the battlefield. */
+function useFigure(f:ChampionCard) {
+  const enabled = useSettings().miniatures && f.family === 'champion';
+  const [pose, setPose] = React.useState<{ id:string; src:string }>();
+  React.useEffect(() => {
+    if (!enabled) return;
+    let current = true;
+    import('./miniatures').then(m => m.miniature(f.canonId,f.star)).then(src => {
+      if (current) setPose({ id:f.id, src });
+    }).catch(() => { /* Keep the card on unpaired hosts and devices without WebGL. */ });
+    return () => { current = false; };
+  },[enabled,f.id,f.canonId,f.star]);
+  return enabled && pose?.id === f.id ? pose.src : undefined;
+}
+
 export function ChampionToken({ s, c, selected, targetable, dim, onClick, onHover, flash }: {
   s: GameState; c: ChampionInPlay; selected?: boolean; targetable?: boolean; dim?: boolean; flash?: boolean;
   onClick?: () => void; onHover?: (on: boolean) => void;
@@ -138,14 +154,19 @@ export function ChampionToken({ s, c, selected, targetable, dim, onClick, onHove
   const f = top(c);
   const m = might(s, c), g = guard(s, c);
   const printed = cardImage(f.id);
-  if (printed) {
+  const figure = useFigure(f);
+  if (printed || figure) {
     // The printed card itself sits in the Champion Zone. Live Might/Guard sit over the printed shields
     // (green up, red down) so changes in a fight stay readable; Shield, Relic and sideways status overlay it.
     return (
-      <button type="button" className={`token printed s${f.star} ${c.exhausted ? 'exhausted' : ''} ${selected ? 'selected' : ''} ${targetable ? 'targetable' : ''} ${dim ? 'dim' : ''} ${flash ? 'flash' : ''} ${c.shield ? 'shielded' : ''}`}
+      <button type="button" className={`token printed ${figure ? 'miniature' : ''} s${f.star} ${c.exhausted ? 'exhausted' : ''} ${selected ? 'selected' : ''} ${targetable ? 'targetable' : ''} ${dim ? 'dim' : ''} ${flash ? 'flash' : ''} ${c.shield ? 'shielded' : ''}`}
         style={deckStyle(f)} onClick={onClick} onMouseEnter={() => onHover?.(true)} onMouseLeave={() => onHover?.(false)}
         aria-label={`${f.name} ${f.star} star, Might ${m}, Guard ${g}${c.relic ? `, holding ${CARDS[c.relic].name}` : ''}${c.exhausted ? ', sideways' : ''}${c.shield ? ', shielded' : ''}`}>
-        <img className="tk-card" src={printed} alt="" draggable={false} />
+        {figure ? <>
+          <img className="mini-pose" src={figure} alt="" draggable={false}/>
+          <span className="mini-rank">{'★'.repeat(f.star)}</span>
+          <span className="mini-name">{f.name}</span>
+        </> : <img className="tk-card" src={printed} alt="" draggable={false} />}
         {c.shield && <span className="tk-shield tk-shield-printed" title="Shield: the next time it would be defeated, the Shield breaks instead">Shield</span>}
         {c.relic && <div className="tk-relic tk-relic-printed" title={`Relic: ${CARDS[c.relic].name}`}>⚜ {CARDS[c.relic].name}</div>}
         <span className={`tk-live m ${m > f.might ? 'up' : m < f.might ? 'down' : ''}`}>{m}</span>

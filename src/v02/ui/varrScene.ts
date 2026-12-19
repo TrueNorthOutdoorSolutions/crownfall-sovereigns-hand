@@ -36,6 +36,7 @@ export function summon(canvas:HTMLCanvasElement, preview:boolean, still:boolean,
   const points=new Float32Array(90*3);
   sparks.setAttribute('position',new T.BufferAttribute(points,3));
   scene.add(new T.Points(sparks,new T.PointsMaterial({size:.028,color:0xffde90})));
+  let close=false;
   let yaw=0, startX=0, frame=0, start=0, last=0;
   const down=(e:PointerEvent)=>{canvas.setPointerCapture(e.pointerId); startX=e.clientX;};
   const move=(e:PointerEvent)=>{
@@ -44,7 +45,14 @@ export function summon(canvas:HTMLCanvasElement, preview:boolean, still:boolean,
     startX=e.clientX;
     if(still) draw(2);
   };
+  function focus(){
+    close = !close;
+    camera.position.set(0,close ? 3.56 : 3.82,close ? 5.37 : 10.75);
+    camera.lookAt(0,close ? 3.32 : 2.21,0);
+    if (still) draw(2);
+  }
   if(preview) {
+    canvas.addEventListener('varr-focus',focus);
     canvas.addEventListener('pointerdown',down);
     canvas.addEventListener('pointermove',move);
   }
@@ -57,7 +65,7 @@ export function summon(canvas:HTMLCanvasElement, preview:boolean, still:boolean,
     root.rotation.y=yaw-.38-(1-brace)*.55+settle*.21+.045*Math.sin(t*1.8);
     body.rotation.y=.12-.2*brace+.14*settle;
     body.position.y=1.99+.026*breath-.12*(brace-settle);
-    head.rotation.y=.44-.16*settle+.09*Math.sin(t*1.6);
+    head.rotation.y=.59-.08*settle+.09*Math.sin(t*1.6);
     head.rotation.x=.34*(1-brace)-.06;
     arm.rotation.set(-.15-.47*(1-brace),0,-.19);
     guard.rotation.set(-.16-.3*brace+.24*settle,0,.13);
@@ -85,6 +93,7 @@ export function summon(canvas:HTMLCanvasElement, preview:boolean, still:boolean,
   if (!still) frame=requestAnimationFrame(tick);
   return ()=>{
     cancelAnimationFrame(frame);
+    canvas.removeEventListener('varr-focus',focus);
     canvas.removeEventListener('pointerdown',down);
     canvas.removeEventListener('pointermove',move);
     scene.traverse(obj=>{

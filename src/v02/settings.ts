@@ -3,6 +3,7 @@ import { saveKey } from './studio';
 import { useSyncExternalStore } from 'react';
 
 export interface Settings {
+  miniatures: boolean;
   muted: boolean;
   music: number;
   effects: number;
@@ -20,7 +21,7 @@ export interface Settings {
   confirmEndTurn: boolean;
 }
 
-export const DEFAULT_SETTINGS: Settings = { muted: false, music: 20, effects: 45, voice: 80, cardVoices: 'all', speed: 'normal', celebrations: 'full', reduceMotion: false, achievementPopups: true, confirmEndTurn: false };
+export const DEFAULT_SETTINGS: Settings = { miniatures: false, muted: false, music: 20, effects: 45, voice: 80, cardVoices: 'all', speed: 'normal', celebrations: 'full', reduceMotion: false, achievementPopups: true, confirmEndTurn: false };
 export const SETTINGS_KEY = saveKey('settings');
 
 let current: Settings = load();

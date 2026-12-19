@@ -41,6 +41,9 @@ export function Settings({ onBack }: { onBack: () => void }) {
               </Row>
             </Section>
             <Section title="Display & comfort">
+              <Row label="Battlefield miniatures" help="Show champion figures in matches. Cards stay visible when a model is unavailable.">
+                <Switch on={s.miniatures} onChange={v => setSetting('miniatures', v)} label="Battlefield miniatures" />
+              </Row>
               <Row label="Reduce motion" help="Turns off moving effects and animations. Your device's own reduce-motion setting is always respected too.">
                 <Switch on={s.reduceMotion} onChange={(v) => setSetting('reduceMotion', v)} label="Reduce motion" />
               </Row>

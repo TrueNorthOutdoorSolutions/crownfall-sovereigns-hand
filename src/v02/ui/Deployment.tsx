@@ -60,6 +60,7 @@ export function Deployment({ id, ms, preview=false }: { id: string; ms: number; 
 
 export function EntrancePreview({ id }: { id: string }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const [close, setClose] = useState(false);
   const [take, setTake] = useState(0);
   useEffect(() => {
     if (!take) return;
@@ -68,14 +69,23 @@ export function EntrancePreview({ id }: { id: string }) {
   }, [take]);
   function play() {
     sound(champion(id).canonId === 'varr' ? 'formation' : 'deploy');
+    setClose(false);
     setTake(n => n + 1);
   }
   return <>
     <button type="button" className="aw-play" onClick={play}>Watch entrance</button>
-    {take > 0 && createPortal(<dialog ref={dialog} className="deploy-preview" aria-label={champion(id).name + ' entrance'}
+    {take > 0 && createPortal(<dialog ref={dialog} className="deploy-preview" data-portrait={close || undefined} aria-label={champion(id).name + ' entrance'}
       onClose={() => setTake(0)}>
       <Deployment key={take} id={id} ms={1150} preview/>
-      <div>{champion(id).canonId === 'varr' && <small className="turn-varr">Drag to rotate</small>}<button className="btn gold" onClick={play}>Replay entrance</button>
+      <div>
+        {champion(id).canonId === 'varr' && <>
+          <small className="turn-varr">Drag to rotate</small>
+          <button className="btn varr-focus" onClick={() => {
+            dialog.current?.querySelector('canvas.varr-model')?.dispatchEvent(new Event('varr-focus'));
+            setClose(!close);
+          }}>{close ? 'Full view' : 'Close-up'}</button>
+        </>}
+        <button className="btn gold" onClick={play}>Replay entrance</button>
         <button className="btn" onClick={() => dialog.current?.close()}>Back to Codex</button></div>
     </dialog>, document.body)}
   </>;
