@@ -39,6 +39,9 @@ const CHAMPIONS = (() => {
 
 type Tab = 'champions' | 'traits' | 'rules';
 
+const defaultFilters = { query: '', tier: 0, origin: '', filter: 'all' };
+type Filters = typeof defaultFilters;
+
 export function Codex({ onBack, ...routes }: Routes & { onBack: () => void }) {
   useDeferredRibbons();
   const screen = React.useRef<HTMLDivElement>(null);
@@ -48,19 +51,46 @@ export function Codex({ onBack, ...routes }: Routes & { onBack: () => void }) {
   const [pick, setPick] = useState<string | null>(null);
   const [rules, setRules] = useState(false);
   const [preview, setPreview] = useState(false);
+  const [filters, setFilters] = useState(defaultFilters);
+  const body = React.useRef<HTMLDivElement>(null);
+  // Phones scroll the whole screen. Desktop scrolls just the panel below the tabs.
+  const positions = React.useRef(new Map<string, { outer: number; inner: number }>());
+  const page = pick ?? tab;
+  function rememberPosition() {
+    positions.current.set(page, { outer: screen.current?.scrollTop ?? 0, inner: body.current?.scrollTop ?? 0 });
+  }
+  function openChampion(id: string) {
+    rememberPosition();
+    setPick(id);
+  }
   React.useLayoutEffect(() => {
-    if (screen.current) screen.current.scrollTop = 0;
-  }, [pick, tab]);
+    if (preview) return;
+    const saved = positions.current.get(page);
+    if (screen.current) screen.current.scrollTop = saved?.outer ?? 0;
+    if (body.current) body.current.scrollTop = saved?.inner ?? 0;
+    positions.current.delete(page);
+  }, [page, preview]);
   if (preview) return <SetPreview source="Codex" initial={CHAMPIONS.find(c => c.id === pick)?.s1.name} back={() => setPreview(false)}/>;
   return (
     <div ref={screen} className="screen hall hall-codex codex">
       <div className="screen-top">
         <button type="button" className="btn" onClick={pick ? () => setPick(null) : onBack}>{pick ? '← Codex' : '← Menu'}</button><h2><Sigil name="codex"/>Codex</h2>
         {!pick && <div className="cx-tabs">{(['champions', 'traits', 'rules'] as Tab[]).map((t) => <button type="button" key={t} className={`chip ${tab === t ? 'on' : ''}`} onClick={() => setTab(t)}>{t === 'champions' ? 'Champions' : t === 'traits' ? 'Origins & Classes' : 'Rules & Keywords'}</button>)}</div>}
-        <div className="spacer" /><button className="btn" onClick={() => showStory(true)}>Arena story</button><button className="btn gold" onClick={() => setPreview(true)}>Set 2 preview</button><Wallet />
+        <div className="spacer" /><button className="btn" onClick={() => showStory(true)}>Arena story</button><button className="btn gold" onClick={() => { rememberPosition(); setPreview(true); }}>Set 2 preview</button><Wallet />
       </div>
-      <div key={pick ?? tab} className="screen-body">
-        {pick ? <ChampionPage id={pick} {...routes} /> : tab === 'champions' ? <ChampionGrid onPick={setPick} /> : tab === 'traits' ? <Traits onPick={setPick} edition={edition} setEdition={setEdition}/> : <Rules onRules={() => setRules(true)} />}
+      <div ref={body} key={page} className="screen-body">
+        {pick ? (
+          <>
+            <ChampionPage id={pick} {...routes} />
+            <button type="button" className="btn cx-return" onClick={() => setPick(null)}>
+              ← Back to {tab === 'traits' ? 'Origins & Classes' : 'Champions'}
+            </button>
+          </>
+        ) : tab === 'champions' ? (
+          <ChampionGrid onPick={openChampion} filters={filters} setFilters={setFilters} />
+        ) : tab === 'traits' ? (
+          <Traits onPick={openChampion} edition={edition} setEdition={setEdition}/>
+        ) : <Rules onRules={() => setRules(true)} />}
       </div>
       {story && <Chronicle close={() => showStory(false)}/>}
       {rules && <RulesModal onClose={() => setRules(false)} />}
@@ -74,9 +104,13 @@ function useMastery() {
   return (id: string) => recordFor(stats,id);
 }
 
-function ChampionGrid({ onPick }: { onPick: (id: string) => void }) {
+function ChampionGrid({ onPick, filters, setFilters }: {
+  onPick: (id: string) => void;
+  filters: Filters;
+  setFilters: (next: Filters) => void;
+}) {
   const mastery = useMastery();
-  const [filter, setFilter] = useState('all');
+  const { filter, query, tier, origin } = filters;
   const visible = (id: string) => {
     const record = mastery(id);
     if (filter === 'unfinished') return !record.complete;
@@ -84,33 +118,33 @@ function ChampionGrid({ onPick }: { onPick: (id: string) => void }) {
     if (filter === 'done') return record.complete;
     return true;
   };
-  const [query, setQuery] = useState('');
-  const [tier, setTier] = useState<number | 0>(0);
-  const [origin, setOrigin] = useState('');
   const origins = useMemo(() => [...new Set(CHAMPIONS.flatMap((c) => c.s1.origins))].sort(), []);
   const list = CHAMPIONS.filter((c) => visible(c.id) && ([c.s1.name, c.s1.title, c.s2?.title].join(' ')).toLowerCase().includes(query.trim().toLowerCase()) && (!tier || c.s1.tier === tier) && (!origin || c.s1.origins.includes(origin)));
   return (
     <>
       <MasteryBanner pick={onPick}/>
       <div className="coll-filters">
-        <input type="search" placeholder="Champion or title" aria-label="Find a champion" value={query} onChange={e => setQuery(e.target.value)} />
-        <button type="button" className={`chip ${tier === 0 ? 'on' : ''}`} onClick={() => setTier(0)}>All tiers</button>
-        {TIERS.map((t) => <button type="button" key={t} className={`chip ${tier === t ? 'on' : ''}`} onClick={() => setTier(t)}>Tier {ROMAN[t]}</button>)}
+        <input type="search" placeholder="Champion or title" aria-label="Find a champion" value={query} onChange={e => setFilters({ ...filters, query: e.target.value })} />
+        <button type="button" className={`chip ${tier === 0 ? 'on' : ''}`} onClick={() => setFilters({ ...filters, tier: 0 })}>All tiers</button>
+        {TIERS.map((t) => <button type="button" key={t} className={`chip ${tier === t ? 'on' : ''}`} onClick={() => setFilters({ ...filters, tier: t })}>Tier {ROMAN[t]}</button>)}
         <span style={{ width: 16 }} />
-        <select className="cx-select" value={origin} onChange={(e) => setOrigin(e.target.value)} aria-label="Filter by Origin">
+        <select className="cx-select" value={origin} onChange={(e) => setFilters({ ...filters, origin: e.target.value })} aria-label="Filter by Origin">
           <option value="">Every Origin</option>
           {origins.map((o) => <option key={o} value={o}>{nice(o)}</option>)}
         </select>
-        <select className="cx-select" value={filter} onChange={e => setFilter(e.target.value)} aria-label="Filter by mastery">
+        <select className="cx-select" value={filter} onChange={e => setFilters({ ...filters, filter: e.target.value })} aria-label="Filter by mastery">
           <option value="all">All progress</option>
           <option value="unfinished">Unmastered</option>
           <option value="close">One goal left</option>
           <option value="done">Mastered</option>
         </select>
-        <span className="cx-count">{list.length} of {CHAMPIONS.length} champions</span>
+        {(query || tier !== 0 || origin || filter !== 'all') && (
+          <button type="button" className="chip" onClick={() => setFilters(defaultFilters)}>Clear filters</button>
+        )}
+        <span className="cx-count" role="status">{list.length} of {CHAMPIONS.length} champions</span>
       </div>
       <div className="cx-grid">
-        {!list.length && <p>No champions match these filters.</p>}
+        {!list.length && <p style={{ gridColumn: '1 / -1' }}>No champions match these filters.</p>}
         {list.map((c) => (
           <button type="button" key={c.id} className="cx-champ" onClick={() => onPick(c.id)} style={{ ['--oc' as string]: ORIGIN_COLORS[c.s1.origins[0]] ?? '#c9a24a' }}>
             <span className="cx-portrait" style={{ backgroundImage: `url(${portraitImage(c.id) ?? artUrl(c.id, 1)})` }} />
