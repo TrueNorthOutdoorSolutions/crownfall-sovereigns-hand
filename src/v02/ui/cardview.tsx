@@ -138,25 +138,33 @@ export function ChampionToken({ s, c, selected, targetable, dim, onClick, onHove
   const f = top(c);
   const m = might(s, c), g = guard(s, c);
   const printed = cardImage(f.id);
+  // Scorch lowers Guard for the turn (it is not damage). Mark it so a champion at 0 Guard reads as "finish it", not
+  // "the hit missed" (owner 2026-12-19).
+  const scorched = c.mods.guard < 0;
+  const open = scorched && g === 0 && !c.shield;
+  const scorchTip = scorched ? `Scorched: −${-c.mods.guard} Guard this turn.${g === 0 ? (c.shield ? ' At 0 Guard: the next fight breaks its Shield.' : ' At 0 Guard: any attack or block defeats it this turn.') : ''}` : '';
+  const scorchLabel = scorched ? `, scorched to Guard ${g} this turn${open ? ', any fight defeats it' : ''}` : '';
+  const scorchMark = scorched && <span className={`tk-scorch ${open ? 'open' : ''}`} title={scorchTip}><b>🔥 Scorched</b>{open && <small>Any attack defeats it</small>}</span>;
   if (printed) {
     // The printed card itself sits in the Champion Zone. Live Might/Guard sit over the printed shields
     // (green up, red down) so changes in a fight stay readable; Shield, Relic and sideways status overlay it.
     return (
-      <button type="button" className={`token printed s${f.star} ${c.exhausted ? 'exhausted' : ''} ${selected ? 'selected' : ''} ${targetable ? 'targetable' : ''} ${dim ? 'dim' : ''} ${flash ? 'flash' : ''} ${c.shield ? 'shielded' : ''}`}
+      <button type="button" className={`token printed s${f.star} ${c.exhausted ? 'exhausted' : ''} ${selected ? 'selected' : ''} ${targetable ? 'targetable' : ''} ${dim ? 'dim' : ''} ${flash ? 'flash' : ''} ${c.shield ? 'shielded' : ''} ${scorched ? 'scorched' : ''} ${open ? 'open' : ''}`}
         style={deckStyle(f)} onClick={onClick} onMouseEnter={() => onHover?.(true)} onMouseLeave={() => onHover?.(false)}
-        aria-label={`${f.name} ${f.star} star, Might ${m}, Guard ${g}${c.relic ? `, holding ${CARDS[c.relic].name}` : ''}${c.exhausted ? ', sideways' : ''}${c.shield ? ', shielded' : ''}`}>
+        aria-label={`${f.name} ${f.star} star, Might ${m}, Guard ${g}${c.relic ? `, holding ${CARDS[c.relic].name}` : ''}${c.exhausted ? ', sideways' : ''}${c.shield ? ', shielded' : ''}${scorchLabel}`}>
         <img className="tk-card" src={printed} alt="" draggable={false} />
         {c.shield && <span className="tk-shield tk-shield-printed" title="Shield: the next time it would be defeated, the Shield breaks instead">Shield</span>}
         {c.relic && <div className="tk-relic tk-relic-printed" title={`Relic: ${CARDS[c.relic].name}`}>⚜ {CARDS[c.relic].name}</div>}
         <span className={`tk-live m ${m > f.might ? 'up' : m < f.might ? 'down' : ''}`}>{m}</span>
-        <span className={`tk-live g ${g > f.guard ? 'up' : g < f.guard ? 'down' : ''}`}>{g}</span>
+        <span className={`tk-live g ${g > f.guard ? 'up' : g < f.guard ? 'down' : ''} ${open ? 'zero' : ''}`}>{g}</span>
+        {scorchMark}
       </button>
     );
   }
   return (
-    <button type="button" className={`token s${f.star} ${c.exhausted ? 'exhausted' : ''} ${selected ? 'selected' : ''} ${targetable ? 'targetable' : ''} ${dim ? 'dim' : ''} ${flash ? 'flash' : ''} ${c.shield ? 'shielded' : ''}`}
+    <button type="button" className={`token s${f.star} ${c.exhausted ? 'exhausted' : ''} ${selected ? 'selected' : ''} ${targetable ? 'targetable' : ''} ${dim ? 'dim' : ''} ${flash ? 'flash' : ''} ${c.shield ? 'shielded' : ''} ${scorched ? 'scorched' : ''} ${open ? 'open' : ''}`}
       style={deckStyle(f)} onClick={onClick} onMouseEnter={() => onHover?.(true)} onMouseLeave={() => onHover?.(false)}
-      aria-label={`${f.name} ${f.star} star, Might ${m}, Guard ${g}${c.relic ? `, holding ${CARDS[c.relic].name}` : ''}${c.exhausted ? ', sideways' : ''}${c.shield ? ', shielded' : ''}`}>
+      aria-label={`${f.name} ${f.star} star, Might ${m}, Guard ${g}${c.relic ? `, holding ${CARDS[c.relic].name}` : ''}${c.exhausted ? ', sideways' : ''}${c.shield ? ', shielded' : ''}${scorchLabel}`}>
       <div className="tk-art" style={{ backgroundImage: `url(${artUrl(f.canonId, f.star)})` }} />
       <div className="tk-top"><span className="tk-stars">{'★'.repeat(f.star)}</span>{c.shield && <span className="tk-shield" title="Shield: the next time it would be defeated, the Shield breaks instead">Shield</span>}</div>
       <div className="tk-name">{f.name}</div>
@@ -169,6 +177,7 @@ export function ChampionToken({ s, c, selected, targetable, dim, onClick, onHove
         <span className={g > f.guard ? 'up' : g < f.guard ? 'down' : ''}>⛨{g}</span>
       </div>
       {c.exhausted && <div className="tk-side">sideways</div>}
+      {scorchMark}
     </button>
   );
 }

@@ -600,3 +600,18 @@ a { color: var(--gold) }
 .spotlight .sp-back { width: 260px; border-radius: 12px }
 @keyframes spot-in { 0% { opacity: 0; transform: translate(-50%, -42%) scale(.85) } 14% { opacity: 1; transform: translate(-50%, -50%) scale(1) } 80% { opacity: 1 } 100% { opacity: 0; transform: translate(-50%, -54%) scale(.96) } }
 @media (prefers-reduced-motion: reduce) { .spotlight { animation: none } }
+
+/* Scorched champions (owner 2026-12-19): Scorch lowers Guard for the turn, it is not damage. The flame marker and
+   ember edge say so; at 0 Guard the marker reads "Any attack defeats it" so the finishing hit is expected. */
+.token.scorched::after { content: ""; position: absolute; inset: 0; z-index: 2; border-radius: 8px; pointer-events: none;
+  box-shadow: inset 0 0 0 3px #ff7a3c, inset 0 0 26px rgba(255,100,30,.6) }
+.token.scorched.open::after { animation: scorch-pulse 1.4s ease-in-out infinite }
+@keyframes scorch-pulse { 0%, 100% { box-shadow: inset 0 0 0 3px #ff7a3c, inset 0 0 22px rgba(255,100,30,.55) } 50% { box-shadow: inset 0 0 0 4px #ffb04a, inset 0 0 40px rgba(255,120,30,.9) } }
+.tk-scorch { position: absolute; left: 50%; top: 42%; transform: translateX(-50%); z-index: 4; display: grid; justify-items: center; gap: 2px; padding: 4px 10px; border-radius: 6px; white-space: nowrap; pointer-events: auto;
+  background: rgba(40,10,4,.92); border: 1px solid #ff8a4a; color: #ffd2a8; font: 700 15px var(--ui, sans-serif); text-shadow: 0 1px 2px #000; box-shadow: 0 2px 8px #000a }
+.tk-scorch b { font-weight: 800; letter-spacing: .03em }
+.tk-scorch small { font-size: 13px; color: #fff; font-weight: 700 }
+.tk-scorch.open { background: rgba(130,22,6,.95); border-color: #ffb04a }
+.token.exhausted .tk-scorch { transform: translateX(-50%) rotate(-90deg) }
+.tk-live.g.zero { color: #ff4a3a; box-shadow: 0 0 0 2px #ff4a3a, 0 0 10px #ff4a3a; font-size: 26px }
+@media (prefers-reduced-motion: reduce) { .token.scorched.open::after { animation: none } }
