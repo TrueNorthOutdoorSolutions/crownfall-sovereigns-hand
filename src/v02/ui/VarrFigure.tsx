@@ -28,9 +28,10 @@ export function VarrFigure({action, large=false, close=false, take=0, facing=.42
       canvas.addEventListener('pointerdown',down);
       canvas.addEventListener('pointermove',move);
     }
-    import('./varrCombat').then(({enlist})=>{
+    import('./varrCombat').then(async ({enlist})=>{
       if(!running)return;
-      const {paint,leave}=enlist();
+      const {paint,leave}=await enlist();
+      if(!running){leave();return;}
       release=leave;
       let elapsed=0,last=0;
       const tick=(now:number)=>{

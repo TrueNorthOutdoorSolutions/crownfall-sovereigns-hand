@@ -7,11 +7,11 @@ const smooth = T.MathUtils.smoothstep;
 
 // One shared rig and offscreen renderer. Board pieces and the clash panel can
 // sample different points in the action without competing for WebGL contexts.
-function createCourt() {
+function createCourt(map:T.Texture,fur:T.Texture) {
   const renderer = new T.WebGLRenderer({alpha:true, antialias:false});
   const scene = new T.Scene();
-  const rig = varrModel();
-  const { root, body, legs, shins, thighs, elbows, arm, head, guard, cloak, sword } = rig;
+  const rig = varrModel(map,fur);
+  const { root, body, legs, shins, thighs, elbows, arm, head, mane, guard, cloak, sword } = rig;
   const camera = new T.OrthographicCamera(-3,3,3,-3,.1,40);
   scene.add(root,new T.HemisphereLight(0xd4e5ff,0xa17554,1.02));
   function light(color:number,intensity:number,x:number,y:number,z:number) {
@@ -21,47 +21,66 @@ function createCourt() {
   }
   light(0xffd29c,2.5,4,6,3);
   light(0xffd39c,5,-3,4,-3);
-  light(0x86bfff,1.15,-5,1,2);
+  light(0x86bfff,1.05,-5,1,2);
+  light(0xffedce,.57,0,0,4);
   light(0xffebce,2.8,4,1,-4);
 
   // The trail is swept between two points on the moving blade.
   const strip=new T.BufferGeometry();
   const coords=new Float32Array(17*6);
   strip.setAttribute('position',new T.BufferAttribute(coords,3));
+  const lightFalloff=[];
+  for(let i=0;i<=16;i++){
+    const intensity=(i/16)**1.4;
+    lightFalloff.push(.55*intensity,.91*intensity,intensity,0,.008,.041);
+  }
+  strip.setAttribute('color',new T.Float32BufferAttribute(lightFalloff,3));
   strip.setIndex(Array.from({length:16},(_,i)=>[0,1,2,1,3,2].map(n=>i*2+n)).flat());
   const trail=new T.Mesh(strip,new T.MeshBasicMaterial({
-    side:T.DoubleSide,color:0x81dfff,transparent:true,depthWrite:false,blending:T.AdditiveBlending
+    side:T.DoubleSide,vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending
   }));
   trail.frustumCulled=false;
   scene.add(trail);
   const up=new T.Vector3(0,1,0), axis=new T.Vector3();
   function pose(action:Maneuver,t:number,angle:number) {
     const attack=action==='Attack', defend=action==='Defend', walk=action==='Move';
-    const wind=attack?smooth(t,0,.32)-smooth(t,.32,.58):0;
-    const cut=attack?smooth(t,.32,.62)-smooth(t,.78,1.48):0;
-    const brace=defend?smooth(t,0,.33)-smooth(t,1,1.55):0;
-    const recoil=defend?smooth(t,.48,.59)-smooth(t,.59,.89):0;
-    const step=walk?smooth(t,0,.6)-smooth(t,.83,1.56):0;
-    const stride=walk?Math.sin(Math.PI*2*t/1.6)*Math.sin(Math.PI*t/1.6):0;
-    const breath=.015*Math.sin(t*3.7);
+    // Measure each footfall in local space. Shift the hips after planting
+    // the leading foot so the rear foot can stay put through the lunge.
+    const pulse=(a:number,b:number,c:number,d:number)=>smooth(t,a,b)-smooth(t,c,d);
+    const wind=attack?pulse(0,.33,.33,.58):0;
+    const cut=attack?pulse(.33,.63,.79,1.48):0;
+    const follow=attack?pulse(.52,.79,.79,1.35):0;
+    const brace=defend?pulse(0,.33,1,1.55):0;
+    const recoil=defend?pulse(.46,.565,.565,.88):0;
+    const front=walk?pulse(.05,.395,1.19,1.55):attack?pulse(.21,.51,.98,1.41):0;
+    const rear=walk?pulse(.42,.76,.84,1.18):0;
+    const stride=front-rear;
+    const travel=walk ? .86*(front+rear)/2:.32*cut-.09*wind-.105*recoil;
+    const breath=.016*Math.sin(t*3.7);
+    const sway=walk ? .12*(Math.sin(front*Math.PI)-Math.sin(rear*Math.PI)):0;
     root.rotation.y=angle;
-    root.position.set(0,0,.36*step+.22*cut-.08*recoil);
-    body.rotation.set(.24*cut+.18*brace-.11*wind-.13*recoil,.06+.39*cut-.67*wind-.4*brace,0);
-    body.position.set(.12*cut,2.21+breath-.16*cut-.18*brace-.09*Math.abs(stride),0);
-    head.rotation.set(-body.rotation.x-.07+.12*brace,.22-body.rotation.y*.7,.035*wind);
-    cloak.rotation.set(.1+breath+.31*step+.33*cut+.14*brace,.15*wind-.22*cut,.05+.11*stride);
-    arm.rotation.set(-.12-1.46*wind-1.03*cut-.65*brace+.4*stride,.22*wind+.36*cut,-.1-.9*wind+.39*cut+.27*brace);
-    elbows[0].rotation.x=-.23-.73*wind-.18*cut-.73*brace;
-    guard.rotation.set(-.06-.66*wind+.68*cut-.9*brace-.36*stride,0,.1+.64*cut-.55*brace);
+    root.position.set(travel*Math.sin(angle),0,travel*Math.cos(angle));
+    body.rotation.set(.22*cut+.19*brace-.12*wind-.13*recoil+.09*stride,
+      .06+.61*cut-.83*wind-.38*brace+.23*stride,.07*wind-.09*cut+.045*recoil);
+    body.position.set(.115*cut+sway,2.21+breath-.22*cut-.19*brace-.08*stride-.06*wind,0);
+    head.rotation.set(-body.rotation.x-.105+.14*brace+.07*recoil,.22-body.rotation.y*.79,.06*wind);
+    mane.rotation.set(.068*cut-.061*follow-.065*recoil,.08*wind-.1*cut+.13*follow,.053*stride);
+    cloak.rotation.set(.07+breath+.18*front+.12*rear+.19*cut+.24*follow+.1*brace,
+      .2*wind-.33*cut+.18*follow,.04+.13*stride-.062*brace);
+    arm.rotation.set(-.12-1.53*wind-1.08*cut-.67*brace-.38*stride,.28*wind+.42*cut,
+      -.1-.76*wind+.39*cut+.27*brace+.19*follow);
+    elbows[0].rotation.x=-.23-.8*wind-.18*cut-.73*brace+.09*follow;
+    guard.rotation.set(-.06-.66*wind+.71*cut-.93*brace+.35*stride+.15*recoil,0,.1+.64*cut-.55*brace);
     elbows[1].rotation.x=-.18-.69*brace-.35*wind;
-    sword.rotation.set(.31-.36*wind+.1*cut-.1*brace,0,.09-.52*wind+.42*cut+1.24*brace);
+    sword.rotation.set(.31-.36*wind+.1*cut-.1*brace+.26*follow,0,.09-.52*wind+.42*cut+1.24*brace);
     // Keep the soles level. Solve the two links from each planted ankle
     // to its moving hip with the knee pointing towards the toes.
     legs.forEach((leg,i)=>{
       const side=i*2-1;
-      const swing=side*stride;
-      const lift=.18*Math.max(0,swing);
-      leg.position.set(side*(.54+.095*brace),lift,side*.14-.68*swing-side*(.43*cut+.22*brace));
+      const step=i===1?front:rear;
+      const spread=i===0 && defend?pulse(0,.24,1.11,1.48):0;
+      const lift=.17*Math.sin(Math.PI*step)+.085*Math.sin(Math.PI*spread);
+      leg.position.set(side*(.54+.18*spread),lift,side*.14+(walk ? .86:.65)*step-travel-.2*spread);
       const dy=body.position.y-lift-.2, dz=-leg.position.z;
       const bend=Math.acos(Math.min(1,Math.hypot(dy,dz)/2.09));
       const shin=Math.atan2(dz,dy)+bend;
@@ -84,18 +103,18 @@ function createCourt() {
     if (renderer.domElement.width!==size) renderer.setSize(size,size,false);
     const attack=action==='Attack';
     const pull=attack?smooth(t,0,.28)-smooth(t,.82,1.48):0;
-    const radius=close?1.23:3.15+.35*pull;
+    const radius=close?1.075:3.04+.51*pull;
     camera.top=camera.right=radius;
     camera.bottom=camera.left=-radius;
-    const y=close?3.99:2.09+.32*pull;
-    camera.position.set(0,y+(close?.35:2.6),13);
+    const y=close?4.025:2.09+.32*pull;
+    camera.position.set(0,y+(close ? -.48 : 2.14),13);
     camera.lookAt(0,y,0);
     camera.updateProjectionMatrix();
     trail.visible=attack && t>.36 && t<.81;
     if(trail.visible){
       const point=new T.Vector3();
       for(let i=0;i<=16;i++){
-        pose(action,Math.max(.32,t-(16-i)*.013),angle);
+        pose(action,Math.max(.32,t-(16-i)*.009),angle);
         sword.updateWorldMatrix(true,false);
         for(let j=0;j<2;j++) point.set(0,-1.84+j*i*.051,0).applyMatrix4(sword.matrixWorld).toArray(coords,i*6+j*3);
       }
@@ -121,9 +140,16 @@ function createCourt() {
 let court:ReturnType<typeof createCourt> | undefined;
 let users=0;
 let release:number | undefined;
-export function enlist(){
+let atlas:Promise<T.Texture[]> | undefined;
+export async function enlist(){
+  atlas ??= Promise.all(['regalia','mantle'].map(async name=>{
+    const map=await new T.TextureLoader().loadAsync(import.meta.env.BASE_URL+'v02/summons/varr/'+name+'.webp');
+    map.colorSpace=T.SRGBColorSpace;
+    return map;
+  })).catch(error=>{atlas=undefined;throw error;});
+  const [map,fur]=await atlas;
   window.clearTimeout(release);
-  const active=court??=createCourt();
+  const active=court??=createCourt(map,fur);
   users++;
   return {paint:active.paint,leave(){
     if(--users===0) release=window.setTimeout(()=>{court?.dispose(); court=undefined;},8000);
