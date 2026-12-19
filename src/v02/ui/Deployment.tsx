@@ -6,11 +6,37 @@ import { CardFace } from './cardview';
 import { signature } from './signatures';
 import './deployment.css';
 
-/** Keep the real printing in front of the effects, including when the player skips motion. */
-export function Deployment({ id, ms }: { id: string; ms: number }) {
+// Match spotlight duration including the card reveal.
+export const summonTime = 3400;
+
+function Varr({preview}:{preview:boolean}) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [active, setActive] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    let dispose: (() => void) | undefined;
+    const el = canvas.current!;
+    const still = document.documentElement.classList.contains('reduce-motion') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (still && !preview) return;
+    const lost = () => { if (!cancelled) setActive(false); };
+    el.addEventListener('webglcontextlost', lost);
+    import('./varrScene').then(({summon}) => {
+      if (!cancelled) dispose = summon(el, preview, still, () => setActive(true));
+    }).catch(lost);
+    return () => {
+      cancelled = true;
+      el.removeEventListener('webglcontextlost', lost);
+      dispose?.();
+    };
+  }, [preview]);
+  return <canvas className="varr-model" data-ready={active || undefined} ref={canvas} aria-hidden="true"/>;
+}
+
+export function Deployment({ id, ms, preview=false }: { id: string; ms: number; preview?: boolean }) {
   const c = champion(id);
   const crest = signature(c.canonId, c.set === 2);
   return <div className="deployment" style={{ '--light': crest.tint, '--span': ms + 'ms' } as React.CSSProperties}>
+    {c.canonId === 'varr' && <Varr preview={preview}/>}
     <div className="deploy-field" aria-hidden="true">
       <svg viewBox="-300 -300 600 600" className="deploy-seal" fill="none" stroke="currentColor">
         <circle r="201" strokeWidth="5" strokeDasharray="1 6"/>
@@ -48,8 +74,8 @@ export function EntrancePreview({ id }: { id: string }) {
     <button type="button" className="aw-play" onClick={play}>Watch entrance</button>
     {take > 0 && createPortal(<dialog ref={dialog} className="deploy-preview" aria-label={champion(id).name + ' entrance'}
       onClose={() => setTake(0)}>
-      <Deployment key={take} id={id} ms={1150}/>
-      <div><button className="btn gold" onClick={play}>Replay entrance</button>
+      <Deployment key={take} id={id} ms={1150} preview/>
+      <div>{champion(id).canonId === 'varr' && <small className="turn-varr">Drag to rotate</small>}<button className="btn gold" onClick={play}>Replay entrance</button>
         <button className="btn" onClick={() => dialog.current?.close()}>Back to Codex</button></div>
     </dialog>, document.body)}
   </>;

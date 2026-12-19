@@ -172,6 +172,7 @@ function ChampionPage({ id, ...routes }: Routes & { id: string }) {
         <div>
           <h3>{c.s1.name}</h3><div className="cx-title">{c.s1.title}</div>
           <VoicePreview ids={ids(c.s1)}/>
+          {id === 'varr' && <EntrancePreview id={ids(c.s1)[0]}/>}
           <div className="cx-tags">
             <span>Tier {ROMAN[c.s1.tier]}</span>
             {c.s1.origins.map((o) => <span key={o} className="origin">{nice(o)}</span>)}
@@ -201,7 +202,7 @@ function ChampionPage({ id, ...routes }: Routes & { id: string }) {
       <div className="section-h">Across the seasons</div>
       <Seasons id={id}/>
       <div className="aw-replays">
-        <EntrancePreview id={ids(c.s1)[0]}/>
+        {id !== 'varr' && <EntrancePreview id={ids(c.s1)[0]}/>}
         {[c.s1,c.s2].map((line,i) => line && <button type="button" className="aw-play" key={i}
           onClick={() => play(ids(line)[2])}>★ Watch Set {i + 1} Awakening</button>)}
       </div>

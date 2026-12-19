@@ -76,3 +76,40 @@
   .match .spotlight .deploy-field { scale:.82 }
   .match .spotlight .sp-label { max-width:460px; text-align:center }
 }
+
+.varr-model {
+  position:absolute; width:620px; height:620px; left:50%; top:50%; transform:translate(-50%,-50%);
+  z-index:3; visibility:hidden;
+}
+.varr-model[data-ready] { visibility:visible }
+.varr-model[data-ready] ~ .deploy-field { opacity:.46; scale:.88 }
+.varr-model[data-ready] ~ .deploy-field .deploy-shield { display:none }
+.varr-model[data-ready] ~ .deploy-print {
+  transform:translateY(208px) rotateX(76deg) scale(.84);
+  box-shadow:0 0 36px #92edff,0 0 80px #2284ee;
+}
+.deploy-preview .varr-model { cursor:grab; touch-action:none }
+.deploy-preview .varr-model:active { cursor:grabbing }
+.deploy-preview:has(.varr-model[data-ready]) { gap:136px }
+.turn-varr { display:none }
+.deploy-preview:has(.varr-model[data-ready]) .turn-varr {
+  display:block; position:absolute; width:100%; text-align:center; top:-30px; text-shadow:0 1px 4px #000; color:#beeaff; font:16px var(--ui);
+}
+.deploy-preview > div:last-child { z-index:4 }
+@media (prefers-reduced-motion:no-preference) {
+  html:not(.reduce-motion) .varr-model[data-ready] ~ .deploy-print { animation:varr-altar .68s ease-in-out both }
+  html:not(.reduce-motion) .varr-model[data-ready] ~ .deploy-field { animation:varr-flare 1.7s ease-out both }
+}
+@keyframes varr-altar {
+  0%,38% { transform:translateY(0) rotateX(0) scale(1) }
+  100% { transform:translateY(208px) rotateX(76deg) scale(.84) }
+}
+@keyframes varr-flare {
+  0%,30% { opacity:.2 }
+  53% { opacity:.94 }
+  100% { opacity:.46 }
+}
+@media (max-height:730px) {
+  .deploy-preview:has(.varr-model[data-ready]) { gap:104px }
+  .deploy-preview .deployment:has(.varr-model[data-ready]) { zoom:.48; zoom:min(.82,calc(100vw / 740px),calc((100vh - 155px) / 530px)) }
+}

@@ -32,7 +32,7 @@ import { Clash, clashView } from './Clash';
 import { sound } from './effects';
 import { publicCues } from './cardAudio';
 import { speakCard, announce, stopVoice, useBattleTempo } from './audio';
-import { Deployment } from './Deployment';
+import { Deployment, summonTime } from './Deployment';
 import { AscendFx } from './AscendFx';
 import { cardBackUrl, portraitImage } from './cardart';
 import { getSettings, setSetting, useSettings } from '../settings';
@@ -286,7 +286,8 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining, pra
 
   const [landing, setLanding] = useState<number>();
   const entrance = spot?.arrival != null && settings.celebrations === 'full' && !fast;
-  const spotMs = entrance ? (spot.mine ? 1150 : 1500) : spot?.mine ? (fast ? 500 : 900) : (fast ? 700 : 1500);
+  const summonVarr = entrance && spot.id && champion(spot.id).canonId === 'varr' && !settings.reduceMotion && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const spotMs = summonVarr ? summonTime : entrance ? (spot.mine ? 1150 : 1500) : spot?.mine ? (fast ? 500 : 900) : (fast ? 700 : 1500);
   useEffect(() => {
     if (!spot) return;
     const timer = setTimeout(() => {
