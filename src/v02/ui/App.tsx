@@ -195,7 +195,7 @@ function Game() {
         </div>
         <header className="court-top">
           {duel ? <button className="court-link" onClick={() => setScreen('menu')}>← &nbsp; Home</button> :
-            <button className="court-link other-game" aria-label="Play our other game, Crownfall Arena of Ascension" onClick={() => location.assign(import.meta.env.VITE_ARENA_URL || (import.meta.env.DEV ? location.protocol + '//' + location.hostname + ':3240/' : '/'))}>
+            <button className="court-link other-game" aria-label="Play our other game, Crownfall Arena of Ascension" onClick={() => location.assign(import.meta.env.VITE_ARENA_URL?.trim() || '/vesper/')}>
               <Crest/><span><small>Play our other game</small>Arena of Ascension</span><Sigil name="next"/>
             </button>}
           {saved && <button className="resume-match" onClick={() => {

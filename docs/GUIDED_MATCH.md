@@ -14,7 +14,7 @@ Follow the gold highlights. Don't block Fen (the lesson explains Breakthrough), 
 
 Each game runs independently. Switching games from the home menu navigates in the same tab. Saves remain separate. Both builds must be served.
 
-- For development, start Arena on port 3240 and Sovereign’s Hand on 5173 using the same hostname. Use `npm run dev` in each checkout.
-- For one production site, serve Arena at `/`. Build Sovereign’s Hand with `npm run build -- --base /sovereigns-hand/` and serve its output at `/sovereigns-hand/`. Combine the outputs after building so the Arena build cannot clear the other game’s files. Serve the subfolder before any fallback routing.
-- For separate sites or different ports, set `VITE_ARENA_URL` when building Sovereign’s Hand and `VITE_SOVEREIGNS_HAND_URL` when building Arena. Use the full public HTTPS address of the other game. Include any path and trailing slash. These addresses are public.
-- On a new device, each game offers its own introduction. Try the Arena panel, enter the Kingdom, then use **Sovereign’s Hand** in the footer to return. Switching to a game that has never loaded requires a connection.
+- Serve the Vesper player at `/vesper/` and Sovereign’s Hand at `/sovereigns-hand/`. Build the latter with `npx vite build --base /sovereigns-hand/`. Route both paths before any catch-all. Keep the two build directories separate.
+- For another host or port, set `VITE_ARENA_URL` in an untracked `.env.local` before starting Vite or building. Include the full Vesper path and trailing slash. Keep temporary preview addresses out of Git. The URL is visible in the browser.
+- The destination controls navigation only. The existing miniature loader uses `VITE_ARENA_ASSETS_URL` separately. Pointing that loader at raw models will not apply Vesper's equipment and renderer.
+- Keep each game on its original origin to retain browser saves. Test the return link with a saved match in each game before release.
