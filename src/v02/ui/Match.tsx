@@ -286,8 +286,8 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining, pra
 
   const [landing, setLanding] = useState<number>();
   const entrance = spot?.arrival != null && settings.celebrations === 'full' && !fast;
-  const summonVarr = entrance && spot.id && champion(spot.id).canonId === 'varr' && !settings.reduceMotion && !matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const spotMs = summonVarr ? summonTime : entrance ? (spot.mine ? 1150 : 1500) : spot?.mine ? (fast ? 500 : 900) : (fast ? 700 : 1500);
+  const showFigure = entrance && spot.id && champion(spot.id).family === 'champion' && (settings.miniatures || champion(spot.id).canonId === 'varr') && !settings.reduceMotion && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const spotMs = showFigure ? summonTime : entrance ? (spot.mine ? 1150 : 1500) : spot?.mine ? (fast ? 500 : 900) : (fast ? 700 : 1500);
   useEffect(() => {
     if (!spot) return;
     const timer = setTimeout(() => {
@@ -640,7 +640,7 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining, pra
       {spot && game.phase !== 'over' && !showRules && !view && (
         <div key={spot.key} style={{ animationDuration: `${spotMs}ms` }} className={`spotlight ${pend ? 'compact' : ''} ${spot.mine ? 'mine' : 'theirs'}`} aria-live="polite" role="status">
           <div className="sp-label">{spot.label}{spot.id ? `: ${CARDS[spot.id]?.name ?? ''}` : ''}</div>
-          {spot.id && entrance && !pend ? <Deployment id={spot.id} ms={spotMs}/> : spot.id ? <CardFace id={spot.id} size="lg" /> : <img className="sp-back" src={cardBackUrl} alt="A face-down Scheme" />}
+          {spot.id && entrance && !pend ? <Deployment id={spot.id} ms={spotMs} models={settings.miniatures}/> : spot.id ? <CardFace id={spot.id} size="lg" /> : <img className="sp-back" src={cardBackUrl} alt="A face-down Scheme" />}
         </div>
       )}
       {viewing && (() => {

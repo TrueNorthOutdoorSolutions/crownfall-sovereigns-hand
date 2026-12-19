@@ -9,34 +9,37 @@ import './deployment.css';
 // Match spotlight duration including the card reveal.
 export const summonTime = 3400;
 
-function Varr({preview}:{preview:boolean}) {
+function SummonFigure({preview,id}:{preview:boolean; id:string}) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [active, setActive] = useState(false);
   useEffect(() => {
-    let cancelled = false;
+    const cancel = new AbortController();
     let dispose: (() => void) | undefined;
     const el = canvas.current!;
     const still = document.documentElement.classList.contains('reduce-motion') || matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (still && !preview) return;
-    const lost = () => { if (!cancelled) setActive(false); };
+    const lost = () => { if (!cancel.signal.aborted) setActive(false); };
     el.addEventListener('webglcontextlost', lost);
-    import('./varrScene').then(({summon}) => {
-      if (!cancelled) dispose = summon(el, preview, still, () => setActive(true));
+    import('./varrScene').then(async ({summon}) => {
+      if (cancel.signal.aborted) return;
+      const release = await summon(el, preview, still, () => setActive(true), id, cancel.signal);
+      if (cancel.signal.aborted) release?.();
+      else dispose = release;
     }).catch(lost);
     return () => {
-      cancelled = true;
+      cancel.abort();
       el.removeEventListener('webglcontextlost', lost);
       dispose?.();
     };
-  }, [preview]);
+  }, [preview,id]);
   return <canvas className="varr-model" data-ready={active || undefined} ref={canvas} aria-hidden="true"/>;
 }
 
-export function Deployment({ id, ms, preview=false }: { id: string; ms: number; preview?: boolean }) {
+export function Deployment({ id, ms, preview=false, models=false }: { id: string; ms: number; preview?: boolean; models?: boolean }) {
   const c = champion(id);
   const crest = signature(c.canonId, c.set === 2);
   return <div className="deployment" style={{ '--light': crest.tint, '--span': ms + 'ms' } as React.CSSProperties}>
-    {c.canonId === 'varr' && <Varr preview={preview}/>}
+    {(preview || models || c.canonId === 'varr') && c.family === 'champion' && <SummonFigure id={id} preview={preview}/>}
     <div className="deploy-field" aria-hidden="true">
       <svg viewBox="-300 -300 600 600" className="deploy-seal" fill="none" stroke="currentColor">
         <circle r="201" strokeWidth="5" strokeDasharray="1 6"/>
@@ -78,13 +81,12 @@ export function EntrancePreview({ id }: { id: string }) {
       onClose={() => setTake(0)}>
       <Deployment key={take} id={id} ms={1150} preview/>
       <div>
-        {champion(id).canonId === 'varr' && <>
+
           <small className="turn-varr">Drag to rotate</small>
           <button className="btn varr-focus" onClick={() => {
             dialog.current?.querySelector('canvas.varr-model')?.dispatchEvent(new Event('varr-focus'));
             setClose(!close);
           }}>{close ? 'Full view' : 'Close-up'}</button>
-        </>}
         <button className="btn gold" onClick={play}>Replay entrance</button>
         <button className="btn" onClick={() => dialog.current?.close()}>Back to Codex</button></div>
     </dialog>, document.body)}

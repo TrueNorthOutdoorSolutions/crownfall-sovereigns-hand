@@ -1,9 +1,19 @@
 import * as T from 'three';
+import { champion } from '../content/cards';
+import { signature } from './signatures';
+import { loadFigure, disposeFigure } from './arenaFigures';
 import { varrModel } from './varrModel';
 
-export function summon(canvas:HTMLCanvasElement, preview:boolean, still:boolean, ready:()=>void) {
+export async function summon(canvas:HTMLCanvasElement, preview:boolean, still:boolean, ready:()=>void, id:string, signal:AbortSignal) {
+  const card = champion(id);
+  const tint = signature(card.canonId, card.set === 2).tint;
+  const rig = card.canonId === 'varr' ? undefined : await loadFigure(card.canonId, card.star);
+  if (signal.aborted) {
+    if (rig) disposeFigure(rig.scene);
+    return;
+  }
   const gl = canvas.getContext('webgl2',{alpha:true,antialias:true});
-  if (!gl) return;
+  if (!gl) { if (rig) disposeFigure(rig.scene); return; }
   const renderer = new T.WebGLRenderer({canvas,context:gl,alpha:true,antialias:true});
   const size = canvas.getBoundingClientRect().width < 490 ? 432 : 680;
   renderer.setSize(size,size,false);
@@ -11,7 +21,45 @@ export function summon(canvas:HTMLCanvasElement, preview:boolean, still:boolean,
   const camera = new T.PerspectiveCamera(32,1,.1,40);
   camera.position.set(0,3.82,10.75);
   camera.lookAt(0,2.21,0);
-  const {root,body,arm,guard,head,cloak} = varrModel();
+  const general = rig ? undefined : varrModel();
+  const root = general?.root ?? new T.Group();
+  let portraitHeight = 3.32;
+  let animate = (_t:number) => {};
+  if (rig) {
+    const mixer = new T.AnimationMixer(rig.scene);
+    const clip = (name:string) => {
+      const track = rig.animations.find(a=>a.name===name);
+      return track && mixer.clipAction(track);
+    };
+    const idle = clip('idle')?.play();
+    mixer.update(0);
+    const bounds = new T.Box3().setFromObject(rig.scene,true);
+    const size = bounds.getSize(new T.Vector3());
+    const center = bounds.getCenter(new T.Vector3());
+    const factor = Math.min(4.52/size.y, 5.1/size.x, 5/size.z);
+    const base = new T.Group();
+    root.add(base);
+    base.add(rig.scene);
+    base.scale.setScalar(factor);
+    base.position.set(-center.x*factor,-bounds.min.y*factor,-center.z*factor);
+    portraitHeight = size.y*factor*.71;
+    const readyPose = clip('ready');
+    if (readyPose && !still) {
+      readyPose.setLoop(T.LoopOnce,1).play();
+      readyPose.clampWhenFinished = true;
+    }
+    let previous = 0;
+    animate = t => {
+      const time = Math.max(0,t-.65);
+      if (readyPose && !still) {
+        const weight = T.MathUtils.smoothstep(time,1.05,1.55);
+        readyPose.setEffectiveWeight(1-weight);
+        idle?.setEffectiveWeight(weight);
+      }
+      mixer.update(time-previous);
+      previous=time;
+    };
+  }
   scene.add(root,new T.HemisphereLight(0xe3f3ff,0x938094,1.32));
   function light(color:number,intensity:number,x:number,y:number,z:number) {
     const l=new T.DirectionalLight(color,intensity);
@@ -26,10 +74,10 @@ export function summon(canvas:HTMLCanvasElement, preview:boolean, still:boolean,
   gate.position.y=.02;
   scene.add(gate);
   for(const r of [1.63,1.77,1.83]){
-    const ring=new T.Mesh(new T.RingGeometry(r-.02,r,96),new T.MeshBasicMaterial({color:r===1.77?0xffce70:0x99efff,side:T.DoubleSide}));
+    const ring=new T.Mesh(new T.RingGeometry(r-.02,r,96),new T.MeshBasicMaterial({color:r===1.77?0xffce70:tint,side:T.DoubleSide}));
     gate.add(ring);
   }
-  const glow=new T.PointLight(0x70dbff,0,6);
+  const glow=new T.PointLight(tint,0,6);
   glow.position.set(0,.3,1.35);
   scene.add(glow);
   const sparks=new T.BufferGeometry();
@@ -47,8 +95,8 @@ export function summon(canvas:HTMLCanvasElement, preview:boolean, still:boolean,
   };
   function focus(){
     close = !close;
-    camera.position.set(0,close ? 3.56 : 3.82,close ? 5.37 : 10.75);
-    camera.lookAt(0,close ? 3.32 : 2.21,0);
+    camera.position.set(0,close ? portraitHeight+.24 : 3.82,close ? 5.37 : 10.75);
+    camera.lookAt(0,close ? portraitHeight : 2.21,0);
     if (still) draw(2);
   }
   if(preview) {
@@ -63,13 +111,16 @@ export function summon(canvas:HTMLCanvasElement, preview:boolean, still:boolean,
     root.visible=rise>0;
     root.scale.setScalar(Math.max(.001,rise));
     root.rotation.y=yaw-.38-(1-brace)*.55+settle*.21+.045*Math.sin(t*1.8);
-    body.rotation.y=.12-.2*brace+.14*settle;
-    body.position.y=1.99+.026*breath-.12*(brace-settle);
-    head.rotation.y=.59-.08*settle+.09*Math.sin(t*1.6);
-    head.rotation.x=.34*(1-brace)-.06;
-    arm.rotation.set(-.15-.47*(1-brace),0,-.19);
-    guard.rotation.set(-.16-.3*brace+.24*settle,0,.13);
-    cloak.rotation.x=.18*(1-settle)+.05*breath;
+    if (general) {
+      const {body,arm,guard,head,cloak} = general;
+      body.rotation.y=.12-.2*brace+.14*settle;
+      body.position.y=1.99+.026*breath-.12*(brace-settle);
+      head.rotation.y=.59-.08*settle+.09*Math.sin(t*1.6);
+      head.rotation.x=.34*(1-brace)-.06;
+      arm.rotation.set(-.15-.47*(1-brace),0,-.19);
+      guard.rotation.set(-.16-.3*brace+.24*settle,0,.13);
+      cloak.rotation.x=.18*(1-settle)+.05*breath;
+    } else animate(t);
     gate.scale.setScalar(smooth(t,.33,.85)*(1+.025*breath));
     glow.intensity=rise*(1.5+17*(1-brace));
     for(let i=0;i<90;i++){
@@ -96,6 +147,8 @@ export function summon(canvas:HTMLCanvasElement, preview:boolean, still:boolean,
     canvas.removeEventListener('varr-focus',focus);
     canvas.removeEventListener('pointerdown',down);
     canvas.removeEventListener('pointermove',move);
+    disposeFigure(root);
+    scene.remove(root);
     scene.traverse(obj=>{
       if (obj instanceof T.Mesh || obj instanceof T.Points) {
         obj.geometry.dispose();
@@ -103,5 +156,6 @@ export function summon(canvas:HTMLCanvasElement, preview:boolean, still:boolean,
       }
     });
     renderer.dispose();
+    renderer.forceContextLoss();
   };
 }

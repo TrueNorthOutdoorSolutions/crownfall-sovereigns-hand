@@ -1,13 +1,10 @@
 import * as T from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { loadFigure, disposeFigure } from './arenaFigures';
 import { varrModel } from './varrModel';
 
 // Render a pose once per form. A busy board should not keep eight WebGL contexts running.
 const poses = new Map<string, Promise<string>>();
 let renderer: T.WebGLRenderer | undefined;
-const base = new URL('assets/champions/', new URL(import.meta.env.VITE_ARENA_URL ||
-  (import.meta.env.DEV ? location.protocol + '//' + location.hostname + ':3240/' : '/'), location.href));
-
 export function miniature(id:string, star:number) {
   const key = id + '/' + star;
   const cached = poses.get(key);
@@ -36,7 +33,7 @@ async function makePose(id:string, star:number) {
     cloak.rotation.x=.16;
     figure=root;
   } else {
-    const gltf = await new GLTFLoader().loadAsync(new URL(id+'/star_'+star+'/model.glb',base).href);
+    const gltf = await loadFigure(id,star);
     figure = gltf.scene;
     const idle = gltf.animations.find(a=>a.name==='idle');
     if (idle) {
@@ -62,14 +59,6 @@ async function makePose(id:string, star:number) {
     renderer.render(scene,camera);
     return renderer.domElement.toDataURL();
   } finally {
-    figure.traverse(node=>{
-      if (!(node instanceof T.Mesh)) return;
-      node.geometry.dispose();
-      if (node instanceof T.SkinnedMesh) node.skeleton.dispose();
-      for(const mat of [node.material].flat()) {
-        mat.map?.dispose();
-        mat.dispose();
-      }
-    });
+    disposeFigure(figure);
   }
 }
