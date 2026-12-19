@@ -18,7 +18,7 @@ There are two card sets:
 
 ### Git
 
-- **Repo:** `https://github.com/TrueNorthOutdoorSolutions/crownfall-sovereigns-hand` (local copy: `Desktop\crownfall-sovereigns-hand`).
+- **Repo:** `https://github.com/TrueNorthOutdoorSolutions/crownfall-sovereigns-hand` (local copy: `D:\TrueNorth\divisions\gaming\northern-summit\crownfall-sovereigns-hand`, moved from the Desktop 2026-12-19).
 
 | Branch | What it is | Rules |
 | --- | --- | --- |

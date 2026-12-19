@@ -1,5 +1,6 @@
 import csv, re, json, html, collections
-R = "C:/Users/micha/Desktop/crownfall-sovereigns-hand/"
+import os
+R = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "")  # repo root, wherever it lives (moved to D: 2026-12-19)
 S = "C:/Users/micha/AppData/Local/Temp/claude/C--Users-micha-Desktop-CommandHQ/f359006e-ea88-4784-a964-34ce713748e9/scratchpad/"
 ORDER = ['common', 'uncommon', 'elite', 'epic', 'mythic']
 NAME = {'common': 'Common', 'uncommon': 'Uncommon', 'elite': 'Elite', 'epic': 'Epic', 'mythic': 'Mythic'}
