@@ -1,5 +1,6 @@
 import { useDeferredRibbons } from '../progress/AchievementToast';
 import { MasteryBanner, MasteryRoutes, recordFor, type Routes } from './Mastery';
+import { EntrancePreview } from '../Deployment';
 import { AscendFx } from '../AscendFx';
 import { VoicePreview } from '../VoicePreview';
 import { useProgress } from '../../progress/stats';
@@ -200,6 +201,7 @@ function ChampionPage({ id, ...routes }: Routes & { id: string }) {
       <div className="section-h">Across the seasons</div>
       <Seasons id={id}/>
       <div className="aw-replays">
+        <EntrancePreview id={ids(c.s1)[0]}/>
         {[c.s1,c.s2].map((line,i) => line && <button type="button" className="aw-play" key={i}
           onClick={() => play(ids(line)[2])}>★ Watch Set {i + 1} Awakening</button>)}
       </div>

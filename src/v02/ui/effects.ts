@@ -23,7 +23,7 @@ export function mixEffects() {
   bus.gain.setTargetAtTime(document.hidden || s.muted ? 0 : s.effects / 100, ctx.currentTime, .01);
 }
 
-type Sound = 'awaken' | 'pierce' | 'collapse' | 'triumph' | 'last' | 'rally' | 'strike' | 'block' | 'shard' | 'ascend' | 'scheme' | 'play' | 'seal' | 'foil' | 'reveal';
+type Sound = 'formation' | 'deploy' | 'awaken' | 'pierce' | 'collapse' | 'triumph' | 'last' | 'rally' | 'strike' | 'block' | 'shard' | 'ascend' | 'scheme' | 'play' | 'seal' | 'foil' | 'reveal';
 export function sound(cue: Sound, rays = 6, duration = 4.2) {
   const audio = ctx, out = bus;
   if (!audio || !out || document.hidden || getSettings().muted || !getSettings().effects) return;
@@ -88,6 +88,19 @@ export function sound(cue: Sound, rays = 6, duration = 4.2) {
       [1568, 1175, 2349, 988, 1760].forEach((f,i) => tone(f, f * .94, .031*i, .48, .073));
       break;
     case 'scheme': tone(920, 190, 0, .31, .19); tone(170, 680, .08, .45, .18); break;
+    case 'formation':
+      // Paired shield strikes above the common deployment drum.
+      for (const delay of [.28, .39]) {
+        tone(820, 760, delay, .22, .044, 'triangle');
+        tone(1740, 1630, delay, .14, .022);
+      }
+      tone(135, 53, .38, .38, .14);
+      // falls through
+    case 'deploy':
+      tone(140, 360, 0, .17, .062, 'triangle');
+      tone(182, 49, .17, .36, .24);
+      tone(440, 112, .17, .13, .09, 'triangle');
+      break;
     case 'play': tone(270, 85, 0, .16, .22, 'triangle'); break;
     case 'seal': tone(90, 370, 0, .36, .32, 'triangle'); tone(200, 50, .18, .28, .45); break;
     case 'reveal': tone(659, 659, 0, .23, .15); break;

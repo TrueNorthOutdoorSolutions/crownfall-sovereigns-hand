@@ -32,6 +32,7 @@ import { Clash, clashView } from './Clash';
 import { sound } from './effects';
 import { publicCues } from './cardAudio';
 import { speakCard, announce, stopVoice, useBattleTempo } from './audio';
+import { Deployment } from './Deployment';
 import { AscendFx } from './AscendFx';
 import { cardBackUrl, portraitImage } from './cardart';
 import { getSettings, setSetting, useSettings } from '../settings';
@@ -209,7 +210,7 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining, pra
   const [flashUid, setFlashUid] = useState<number | null>(null);
   const [fx, setFx] = useState<AscendMoment | null>(null);
   /** Card spotlight (owner 2026-10-13): every played card shows large in the middle for a moment. */
-  const [spot, setSpot] = useState<{ key: number; id: string | null; mine: boolean; label: string } | null>(null);
+  const [spot, setSpot] = useState<{ key: number; id: string | null; mine: boolean; label: string; arrival?: number } | null>(null);
   /** Hand index of a Relic waiting for the champion to attach it to. */
   const [equipping, setEquipping] = useState<number | null>(null);
   const [cycling, setCycling] = useState(false);
@@ -233,6 +234,9 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining, pra
     const pick = [...fresh].reverse().find((e) => e.kind === 'ascend' || e.kind === 'shard' || e.kind === 'scheme' || e.kind === 'turn');
     // Spotlight the most recent card played this update (face-down Schemes show the card back).
     const play = [...fresh].reverse().find((e) => e.card || /sets a Scheme face-down/.test(e.text));
+    const arrival = play?.card && isChampionCard(CARDS[play.card]) && play.player != null
+      ? game.players[play.player].field.find(unit => top(unit).id === play.card && !findChampion(previousField, unit.uid))
+      : undefined;
     const losses = fresh.filter(e => e.kind === 'shard');
     const asc = [...fresh].reverse().find((e) => e.kind === 'ascend');
     if (asc) {
@@ -253,6 +257,7 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining, pra
       else sound('shard');
     }
     else if (hit && report) sound(report.blocked ? 'block' : 'strike');
+    else if (arrival && !asc && getSettings().celebrations === 'full') sound(top(arrival).canonId === 'varr' ? 'formation' : 'deploy');
     else if (!asc && fresh.length && game.players.some(p => p.field.some(unit => {
       const before = findChampion(previousField, unit.uid);
       return before && top(before).id === top(unit).id &&
@@ -265,7 +270,7 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining, pra
       const verb = /springs/.test(play.text) ? 'springs' : /proclaims/.test(play.text) ? 'proclaims' : /deploys/.test(play.text) ? 'deploys'
         : /attaches/.test(play.text) ? 'attaches' : /sets a Scheme/.test(play.text) ? 'sets a Scheme' : 'casts';
       const you: Record<string, string> = { springs: 'spring', proclaims: 'proclaim', deploys: 'deploy', attaches: 'attach', 'sets a Scheme': 'set a Scheme', casts: 'cast' };
-      setSpot({ key: play.n, id: play.card ?? null, mine, label: mine ? `You ${you[verb]}` : `Rival ${verb}` });
+      setSpot({ key: play.n, arrival: arrival?.uid, id: play.card ?? null, mine, label: mine ? `You ${you[verb]}` : `Rival ${verb}` });
     }
     if (pick && !(play && pick.kind === 'scheme' && play.n === pick.n)) {
       const tone = pick.kind === 'ascend' ? 'ascend' : pick.kind === 'shard' ? 'shard' : pick.kind === 'scheme' ? 'scheme' : 'turn';
@@ -279,12 +284,22 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining, pra
     }
   }, [game, ready]);
 
-  const spotMs = spot?.mine ? (fast ? 500 : 900) : (fast ? 700 : 1500);
+  const [landing, setLanding] = useState<number>();
+  const entrance = spot?.arrival != null && settings.celebrations === 'full' && !fast;
+  const spotMs = entrance ? (spot.mine ? 1150 : 1500) : spot?.mine ? (fast ? 500 : 900) : (fast ? 700 : 1500);
   useEffect(() => {
     if (!spot) return;
-    const timer = setTimeout(() => setSpot(null), spotMs);
+    const timer = setTimeout(() => {
+      setSpot(null);
+      if (entrance) setLanding(spot.arrival);
+    }, spotMs);
     return () => clearTimeout(timer);
-  }, [spot, spotMs]);
+  }, [spot, spotMs, entrance]);
+  useEffect(() => {
+    if (landing == null) return;
+    const timer = setTimeout(() => setLanding(undefined), 560);
+    return () => clearTimeout(timer);
+  }, [landing]);
   useEffect(() => { if (!banner) return; const t = setTimeout(() => setBanner(null), banner.tone === 'turn' ? 1300 : 2000); return () => clearTimeout(t); }, [banner]);
   useEffect(() => { if (!clash) return; const t = setTimeout(() => setClash(null), fast ? 1400 : 2600); return () => clearTimeout(t); }, [clash, fast]);
   useEffect(() => { if (flashUid === null) return; const t = setTimeout(() => setFlashUid(null), 1600); return () => clearTimeout(t); }, [flashUid]);
@@ -488,7 +503,7 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining, pra
       <div className="field rival">
         {Array.from({ length: zonesFor(game, AI) }, (_, i) => {
           const c = them.field[i];
-          return <div key={i} data-unit={c?.uid} data-striking={c && c.uid === strike || undefined} className={`slot ${c ? '' : 'empty'} ${i >= 4 ? 'extra' : ''}`}>{!c && <ZoneMark extra={i >= 4} />}{c && <ChampionToken s={game} c={c} flash={flashUid === c.uid}
+          return <div key={i} data-unit={c?.uid} data-arrival={c && c.uid === landing || undefined} data-striking={c && c.uid === strike || undefined} className={`slot ${c ? '' : 'empty'} ${i >= 4 ? 'extra' : ''}`}>{!c && <ZoneMark extra={i >= 4} />}{c && <ChampionToken s={game} c={c} flash={flashUid === c.uid}
             targetable={!!canAttackSel || chooseKeys.has(`u:${c.uid}`)} selected={attackerNow?.uid === c.uid}
             onClick={() => clickTheirs(c)} onHover={(on) => inspectChamp(on ? c : null)} />}{c && <FieldBonus game={game} unit={c}/>}</div>;
         })}
@@ -511,7 +526,7 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining, pra
       <div className="field mine">
         {Array.from({ length: zonesFor(game, ME) }, (_, i) => {
           const c = me.field[i];
-          return <div key={i} data-teach={myDecision && expected && 'uid' in expected && c?.uid === expected.uid && selected !== c?.uid || undefined} data-unit={c?.uid} data-striking={c && c.uid === strike || undefined} className={`slot ${c ? '' : 'empty'} ${i >= 4 ? 'extra' : ''}`}>{!c && <ZoneMark extra={i >= 4} />}{c && <ChampionToken s={game} c={c} flash={flashUid === c.uid}
+          return <div key={i} data-teach={myDecision && expected && 'uid' in expected && c?.uid === expected.uid && selected !== c?.uid || undefined} data-unit={c?.uid} data-arrival={c && c.uid === landing || undefined} data-striking={c && c.uid === strike || undefined} className={`slot ${c ? '' : 'empty'} ${i >= 4 ? 'extra' : ''}`}>{!c && <ZoneMark extra={i >= 4} />}{c && <ChampionToken s={game} c={c} flash={flashUid === c.uid}
             selected={selected === c.uid || attackerNow?.uid === c.uid}
             targetable={chooseKeys.has(`u:${c.uid}`) || blockKeys.has(c.uid) || (equipping !== null && !c.relic) || (myTurnFree && game.phase === 'battle' && canAttack(game, c))}
             onClick={() => clickMine(c)} onHover={(on) => inspectChamp(on ? c : null)} />}{c && <FieldBonus game={game} unit={c}/>}</div>;
@@ -624,7 +639,7 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining, pra
       {spot && game.phase !== 'over' && !showRules && !view && (
         <div key={spot.key} style={{ animationDuration: `${spotMs}ms` }} className={`spotlight ${pend ? 'compact' : ''} ${spot.mine ? 'mine' : 'theirs'}`} aria-live="polite" role="status">
           <div className="sp-label">{spot.label}{spot.id ? `: ${CARDS[spot.id]?.name ?? ''}` : ''}</div>
-          {spot.id ? <CardFace id={spot.id} size="lg" /> : <img className="sp-back" src={cardBackUrl} alt="A face-down Scheme" />}
+          {spot.id && entrance && !pend ? <Deployment id={spot.id} ms={spotMs}/> : spot.id ? <CardFace id={spot.id} size="lg" /> : <img className="sp-back" src={cardBackUrl} alt="A face-down Scheme" />}
         </div>
       )}
       {viewing && (() => {

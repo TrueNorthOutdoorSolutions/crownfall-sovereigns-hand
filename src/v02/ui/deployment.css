@@ -1,0 +1,78 @@
+.deployment { position:relative; perspective:900px; isolation:isolate }
+.deploy-print { position:relative; box-shadow:0 0 28px #000,0 0 12px var(--light); border-radius:16px }
+.deploy-field {
+  position:absolute; inset:50% auto auto 50%; width:600px; height:600px; margin:-300px;
+  color:var(--light); perspective:960px;
+  background:radial-gradient(ellipse closest-side,currentColor 32%,transparent 98%);
+}
+.deploy-seal { position:absolute; inset:0; width:100%; filter:drop-shadow(0 0 7px currentColor) }
+.deploy-shield {
+  --offset:calc(var(--side) * (113px + 84px * var(--rank)));
+  position:absolute; width:166px; height:254px; left:50%; top:50%; margin:-127px -83px;
+  transform:translateX(var(--offset)) translateZ(calc(-36px * var(--rank))) rotateY(calc(var(--side) * -26deg));
+  filter:drop-shadow(0 8px 9px #020b16) drop-shadow(0 0 8px currentColor);
+}
+.deploy-shield > div, .deploy-shield > div::before {
+  position:absolute; inset:0;
+  clip-path:polygon(50% 0,99% 15%,93% 64%,78% 81%,50% 100%,22% 81%,7% 64%,1% 15%);
+  background:linear-gradient(115deg,#965522,#fff8c4 30%,#a46623 50%,#ffe09c 72%,#7f4311);
+}
+.deploy-shield > div::before {
+  content:''; inset:7px;
+  background:linear-gradient(90deg,transparent 49%,#ffe1a6 50%,#020a1d55 51%),linear-gradient(150deg,#8bc2de,#173f62 32%,#061527 66%,#35739d);
+}
+.deploy-shield svg { position:absolute; inset:22% 25%; width:50%; filter:drop-shadow(0 2px 2px #000) }
+.deploy-field i { position:absolute; left:50%; top:50%; width:3px; height:17px; background:#fff1c1; box-shadow:0 0 6px 2px currentColor; opacity:0 }
+.match .spotlight .sp-label { position:relative; z-index:1 }
+@media (prefers-reduced-motion:no-preference) {
+  html:not(.reduce-motion) .deploy-print { animation:deploy-slam var(--span) ease-out both }
+  html:not(.reduce-motion) .deploy-seal { animation:deploy-radiance var(--span) ease-out both }
+  html:not(.reduce-motion) .deploy-field i { animation:deploy-embers var(--span) ease-out both }
+  html:not(.reduce-motion) .deploy-shield > div { animation:deploy-ranks var(--span) ease-out both }
+  html:not(.reduce-motion) .match .slot[data-arrival]::after {
+    content:''; position:absolute; inset:0; pointer-events:none; z-index:5; border-radius:9px;
+    border:2px solid #ffe4a5; box-shadow:0 0 20px #ffce71,inset 0 0 18px #ffce71;
+    animation:deploy-land .54s ease-out both;
+  }
+}
+@keyframes deploy-slam {
+  0% { transform:translate3d(0,-44px,130px) rotateX(22deg) rotateZ(-6deg) }
+  19% { transform:translateY(5px) scale(.96); filter:brightness(1.3) }
+  32%,100% { transform:none; filter:none }
+}
+@keyframes deploy-radiance {
+  0%,10% { opacity:0; transform:scale(.55) rotate(-24deg) }
+  28% { opacity:1; transform:scale(1.04) rotate(-5deg) }
+  100% { transform:scale(1.13) rotate(12deg) }
+}
+@keyframes deploy-ranks {
+  0%,12% { opacity:0; transform:translateX(calc(-145px * var(--side))) rotateY(80deg) }
+  38% { opacity:1; transform:translateX(calc(8px * var(--side))) }
+  49%,100% { transform:none }
+}
+@keyframes deploy-embers {
+  0%,17% { transform:rotate(var(--bearing)) translateY(130px); opacity:0 }
+  32% { opacity:1 }
+  85%,100% { transform:rotate(var(--bearing)) translateY(var(--reach)) scale(.35); opacity:0 }
+}
+@keyframes deploy-land {
+  from { opacity:0; transform:scale(.7) }
+  30% { opacity:1 }
+  to { opacity:0; transform:scale(1.18) }
+}
+.deploy-preview[open] {
+  position:fixed; inset:0; margin:auto; width:100%; height:100%; max-width:none; max-height:none;
+  padding:0; border:none; overflow:hidden; background:radial-gradient(ellipse,#16314bcc,#020712e8);
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:20px;
+}
+.deploy-preview::backdrop { background:#0009 }
+.deploy-preview > div:last-child { display:flex; position:relative; gap:8px }
+@media (max-width:740px), (max-height:580px) {
+  .deploy-preview .deployment { zoom:.48; zoom:min(.85,calc(100vw / 740px),calc(80vh / 480px)) }
+  .deploy-preview .btn { padding:8px; font-size:15px }
+}
+@media (orientation:portrait) and (max-width:940px) {
+  .stage .match .spotlight:has(.deployment) { left:50%; zoom:.61; width:max-content }
+  .match .spotlight .deploy-field { scale:.82 }
+  .match .spotlight .sp-label { max-width:460px; text-align:center }
+}
