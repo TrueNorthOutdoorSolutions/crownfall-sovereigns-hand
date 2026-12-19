@@ -121,3 +121,26 @@
   .deploy-preview:has(.varr-model) > div:last-child { gap:4px }
   .deploy-preview:has(.varr-model) .btn { font-size:14px; padding:8px 6px }
 }
+
+.varr-court { width:600px; aspect-ratio:1 }
+.varr-court .varr-stage {
+  border-radius:16px; box-shadow:0 0 0 1px #d8aa65,0 12px 50px #01050bc9;
+}
+.varr-reveal { position:absolute; inset:0; display:grid; place-items:center; opacity:0 }
+@media (prefers-reduced-motion:no-preference) {
+  html:not(.reduce-motion) .varr-reveal { animation:varr-print .72s ease-in both }
+}
+@keyframes varr-print {
+  0%,68% { opacity:1 }
+  100% { opacity:0; transform:translateY(24px); filter:brightness(2) }
+}
+.deploy-preview .deployment.varr-court { zoom:1; width:min(94vw,calc(100dvh - 138px),920px) }
+.deploy-preview:has(.varr-court) .varr-focus { display:block }
+.deploy-preview[data-varr] > div:last-child { max-width:98vw; flex-wrap:wrap; justify-content:center; gap:6px }
+@media (max-width:640px) {
+  .deploy-preview[data-varr] > div:last-child { display:grid; grid-template-columns:1fr 1fr }
+  .deploy-preview[data-varr] .btn { padding:8px 6px; font-size:14px }
+}
+@media (max-width:940px) {
+  .stage .match .spotlight:has(.varr-court) { zoom:min(.72,calc(94vw / 600px),calc(88vh / 670px)) }
+}

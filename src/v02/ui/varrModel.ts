@@ -4,7 +4,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 // A hand-built tabletop miniature. Each rigid assembly becomes one draw call.
 type Point = [number, number, number];
 const gold = 0xdba753, edge = 0xffdc86, iron = 0x485572, steel = 0x99acc6, navy = 0x152f5a;
-const blue = 0x214f91, leather = 0x44211b, black = 0x171929, silver = 0xd1caca, hair = 0x89838a;
+const blue = 0x214f91, leather = 0x44211b, black = 0x171929, hairLight = 0x50332a, hair = 0x24191a;
 const skin = 0xc78c70, shade = 0x904631;
 export function varrModel() {
   const root = new T.Group();
@@ -177,7 +177,7 @@ export function varrModel() {
         [.246*Math.sin(a),-.445-j*.056,.246*Math.cos(a)],[.35,a,0]);
     }
   }
-  // Swept silver hair, brows and forked beard.
+  // Swept dark hair, brows and forked beard.
   head.scale.set(.84,.91,.88);
   head.position.y=1.845;
   band(body,skin,[0,1.72,.05],.25,.26,.42);
@@ -195,15 +195,15 @@ export function varrModel() {
   oval(head,hair,[0,.36,-.086],[.408,.46,.368]);
   for(let i=-9;i<=9;i++){
     const t=i/9, y=.67-.22*t*t+.022*Math.sin(i*1.7);
-    trim(head,i%3===0?silver:hair,[[t*.33,y-.097+.041*Math.sin(4*t),.282-.082*t*t],[t*.355-.054,y+.092,.12],[t*.37,y+.064,-.21],[t*.32,y-.14,-.41],[t*.26,y-.53,-.46]],.055);
+    trim(head,i%3===0?hairLight:hair,[[t*.33,y-.097+.041*Math.sin(4*t),.282-.082*t*t],[t*.355-.054,y+.092,.12],[t*.37,y+.064,-.21],[t*.32,y-.14,-.41],[t*.26,y-.53,-.46]],.055);
   }
   for(const s of [-1,1]){
     oval(head,skin,[s*.366,.223,.015],[.082,.127,.083]);
-    oval(head,silver,[s*.318,.399,.136],[.086,.21,.105],[-.47,0,s*.14]);
+    oval(head,hairLight,[s*.318,.399,.136],[.086,.21,.105],[-.47,0,s*.14]);
     oval(head,hair,[s*.29,.153,-.18],[.146,.34,.15],[.29,0,s*.21]);
     for(let j=0;j<6;j++){
       const y=.53-j*.074;
-      trim(head,j%2?hair:silver,[[s*.324,y,.15],[s*.415,y+.08,-.022],[s*.39,y-.022,-.28],[s*.355,y-.22,-.36],[s*.446,y-.29,-.415]],.043);
+      trim(head,j%2?hair:hairLight,[[s*.324,y,.15],[s*.415,y+.08,-.022],[s*.39,y-.022,-.28],[s*.355,y-.22,-.36],[s*.446,y-.29,-.415]],.043);
     }
     for(let j=0;j<3;j++){
       const t=j*.039;
@@ -211,8 +211,8 @@ export function varrModel() {
     }
     for(let j=0;j<4;j++){
       const t=j*.018;
-      trim(head,j%2?silver:hair,[[s*.03,.328+t,.449],[s*.147,.378+t*.6,.412],[s*.26,.38+t*.4,.308]],.013);
-      trim(head,j%2?silver:hair,[[s*.028,.068+t,.461],[s*.164,.051+t*.51,.429],[s*.259,-.066+t,.319]],.021);
+      trim(head,j%2?hairLight:hair,[[s*.03,.328+t,.449],[s*.147,.378+t*.6,.412],[s*.26,.38+t*.4,.308]],.013);
+      trim(head,j%2?hairLight:hair,[[s*.028,.068+t,.461],[s*.164,.051+t*.51,.429],[s*.259,-.066+t,.319]],.021);
     }
     oval(head,shade,[s*.138,.288,.364],[.112,.047,.042],[0,s*.25,s*.21]);
     oval(head,black,[s*.136,.276,.397],[.075,.019,.018],[0,s*.23,s*.1]);
@@ -232,15 +232,15 @@ export function varrModel() {
     oval(head,shade,[s*.04,.115,.464],[.022,.013,.023]);
   }
   oval(head,shade,[0,-.009,.397],[.13,.028,.037]);
-  for(let i=-3;i<=3;i++) oval(head,i%2?hair:silver,[i*.058,-.134+.011*i*i,.324],[.084,.207-.009*i*i,.116],[.3,0,i*.14]);
+  for(let i=-3;i<=3;i++) oval(head,i%2?hair:hairLight,[i*.058,-.134+.011*i*i,.324],[.084,.207-.009*i*i,.116],[.3,0,i*.14]);
 
   for(let i=-8;i<=8;i++){
     const t=i/8;
-    trim(head,i%3===0?hair:silver,[[t*.257,.014,.38-.101*t*t],[t*.223,-.113,.426-.073*t*t],[t*.16,-.249+.084*t*t,.435],[t*.125,-.337+.107*t*t,.39]],.022);
+    trim(head,i%3===0?hair:hairLight,[[t*.257,.014,.38-.101*t*t],[t*.223,-.113,.426-.073*t*t],[t*.16,-.249+.084*t*t,.435],[t*.125,-.337+.107*t*t,.39]],.022);
   }
   for(let j=-11;j<=11;j++) {
     const t=j/11, bend=.025*Math.sin(j*1.65);
-    trim(head,j%3?silver:hair,[[t*.229,.013,.399-.052*t*t],[t*.209,-.084,.452-.077*t*t],[t*.161+bend,-.186,.473-.062*t*t],[t*.138,-.359+.128*t*t+bend,.397]],.012);
+    trim(head,j%3?hairLight:hair,[[t*.229,.013,.399-.052*t*t],[t*.209,-.084,.452-.077*t*t],[t*.161+bend,-.186,.473-.062*t*t],[t*.138,-.359+.128*t*t+bend,.397]],.012);
   }
   // Gilded kite shield and raised crown device.
   const shield=group(guard,-.08,-1.09,.54);

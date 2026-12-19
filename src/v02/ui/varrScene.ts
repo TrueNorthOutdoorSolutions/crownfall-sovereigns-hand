@@ -85,19 +85,24 @@ export async function summon(canvas:HTMLCanvasElement, preview:boolean, still:bo
   sparks.setAttribute('position',new T.BufferAttribute(points,3));
   scene.add(new T.Points(sparks,new T.PointsMaterial({size:.028,color:0xffde90})));
   let close=false;
+  // On slow renderers leave the settled pose interactive without queuing idle frames.
+  let onDemand=still, slowFrames=0;
+  function redraw() {
+    if (onDemand && !frame) frame=requestAnimationFrame(() => { frame=0; draw(2); });
+  }
   let yaw=0, startX=0, frame=0, start=0, last=0;
   const down=(e:PointerEvent)=>{canvas.setPointerCapture(e.pointerId); startX=e.clientX;};
   const move=(e:PointerEvent)=>{
     if (!canvas.hasPointerCapture(e.pointerId)) return;
     yaw+=(e.clientX-startX)*6/canvas.getBoundingClientRect().width;
     startX=e.clientX;
-    if(still) draw(2);
+    redraw();
   };
   function focus(){
     close = !close;
     camera.position.set(0,close ? portraitHeight+.24 : 3.82,close ? 5.37 : 10.75);
     camera.lookAt(0,close ? portraitHeight : 2.21,0);
-    if (still) draw(2);
+    redraw();
   }
   if(preview) {
     canvas.addEventListener('varr-focus',focus);
@@ -133,6 +138,15 @@ export async function summon(canvas:HTMLCanvasElement, preview:boolean, still:bo
   function tick(now:number){
     frame=requestAnimationFrame(tick);
     if (now-last<30 || document.hidden) return;
+    if (preview && last && now-last>125) {
+      if (++slowFrames >= 2) {
+        cancelAnimationFrame(frame);
+        frame=0;
+        onDemand=true;
+        draw(2);
+        return;
+      }
+    } else slowFrames=0;
     last=now;
     if(!start) start=now;
     draw((now-start)/1000);

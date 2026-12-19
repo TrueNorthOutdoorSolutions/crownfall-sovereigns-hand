@@ -35,8 +35,16 @@ function SummonFigure({preview,id}:{preview:boolean; id:string}) {
   return <canvas className="varr-model" data-ready={active || undefined} ref={canvas} aria-hidden="true"/>;
 }
 
-export function Deployment({ id, ms, preview=false, models=false }: { id: string; ms: number; preview?: boolean; models?: boolean }) {
+export function Deployment({ id, ms, preview=false, models=false, rotate=false, close=false }: { rotate?: boolean; close?: boolean; id: string; ms: number; preview?: boolean; models?: boolean }) {
   const c = champion(id);
+  if (c.canonId === 'varr' && !rotate) {
+    return <div className="deployment varr-court">
+      <div className="varr-stage" data-close={close || undefined}>
+        <img src={import.meta.env.BASE_URL + 'v02/summons/varr/varr.webp'} alt={c.name}/>
+      </div>
+      {!preview && <div className="varr-reveal"><CardFace id={id} size="lg"/></div>}
+    </div>;
+  }
   const crest = signature(c.canonId, c.set === 2);
   return <div className="deployment" style={{ '--light': crest.tint, '--span': ms + 'ms' } as React.CSSProperties}>
     {(preview || models || c.canonId === 'varr') && c.family === 'champion' && <SummonFigure id={id} preview={preview}/>}
@@ -64,6 +72,8 @@ export function Deployment({ id, ms, preview=false, models=false }: { id: string
 export function EntrancePreview({ id }: { id: string }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [close, setClose] = useState(false);
+  const [rotate, setRotate] = useState(false);
+  const isVarr = champion(id).canonId === 'varr';
   const [take, setTake] = useState(0);
   useEffect(() => {
     if (!take) return;
@@ -78,10 +88,14 @@ export function EntrancePreview({ id }: { id: string }) {
   return <>
     <button type="button" className="aw-play" onClick={play}>Watch entrance</button>
     {take > 0 && createPortal(<dialog ref={dialog} className="deploy-preview" data-portrait={close || undefined} aria-label={champion(id).name + ' entrance'}
-      onClose={() => setTake(0)}>
-      <Deployment key={take} id={id} ms={1150} preview/>
+      data-varr={isVarr || undefined} onClose={() => { setTake(0); setRotate(false); }}>
+      <Deployment key={take} id={id} ms={1150} preview rotate={rotate} close={close}/>
       <div>
 
+          {isVarr && <button className="btn" onClick={() => {
+            setClose(false);
+            setRotate(!rotate);
+          }}>{rotate ? 'Artwork' : '3D model'}</button>}
           <small className="turn-varr">Drag to rotate</small>
           <button className="btn varr-focus" onClick={() => {
             dialog.current?.querySelector('canvas.varr-model')?.dispatchEvent(new Event('varr-focus'));

@@ -135,15 +135,17 @@ function ChampionFace({ c, size, live }: { c: ChampionCard; size: 'sm' | 'md' | 
 /** A champion on the battlefield. */
 function useFigure(f:ChampionCard) {
   const enabled = useSettings().miniatures && f.family === 'champion';
+  const illustrated = enabled && f.canonId === 'varr' && f.star === 1;
   const [pose, setPose] = React.useState<{ id:string; src:string }>();
   React.useEffect(() => {
-    if (!enabled) return;
+    if (!enabled || illustrated) return;
     let current = true;
     import('./miniatures').then(m => m.miniature(f.canonId,f.star)).then(src => {
       if (current) setPose({ id:f.id, src });
     }).catch(() => { /* Keep the card on unpaired hosts and devices without WebGL. */ });
     return () => { current = false; };
-  },[enabled,f.id,f.canonId,f.star]);
+  },[enabled,illustrated,f.id,f.canonId,f.star]);
+  if (illustrated) return import.meta.env.BASE_URL + 'v02/summons/varr/varr.webp';
   return enabled && pose?.id === f.id ? pose.src : undefined;
 }
 
@@ -160,6 +162,7 @@ export function ChampionToken({ s, c, selected, targetable, dim, onClick, onHove
     // (green up, red down) so changes in a fight stay readable; Shield, Relic and sideways status overlay it.
     return (
       <button type="button" className={`token printed ${figure ? 'miniature' : ''} s${f.star} ${c.exhausted ? 'exhausted' : ''} ${selected ? 'selected' : ''} ${targetable ? 'targetable' : ''} ${dim ? 'dim' : ''} ${flash ? 'flash' : ''} ${c.shield ? 'shielded' : ''}`}
+        data-court={figure && f.canonId === 'varr' && f.star === 1 ? 'varr' : undefined}
         style={deckStyle(f)} onClick={onClick} onMouseEnter={() => onHover?.(true)} onMouseLeave={() => onHover?.(false)}
         aria-label={`${f.name} ${f.star} star, Might ${m}, Guard ${g}${c.relic ? `, holding ${CARDS[c.relic].name}` : ''}${c.exhausted ? ', sideways' : ''}${c.shield ? ', shielded' : ''}`}>
         {figure ? <>
