@@ -1,6 +1,7 @@
 import {ALL_LINES,champion} from '../content/cards';
+export function swordsman(id:string):id is 'aurelia'|'kael'{return id==='aurelia'||id==='kael';}
 
-const sculpted = ['varr','rowan','solara'] as const;
+const sculpted = ['varr','rowan','solara','aurelia','kael'] as const;
 export type CourtId = typeof sculpted[number];
 export function hasSculpt(id:string):id is CourtId {
   return sculpted.some(key=>key===id);

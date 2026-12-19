@@ -1,5 +1,6 @@
 import {arenaCourt} from './arenaCombat';
-import {hasSculpt} from './courtRoster';
+import {swordKnight} from './swordKnight';
+import {hasSculpt,swordsman} from './courtRoster';
 import {companion} from './companions';
 import type {CourtId} from './courtRoster';
 import * as T from 'three';
@@ -9,12 +10,12 @@ import { disposeFigure } from './arenaFigures';
 export type Maneuver = 'Ready' | 'Move' | 'Attack' | 'Defend';
 const smooth = T.MathUtils.smoothstep;
 
-// One offscreen renderer shared by all three rigs. Board pieces and the clash panel can
+// One offscreen renderer shared by all rigs. Board pieces and the clash panel can
 // sample different points in the action without competing for WebGL contexts.
-function createCourt(renderer:T.WebGLRenderer,id:CourtId,map:T.Texture,detail:T.Texture) {
+function createCourt(renderer:T.WebGLRenderer,id:CourtId,map:T.Texture,detail:T.Texture,star:number) {
   const scene = new T.Scene();
   const rig=id==='varr'?varrModel(map,detail):undefined;
-  const guest=id!=='varr'?companion(id,map,detail):undefined;
+  const guest=swordsman(id)?swordKnight(id,star,map,detail):id!=='varr'?companion(id,map,detail):undefined;
   const root=rig?.root ?? guest!.root;
   const camera = new T.OrthographicCamera(-3,3,3,-3,.1,40);
   scene.add(root,new T.HemisphereLight(0xd4e5ff,0xa17554,1.02));
@@ -151,13 +152,13 @@ function createCourt(renderer:T.WebGLRenderer,id:CourtId,map:T.Texture,detail:T.
     disposeFigure(root);
     strip.dispose();
     trail.material.dispose();
-    guest?.dispose();
+    guest?.dispose?.();
   }
   return {paint,dispose};
 }
 
 let shared:T.WebGLRenderer | undefined;
-const courts=new Map<CourtId,ReturnType<typeof createCourt>>();
+const courts=new Map<string,ReturnType<typeof createCourt>>();
 const textures=new Map<string,Promise<T.Texture>>();
 let users=0;
 let release:number | undefined;
@@ -201,10 +202,12 @@ export async function enlist(id:string,star:number){
   }
   try {
     if(hasSculpt(id)){
-      const [map,detail]=await Promise.all(id==='varr' ?
+      const [map,detail]=await Promise.all(swordsman(id) ?
+        [texture('kingdom-mail'),texture('kingdom-faces')] : id==='varr' ?
         [texture('varr/regalia'),texture('varr/mantle')] : [texture('companions'),texture('faces')]);
-      const active=courts.get(id) ?? createCourt(renderer,id,map,detail);
-      courts.set(id,active);
+      const key=swordsman(id)?id+star:id;
+      const active=courts.get(key) ?? createCourt(renderer,id,map,detail,star);
+      courts.set(key,active);
       return {paint:active.paint,leave};
     }
     const key=id+'/'+star;

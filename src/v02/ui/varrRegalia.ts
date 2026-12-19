@@ -4,8 +4,8 @@ import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 // All four materials share one atlas. Keep a small inset at the tile edges.
 export function regalia(map:T.Texture,id:CourtId='varr') {
-  const general=id==='varr', dawn=id==='solara';
-  const faceTile=id==='rowan' ? 1 : 0;
+  const general=id==='varr', dawn=id==='solara', queen=id==='aurelia', scout=id==='kael';
+  const faceTile=scout || id==='rowan' ? 1 : 0;
   function hairUV(g:T.BufferGeometry,i:number,u:number,v:number){
     if(general) uv(g,i,1,u,v);
     else uv(g,i,faceTile+2,u,v);
@@ -37,7 +37,17 @@ export function regalia(map:T.Texture,id:CourtId='varr') {
     // Each row is height fraction, half-width, face depth, nape depth.
     // The mystic has a rounder forehead and a short, soft chin. The ranger
     // carries more width through the mandible and a deeper brow.
-    const sections=dawn ? [
+    const sections=queen ? [
+      [0,.15,.22,-.25],[.12,.32,.379,-.39],[.25,.36,.414,-.415],
+      [.38,.357,.39,-.397],[.495,.371,.419,-.35],[.62,.339,.408,-.296],
+      [.75,.307,.411,-.21],[.82,.267,.404,-.122],[.91,.191,.412,.018],
+      [.954,.14,.389,.103],[1,.089,.25,.156]
+    ] : scout ? [
+      [0,.18,.21,-.24],[.145,.345,.383,-.41],[.274,.375,.413,-.4],
+      [.36,.371,.39,-.391],[.48,.379,.416,-.351],[.61,.342,.395,-.321],
+      [.768,.327,.419,-.22],[.824,.287,.408,-.116],[.896,.221,.42,-.048],
+      [.947,.17,.389,.04],[1,.106,.258,.141]
+    ] : dawn ? [
       [0,.16,.21,-.26],[.1,.304,.371,-.396],[.24,.353,.411,-.415],
       [.384,.361,.399,-.399],[.49,.369,.41,-.364],[.61,.352,.404,-.299],
       [.72,.309,.412,-.235],[.81,.264,.398,-.126],[.89,.208,.41,-.008],
@@ -67,12 +77,15 @@ export function regalia(map:T.Texture,id:CourtId='varr') {
         : .032*feature(.164,.34,.12,.046)-.017*feature(.165,.397,.097,.049);
       const cheeks=dawn ? .036*feature(.195,.535,.134,.103)
         : general ? .044*feature(.225,.49,.109,.072) : .047*feature(.224,.48,.09,.079)-.018*feature(.246,.654,.078,.101);
-      const nose=dawn ?
+      const nose=queen ?
+        .062*feature(0,.478,.04,.142)+.062*feature(0,.579,.055,.045)+.025*feature(.051,.608,.031,.024)
+        : scout ? .077*feature(0,.487,.045,.158)+.059*feature(0,.589,.065,.044)+.033*feature(.058,.6,.031,.026)
+        : dawn ?
         .042*feature(0,.516,.043,.103)+.058*feature(0,.602,.059,.049)+.024*feature(.058,.623,.032,.026)
         : !general ? .085*feature(0,.472,.059,.149)+.067*feature(0,.582,.072,.052)+.037*feature(.062,.592,.035,.03)
         : .074*feature(0,.468,.056,.133)+.056*feature(0,.545,.076,.068)
         +.055*feature(.067,.579,.034,.029);
-      const lips=dawn ?
+      const lips=queen ? .026*feature(.034,.708,.089,.022)+.031*feature(0,.749,.086,.023) : dawn ?
         .024*feature(.035,.716,.092,.021)+.029*feature(0,.766,.105,.024)-.011*feature(0,.817,.118,.025)
         : .021*feature(0,.708,.127,.035)+.016*feature(0,.759,.113,.025)-.013*feature(0,.806,.126,.027);
       const z=(front+back)/2+(front-back)/2*c + Math.max(0,c)*(sockets+cheeks+nose+lips);
@@ -84,7 +97,7 @@ export function regalia(map:T.Texture,id:CourtId='varr') {
       colors.set([tone,tone,tone],3*i);
       pos.setXYZ(i,x,y,z);
       // Register pupils and nose to the painted face before wrapping at temples.
-      const u=(dawn ? .518 : general ? .54 : .511)+(general ? .86 : .946)*x+.07*Math.sign(a)*(1-c);
+      const u=(queen ? .508 : scout ? .514 : dawn ? .518 : general ? .54 : .511)+(general ? .86 : .946)*x+.07*Math.sign(a)*(1-c);
       uv(face,i,faceTile,u,general ? .008+v*.975 : Math.min(.92,v*.975-.013));
     }
     face.setAttribute('color',new T.BufferAttribute(colors,3));
@@ -125,7 +138,41 @@ export function regalia(map:T.Texture,id:CourtId='varr') {
       g.computeVertexNormals();
       hair.push(g);
     }
-    if(general){
+    if(queen || scout){
+      // Aurelia's hair sweeps back in long waves. Kael wears a short windswept fringe.
+      for(let i=-16;i<=16;i++){
+        const x=i*.023,b=.053*Math.cos(i*21),h=.86-1.37*x*x+b;
+        lock([[x,.63,.285],[x+b,h,.19],[x-b,h+.024,-.124],[x,.52,-.45+x*x],
+          [x+b,.23,-.53],[x-b,queen?-.54:-.03,-.49+b]],.077,i+16);
+      }
+      for(const s of [-1,1])for(let i=0;i<35;i++){
+        const d=.073*Math.sin(i*29+s),k=i/34,z=.354-.71*k;
+        if(queen){
+          lock([[-.067,.69,z],[s*.189,.844+d-.19*k,z+.035],
+            [s*.38,.634+d,z+.014],[s*(.438+d),.423,z-.145],
+            [s*.393,.238+d,z-.18],[s*(.517+d),.075,z-.234],
+            [s*.468,-.173+d,z-.346],[s*(.638+d),-.312,z-.431],
+            [s*.55,-.519+d,z-.51],[s*(.729+d),-.661+d,z-.617]],.059+d*.21,i);
+        }else{
+          lock([[.092,.701,z],[s*.175,.831+d,z+.071],
+            [s*.333,.697+d,z+.042],[s*(.423+d),.51+d,z-.103],
+            [s*(.371+.44*d),.308+d,z-.186],[s*(.397+.57*d),.124+d,z-.303]],.063+d*.31,i);
+        }
+      }
+      for(let i=0;i<24;i++){
+        const k=i/23,d=.049*Math.cos(i*15);
+        if(scout){
+          const x=k*.67-.335;
+          lock([[x+.052,.746,.208],[x+.105,.84+d,.326],[x,.729+d,.439],
+            [x-.09,.598+d,.428],[x-.053,.542+d+.18*Math.abs(x),.428-x*x]],.033+.014*Math.sin(i),i);
+        }else{
+          const s=i%2?1:-1;
+          lock([[-.051,.743,.349],[s*.117,.841+d,.376],[s*.282,.716+d,.346],
+            [s*.345,.548+d,.29],[s*(.395+d),.366,.175],[s*.35,.185+d,.207],
+            [s*.446,.049,.234],[s*(.444+d),-.129,.147]],.013+.012*k,i);
+        }
+      }
+    }else if(general){
       for(const s of [-1,1]){
         for(let i=0;i<23;i++){
           const t=i/22, wave=Math.sin(11*i+s), b=.26-t*.72;

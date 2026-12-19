@@ -1,4 +1,4 @@
-import {roster,hasSculpt} from './courtRoster';
+import {roster,hasSculpt,swordsman} from './courtRoster';
 import {champion} from '../content/cards';
 import {portraitImage} from './cardart';
 import React, { useEffect, useRef, useState } from 'react';
@@ -10,7 +10,7 @@ export function EntranceArt({id,star=1,close=false}:{id:string; star?:number;clo
   if(!hasSculpt(id)) return <span className="court-portrait" data-detail={close||undefined}>
     <img alt={champion(id).name} src={portraitImage(star===1?id:id+'-'+star)} draggable={false}/>
   </span>;
-  const src=id==='varr'?'varr/varr.webp':'entrances.webp';
+  const src=swordsman(id)?'kingdom.webp':id==='varr'?'varr/varr.webp':'entrances.webp';
   return <span className="entrance-art" data-hero={id} data-detail={close||undefined}>
     <img alt={champion(id).name} draggable={false} src={import.meta.env.BASE_URL+'v02/summons/'+src}/>
   </span>;
@@ -119,7 +119,7 @@ export function VarrPractice({initial='varr',initialStar=1,startBrowsing=false,o
         </button>
         <button aria-label="Next champion" onClick={()=>choose(roster[(index+1)%roster.length])}>›</button>
       </nav>
-      {!hasSculpt(id) && <nav className="court-stars" aria-label="Star level">
+      {(!hasSculpt(id)||swordsman(id)) && <nav className="court-stars" aria-label="Star level">
         {[1,2,3].map(n=><button key={n} aria-label={n+' star'} aria-pressed={star===n}
           onClick={()=>choose(id,n)}>{'★'.repeat(n)}</button>)}
       </nav>}

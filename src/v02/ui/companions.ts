@@ -1,3 +1,4 @@
+import {bend} from './limbPose';
 import * as T from 'three';
 import {regalia} from './varrRegalia';
 import type {Maneuver} from './varrCombat';
@@ -211,19 +212,6 @@ export function companion(id:'rowan'|'solara',map:T.Texture,faces:T.Texture){
       color:0xffbf42,transparent:true,opacity:.26,side:T.DoubleSide,depthWrite:false
     }));
     ward.add(shield);
-  }
-  // Solve two equal-length links in the plane defined by a preferred bend.
-  function link(node:T.Group,start:T.Vector3,end:T.Vector3){
-    const d=end.clone().sub(start);
-    node.position.copy(start);
-    node.scale.y=d.length();
-    node.quaternion.setFromUnitVectors(up,d.normalize());
-  }
-  function bend(first:T.Group,second:T.Group,a:T.Vector3,b:T.Vector3,pole:T.Vector3,length:number){
-    const axis=b.clone().sub(a).normalize();
-    pole.addScaledVector(axis,-axis.dot(pole)).normalize();
-    const joint=a.clone().lerp(b,.5).addScaledVector(pole,Math.sqrt(Math.max(0,length**2-a.distanceToSquared(b)/4)));
-    link(first,a,joint);link(second,joint,b);
   }
   function pose(action:Maneuver,t:number,angle:number){
     const pulse=(a:number,b:number,c:number,d:number)=>smooth(t,a,b)-smooth(t,c,d);
