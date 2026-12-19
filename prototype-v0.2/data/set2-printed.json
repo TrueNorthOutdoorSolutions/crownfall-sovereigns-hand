@@ -1508,6 +1508,39 @@
    "text": "If you have fewer shards than your rival, draw 2 cards.",
    "flavour": "The Crown Draft begins. The wounded choose first."
   },
+  "guardian_enrages": {
+   "no": 151,
+   "rarity": "uncommon",
+   "cost": "1",
+   "might": "",
+   "guard": "",
+   "keywords": "",
+   "ability": "",
+   "text": "A champion gets +4 Might this turn.",
+   "flavour": "The Guardian enrages."
+  },
+  "forged_in_fire": {
+   "no": 152,
+   "rarity": "uncommon",
+   "cost": "2",
+   "might": "",
+   "guard": "",
+   "keywords": "",
+   "ability": "",
+   "text": "Return a ★ champion and a Relic from your Fallen pile to your hand.",
+   "flavour": "Even crowns are forged in fire."
+  },
+  "keeps_treasure": {
+   "no": 153,
+   "rarity": "uncommon",
+   "cost": "1",
+   "might": "",
+   "guard": "",
+   "keywords": "",
+   "ability": "",
+   "text": "Spring when one of your champions is attacked or blocks: it gets +3 Guard this turn. Return a Relic from your Fallen pile to your hand.",
+   "flavour": "The guardian keeps its treasure."
+  },
   "bolt@2-2": {
    "no": 96,
    "rarity": "uncommon",
