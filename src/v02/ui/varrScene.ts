@@ -2,12 +2,11 @@ import * as T from 'three';
 import { champion } from '../content/cards';
 import { signature } from './signatures';
 import { loadFigure, disposeFigure } from './arenaFigures';
-import { varrModel } from './varrModel';
 
 export async function summon(canvas:HTMLCanvasElement, preview:boolean, still:boolean, ready:()=>void, id:string, signal:AbortSignal) {
   const card = champion(id);
   const tint = signature(card.canonId, card.set === 2).tint;
-  const rig = card.canonId === 'varr' ? undefined : await loadFigure(card.canonId, card.star);
+  const rig = await loadFigure(card.canonId, card.star);
   if (signal.aborted) {
     if (rig) disposeFigure(rig.scene);
     return;
@@ -21,8 +20,7 @@ export async function summon(canvas:HTMLCanvasElement, preview:boolean, still:bo
   const camera = new T.PerspectiveCamera(32,1,.1,40);
   camera.position.set(0,3.82,10.75);
   camera.lookAt(0,2.21,0);
-  const general = rig ? undefined : varrModel();
-  const root = general?.root ?? new T.Group();
+  const root = new T.Group();
   let portraitHeight = 3.32;
   let animate = (_t:number) => {};
   if (rig) {
@@ -116,16 +114,7 @@ export async function summon(canvas:HTMLCanvasElement, preview:boolean, still:bo
     root.visible=rise>0;
     root.scale.setScalar(Math.max(.001,rise));
     root.rotation.y=yaw-.38-(1-brace)*.55+settle*.21+.045*Math.sin(t*1.8);
-    if (general) {
-      const {body,arm,guard,head,cloak} = general;
-      body.rotation.y=.12-.2*brace+.14*settle;
-      body.position.y=1.99+.026*breath-.12*(brace-settle);
-      head.rotation.y=.59-.08*settle+.09*Math.sin(t*1.6);
-      head.rotation.x=.34*(1-brace)-.06;
-      arm.rotation.set(-.15-.47*(1-brace),0,-.19);
-      guard.rotation.set(-.16-.3*brace+.24*settle,0,.13);
-      cloak.rotation.x=.18*(1-settle)+.05*breath;
-    } else animate(t);
+    animate(t);
     gate.scale.setScalar(smooth(t,.33,.85)*(1+.025*breath));
     glow.intensity=rise*(1.5+17*(1-brace));
     for(let i=0;i<90;i++){

@@ -3,8 +3,8 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 
 // A hand-built tabletop miniature. Each rigid assembly becomes one draw call.
 type Point = [number, number, number];
-const gold = 0xdba753, edge = 0xffdc86, iron = 0x485572, steel = 0x99acc6, navy = 0x152f5a;
-const blue = 0x214f91, leather = 0x44211b, black = 0x171929, hairLight = 0x50332a, hair = 0x24191a;
+const gold = 0xc39148, edge = 0xffdc86, iron = 0x485572, steel = 0x677287, navy = 0x152f5a;
+const blue = 0x1b335d, leather = 0x44211b, black = 0x171929, hairLight = 0x50332a, hair = 0x24191a;
 const skin = 0xc78c70, shade = 0x904631;
 export function varrModel() {
   const root = new T.Group();
@@ -15,14 +15,14 @@ export function varrModel() {
     return node;
   }
   const body = group(root,0,1.99);
-  const head = group(body,0,1.78,.04);
+  const head = group(body,0,1.78,.13);
   const arm = group(body,-.91,1.31);
   const guard = group(body,.91,1.31);
   const cloak = group(body,0,1.43,-.38);
   const parts = new Map<T.Group,T.BufferGeometry[]>();
   // Separate satin, skin and hair from the polished edges and battered plate.
-  const material = new T.MeshStandardMaterial({vertexColors:true, metalness:.03, roughness:.82, side:T.DoubleSide});
-  const metal = new T.MeshStandardMaterial({vertexColors:true, metalness:.48, roughness:.32, side:T.DoubleSide});
+  const material = new T.MeshStandardMaterial({vertexColors:true, metalness:.03, roughness:.82});
+  const metal = new T.MeshStandardMaterial({vertexColors:true, metalness:.48, roughness:.32});
   const metals = new Map<T.Group,T.BufferGeometry[]>();
   // Local coordinates keep the patina fixed to the rotating armour.
   metal.onBeforeCompile = shader => {
@@ -40,7 +40,11 @@ export function varrModel() {
       diffuseColor.rgb*=.46+wear;
       diffuseColor.rgb+=vec3(.28,.21,.14)*scuff;
       float shine=abs(normalize(vNormal).x+.12);
-      diffuseColor.rgb+=vec3(.14,.17,.22)*smoothstep(.81,1.,shine);
+      vec3 reflection=reflect(-normalize(vViewPosition),normalize(vNormal));
+      float strip=pow(max(0.,1.-abs(reflection.y-.42)),14.);
+      float sunset=pow(max(0.,1.-abs(reflection.x+.76)),18.);
+      diffuseColor.rgb*=.62+.55*smoothstep(-.2,.35,reflection.y);
+      totalEmissiveRadiance+=diffuseColor.rgb*(strip*1.4+sunset*vec3(1.8,1.,.53)+.22*shine);
     `);
   };
   function add(parent:T.Group, raw:T.BufferGeometry, color:number, at:Point, rotation:Point=[0,0,0]) {
@@ -57,11 +61,11 @@ export function varrModel() {
     batch.get(parent)!.push(geo);
   }
   function oval(p:T.Group, c:number, at:Point, size:Point, rot?:Point) {
-    const steps = Math.max(...size) > .3 ? 20 : 12;
+    const steps = Math.max(...size) > .3 ? 14 : 8;
     add(p,new T.SphereGeometry(1,steps,steps * .75).scale(...size),c,at,rot);
   }
   function band(p:T.Group,c:number,at:Point,top:number,bottom:number,h:number,depth=1,rot?:Point) {
-    add(p,new T.CylinderGeometry(top,bottom,h,32).scale(1,1,depth),c,at,rot);
+    add(p,new T.CylinderGeometry(top,bottom,h,20).scale(1,1,depth),c,at,rot);
   }
   function plate(p:T.Group,c:number,at:Point,outline:number[][],thickness=.04,bevel=.012) {
     const shape = new T.Shape(outline.map(([x,y])=>new T.Vector2(x,y)));
@@ -72,56 +76,91 @@ export function varrModel() {
   }
   function trim(node:T.Group,color:number,path:Point[],radius:number) {
     const curve = new T.CatmullRomCurve3(path.map(p=>new T.Vector3(...p)));
-    add(node,new T.TubeGeometry(curve,9,radius,5,false),color,[0,0,0]);
+    add(node,new T.TubeGeometry(curve,path.length+1,radius,4,false),color,[0,0,0]);
   }
+  const legs:T.Group[] = [];
+  const elbows:T.Group[] = [];
+  const shins:T.Group[] = [];
+  const thighs:T.Group[] = [];
   // Planted, staggered greaves, articulated knees, and layered shoulder armour.
   for (const s of [-1,1]) {
     const foot = group(root,.54*s,0,s*.14);
+    legs.push(foot);
     foot.rotation.y = s*.24;
     oval(foot,black,[0,.16,.12],[.26,.17,.44]);
     oval(foot,iron,[0,.22,.21],[.25,.16,.36]);
-    band(foot,iron,[0,.65,0],.245,.17,.78);
-    band(foot,gold,[0,.36,0],.2,.21,.07);
-    band(foot,gold,[0,.93,0],.26,.24,.06);
-    oval(foot,steel,[0,.63,.17],[.15,.35,.09]);
-    oval(foot,black,[0,1.08,0],[.24,.23,.23]);
-    stud(foot,gold,[0,1.08,.2],.21);
-    stud(foot,iron,[0,1.08,.27],.17);
-    oval(foot,iron,[-s*.09,1.55,0],[.27,.54,.29],[0,0,.2*s]);
+    const pivot=group(root);
+    shins.push(pivot);
+    const shin=group(pivot,0,-.2);
+    band(shin,iron,[0,.65,0],.245,.17,.78);
+    band(foot,black,[0,.072,.11],.261,.269,.109,1.67);
+    band(shin,gold,[0,.36,0],.2,.21,.07);
+    band(shin,gold,[0,.93,0],.26,.24,.06);
+    oval(shin,steel,[0,.63,.17],[.15,.35,.09]);
+    oval(shin,black,[0,1.08,0],[.24,.23,.23]);
+    stud(shin,gold,[0,1.08,.2],.21);
+    stud(shin,iron,[0,1.08,.27],.17);
+    const thigh=group(root);
+    thighs.push(thigh);
+    oval(thigh,iron,[0,.5,0],[.27,.62,.29]);
+    for(const y of [.29,.54]) band(thigh,gold,[0,y,0],.272,.266,.034);
+    plate(thigh,steel,[0,.49,.242],[[-.204,.221],[.204,.221],[.176,-.09],[0,-.22],[-.176,-.09]]);
+    trim(thigh,gold,[[-.176,.4,.31],[0,.27,.31],[.176,.4,.31]],.019);
+    for(let j=0;j<4;j++){
+      trim(foot,j===0?gold:steel,[[-.2,.23,.17+j*.094],[0,.39-.011*j*j,.2+j*.1],[.2,.23,.17+j*.094]],.019);
+    }
+    for(const a of [-1,1]) trim(shin,gold,[[a*.126,.34,.14],[a*.166,.68,.16],[a*.199,.93,.16]],.013);
     const shoulder = s===1 ? guard : arm;
     oval(shoulder,black,[0,-.36,0],[.25,.5,.25]);
     for (let j=0;j<3;j++) {
-      const r = .47-.043*j;
+      const r = .416-.043*j;
       band(shoulder,iron,[s*j*.03,-.18*j,0],r*.78,r,.24,1,[0,0,-s*.24]);
       band(shoulder,gold,[s*j*.03,-.18*j-.12,0],r,r,.05,1,[0,0,-s*.24]);
     }
-    oval(shoulder,steel,[0,.06,0],[.45,.29,.45]);
+    oval(shoulder,steel,[0,.06,0],[.407,.244,.407]);
     band(shoulder,gold,[0,.21,0],.31,.38,.065);
     for(let j=-1;j<=1;j++) {
       const x=j*.24;
       trim(shoulder,gold,[[x,.01,.44-Math.abs(x)*.31],[x*.72,.235,.22],[x*.55,.304,0],[x*.72,.235,-.22],[x,.01,-.44+Math.abs(x)*.31]],.026);
     }
+    const elbow=group(shoulder,0,-.65);
+    elbows.push(elbow);
+    const sleeve=group(elbow,0,.65);
     for(let j=0;j<3;j++) {
       const a=j*.114;
-      trim(shoulder,gold,[[s*.08-.17,-.8-a,.15],[s*.08,-.94-a,.23],[s*.08+.17,-.8-a,.15]],.015);
+      trim(sleeve,gold,[[s*.08-.17,-.8-a,.15],[s*.08,-.94-a,.23],[s*.08+.17,-.8-a,.15]],.015);
     }
-    for(let j=0;j<4;j++) band(shoulder,leather,[s*.078,-.56-.052*j,0],.232,.232,.028);
-    for(let j=-2;j<=2;j++) stud(shoulder,edge,[j*.13,-.05-s*j*.032,.47-.023*j*j],.04);
-    band(shoulder,leather,[s*.075,-.64,0],.24,.19,.25);
-    band(shoulder,steel,[s*.08,-.95,.025],.235,.16,.55);
-    for(const y of [-.73,-1.16]) band(shoulder,gold,[s*.08,y,.025],y === -.73 ? .25 : .19,y === -.73 ? .25 : .19,.075);
-    oval(shoulder,black,[s*.08,-1.37,.05],[.19,.235,.2]);
-    for(let j=0;j<4;j++) oval(shoulder,iron,[s*.08,-1.26-.07*j,.19],[.16,.05,.065]);
+    for(let j=0;j<4;j++) band(sleeve,leather,[s*.078,-.56-.052*j,0],.232,.232,.028);
+    for(let j=-2;j<=2;j++) stud(sleeve,edge,[j*.13,-.05-s*j*.032,.47-.023*j*j],.04);
+    band(sleeve,leather,[s*.075,-.64,0],.24,.19,.25);
+    band(sleeve,steel,[s*.08,-.95,.025],.235,.16,.55);
+    for(const y of [-.73,-1.16]) band(sleeve,gold,[s*.08,y,.025],y === -.73 ? .25 : .19,y === -.73 ? .25 : .19,.075);
+    oval(sleeve,black,[s*.08,-1.37,.05],[.19,.235,.2]);
+    for(let j=0;j<4;j++) oval(sleeve,iron,[s*.08,-1.26-.07*j,.19],[.16,.05,.065]);
   }
 
   // Broad folded mantle, royal tabard, belts and fitted breastplate.
-  for(let i=-6;i<=6;i++) {
-    const t=i/6;
-    const fold = group(cloak);
-    fold.rotation.set(.18+.08*(i%2),0,t*.21);
-    plate(fold,Math.abs(i)===6?gold:i%2?navy:blue,[t*.72,0,Math.abs(t)*.13],
-      [[-.13,0],[.13,0],[.19,-3.16+.24*t*t],[-.19,-3.21+.24*t*t]]);
+  // A single ridged cape with an embroidered hem that follows the folds.
+  function drape(u:number,v:number):Point {
+    return [u*(.82+.64*v),-.04-v*(3.18-.32*u*u),
+      -.25-.49*v+.17*u*u+.075*Math.cos(16*u)*(1+v*.58)];
   }
+  const mantle=new T.PlaneGeometry(1,1,64,6);
+  const vertices=mantle.attributes.position;
+  for(let i=0;i<vertices.count;i++) vertices.setXYZ(i,...drape(vertices.getX(i)*2,.5-vertices.getY(i)));
+  mantle.computeVertexNormals();
+  cloak.add(new T.Mesh(mantle,new T.MeshStandardMaterial({color:navy,side:T.DoubleSide})));
+  for(const u of [-1,-.954,.954,1]) trim(cloak,gold,[drape(u,0),drape(u,.5),drape(u,1)],.019);
+  for(let j=0;j<16;j++) for(const v of [.956,.996]){
+    const u=j/8-1;
+    trim(cloak,gold,[drape(u,v),drape(u+.0625,v),drape(u+.125,v)],.016);
+  }
+  for(let j=-3;j<=3;j++){
+    const x=j*.146;
+    trim(cloak,gold,[[x*.78,-1.95,-.69],[x,-1.76,-.72],[x*1.11,-1.42-.08*Math.abs(j%2),-.73]],.033);
+    stud(cloak,edge,[x*1.11,-1.42-.08*Math.abs(j%2),-.73],.047);
+  }
+  trim(cloak,gold,[[-.36,-1.94,-.71],[0,-1.92,-.77],[.36,-1.94,-.71]],.057);
   band(body,black,[0,-.16,0],.59,.77,.74,.72);
   for(let j=0;j<3;j++){
     band(body,iron,[0,.03-.19*j,0],.58+j*.06,.65+j*.06,.2,.75);
@@ -141,32 +180,50 @@ export function varrModel() {
   stud(body,edge,[0,.19,.54],.18);
   stud(body,navy,[0,.19,.61],.115);
   for(let j=0;j<3;j++) oval(body,j===1?blue:navy,[0,1.36+j*.1,0],[.84-j*.1,.22,.58-j*.04],[0,0,.11]);
-  for(let i=0;i<14;i++) {
-    const a=i*Math.PI/13;
-    oval(body,i%2?0x654b42:0x967760,[.94*Math.cos(a),1.55,-.39*Math.sin(a)],[.16,.26,.19],[0,0,Math.cos(a)*-.74]);
+  // Layered, tapered tufts around the collar and over both pauldrons.
+  // Point the tips out from the curved collar, keeping the throat open.
+  const fur:number[]=[];
+  const shades:number[]=[];
+  for(let i=0;i<3400;i++){
+    const a=i*2.399963, t=(i%151)/151, x=Math.cos(a), z=Math.sin(a);
+    if(z>.28 && Math.abs(x)<.64) continue;
+    const cx=x*(.55+.65*t), cy=1.87-.26*t-.1*z+.07*Math.sin(73*i);
+    const cz=z*(.5+.13*t)-.16;
+    const w=.011+.026*(i%9)/9;
+    const v=.16+.19*(i%13)/13;
+    fur.push(cx-w,cy,cz-w, cx+w,cy+.014,cz+w,
+      cx+x*v+.046*Math.cos(i),cy-v*(.48+.57*t),cz+z*v+.07*Math.sin(37*i));
+    const tint=new T.Color([0x877870,0xafa198,0x554843,0xc4bcb4,0x746763][i%5]);
+    for(const gain of [.46,.84,1.44])shades.push(tint.r*gain,tint.g*gain,tint.b*gain);
   }
-  stud(body,edge,[-.44,1.31,.52],.21);
-  stud(body,blue,[-.44,1.31,.62],.135);
-
+  const tufts=new T.BufferGeometry();
+  tufts.setAttribute('position',new T.Float32BufferAttribute(fur,3));
+  tufts.setAttribute('color',new T.Float32BufferAttribute(shades,3));
+  tufts.computeVertexNormals();
+  body.add(new T.Mesh(tufts,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})));
+  for(const side of [-1,1]) {
+    const pin=group(body,side*.63,1.36,.51);
+    for(const [i,c] of [gold,navy,edge,iron].entries())
+      band(pin,c,[0,0,.023*i],.197-i*.019,.197-i*.019,.045,1,[Math.PI/2,0,0]);
+    for(let k=0;k<12;k++) stud(pin,gold,[.093*Math.cos(k*.524),.093*Math.sin(k*.524),.107],.038);
+    oval(pin,gold,[0,0,.131],[.078,.092,.042]);
+    stud(pin,edge,[0,-.047,.167],.037);
+    for(let j=0;j<4;j++){
+      const y=.73+j*.09;
+      trim(body,gold,[[side*.025,y,.6],[side*(.17+j*.024),y+.06,.57],[side*(.23+j*.041),y+.131,.552]],.017);
+    }
+  }
   // Cloak piping, crossed leather straps and gilt stitching.
   for(let j=0;j<5;j++){
     const a=j*.15;
     trim(body,j===4?gold:blue, [[-.42,1.31,.59],[.07,1.18+a*.46,.575],[.6,1.36+a*.39,.32]],j===4?.018:.05);
   }
   for(const side of [-1,1]){
-    for(let j=0;j<9;j++) {
-      const x=side*(.34+.08*j);
-      oval(body,j%2?0x584339:0x887056,[x,1.58,-.16+.08*(j%3)],[.096,.234,.116],[.43,0,-side*(.46+j*.054)]);
-    }
     for(let j=0;j<4;j++) stud(body,edge,[side*.245,-.13-j*.167,.65],.022);
     trim(body,gold,[[side*.26,.04,.64],[side*.24,-.56,.64],[0,-.87,.64]],.014);
   }
   trim(body,leather,[[-.56,-.15,.44],[-.13,.065,.59],[.44,.37,.47],[.61,.58,.22]],.081);
   for(let i=0;i<6;i++) stud(body,gold,[-.44+i*.145,-.09+i*.074,.666-Math.abs(i-2)*.032],.027);
-  for(let i=0;i<12;i++){
-    const a=i*Math.PI/6;
-    stud(body,gold,[-.44+.145*Math.sin(a),1.31+.145*Math.cos(a),.604],.033);
-  }
   // Brass-edged tabard and mail under the vambraces.
   plate(body,gold,[0,-.35,.65],[[-.14,.08],[-.06,.03],[0,.138],[.06,.03],[.14,.08],[.10,-.04],[-.10,-.04]],.014,.004);
   trim(body,edge,[[-.095,-.44,.67],[0,-.56,.67],[.095,-.44,.67]],.013);
@@ -178,11 +235,17 @@ export function varrModel() {
     }
   }
   // Swept dark hair, brows and forked beard.
-  head.scale.set(.84,.91,.88);
-  head.position.y=1.845;
+  head.scale.set(.79,.82,.83);
+  head.position.y=1.932;
   band(body,skin,[0,1.72,.05],.25,.26,.42);
+  band(body,navy,[0,1.704,.03],.377,.417,.215);
+  band(body,gold,[0,1.802,.03],.391,.391,.025);
+  for(let i=0;i<28;i++){
+    const a=i*Math.PI/14;
+    stud(body,gold,[.387*Math.sin(a),1.718,.03+.387*Math.cos(a)],.022);
+  }
   // Recess the sockets under a continuous brow and taper at the jaw.
-  const skull=new T.SphereGeometry(1,48,36);
+  const skull=new T.SphereGeometry(1,32,24);
   const face=skull.getAttribute('position');
   for(let i=0;i<face.count;i++){
     const x=face.getX(i),y=face.getY(i),z=face.getZ(i);
@@ -232,59 +295,29 @@ export function varrModel() {
     oval(head,shade,[s*.04,.115,.464],[.022,.013,.023]);
   }
   oval(head,shade,[0,-.009,.397],[.13,.028,.037]);
-  for(let i=-3;i<=3;i++) oval(head,i%2?hair:hairLight,[i*.058,-.134+.011*i*i,.324],[.084,.207-.009*i*i,.116],[.3,0,i*.14]);
+  for(let i=-3;i<=3;i++) oval(head,i%2?hair:hairLight,[i*.058,-.116+.009*i*i,.324],[.084,.156-.006*i*i,.116],[.3,0,i*.14]);
 
   for(let i=-8;i<=8;i++){
     const t=i/8;
-    trim(head,i%3===0?hair:hairLight,[[t*.257,.014,.38-.101*t*t],[t*.223,-.113,.426-.073*t*t],[t*.16,-.249+.084*t*t,.435],[t*.125,-.337+.107*t*t,.39]],.022);
+    trim(head,i%3===0?hair:hairLight,[[t*.257,.014,.38-.101*t*t],[t*.223,-.113,.426-.073*t*t],[t*.16,-.249+.084*t*t,.435],[t*.125,-.258+.073*t*t,.39]],.022);
   }
   for(let j=-11;j<=11;j++) {
     const t=j/11, bend=.025*Math.sin(j*1.65);
-    trim(head,j%3?hairLight:hair,[[t*.229,.013,.399-.052*t*t],[t*.209,-.084,.452-.077*t*t],[t*.161+bend,-.186,.473-.062*t*t],[t*.138,-.359+.128*t*t+bend,.397]],.012);
+    trim(head,j%3?hairLight:hair,[[t*.229,.013,.399-.052*t*t],[t*.209,-.084,.452-.077*t*t],[t*.161+bend,-.186,.473-.062*t*t],[t*.138,-.249+.068*t*t+bend,.397]],.012);
   }
-  // Gilded kite shield and raised crown device.
-  const shield=group(guard,-.08,-1.09,.54);
-  shield.rotation.set(.22,.25,.125);
-  const rim=[[-.726,.97],[0,1.14],[.726,.97],[.67,-.42],[.48,-.81],[0,-1.16],[-.48,-.81],[-.67,-.42]];
-  for(const [i,c] of [gold,iron,edge,navy].entries()) {
-    plate(shield,c,[0,0,i*.067],rim.map(([x,y])=>[x*(1-i*.065),y*(1-i*.047)]),.055);
+  for(const side of [-1,1]) for(let i=0;i<24;i++){
+    const x=side*(.267+.044*Math.cos(i)), y=.55+.11*Math.sin(i*13), z=.18-i*.019;
+    trim(head,i%5?hair:hairLight,[[x,y,z],[x*1.48,y-.19,z-.09],[x*1.38,y-.42,z-.26],[x*1.61,y-.53-.17*Math.sin(i),z-.39]],.023);
   }
-  for(const s of [-1,1]) for(let i=0;i<6;i++) stud(shield,edge,[s*(.66-.01*i),.87-i*.241,.117],.045);
-  // Mantled crown, chevron, and engraved constellation on blue enamel.
-  const enamel = [[-.57,.75],[0,.89],[.57,.75],[.52,-.34],[.36,-.65],[0,-.94],[-.36,-.65],[-.52,-.34]];
-  plate(shield,iron,[0,0,.255],enamel,.016);
-  plate(shield,navy,[0,0,.278],enamel.map(([x,y])=>[x*.946,y*.96]),.02);
-  for(const s of [-1,1]){
-    trim(shield,gold,[[s*.44,.287,.33],[s*.39,-.13,.33],[0,-.53,.33]],.039);
-    for(let i=0;i<5;i++){
-      const y=.62-i*.2;
-      stud(shield,edge,[s*.476,y,.327],.019);
-      trim(shield,gold,[[s*.58,y+.148,.254],[s*.607,y+.066,.254],[s*.57,y,.254]],.009);
-    }
-    for(let j=0;j<3;j++){
-      const x=s*(.06+.14*j), y=.69-j*.106;
-      stud(shield,edge,[x,y,.342],.034);
-      trim(shield,edge,[[x,y-.07,.34],[x,y+.07,.34]],.008);
-    }
-    for(let j=0;j<6;j++){
-      const x=s*(.046+.117*j);
-      stud(shield,edge,[x,.98-.24*Math.abs(x),.157],.029);
-    }
-  }
-  plate(shield,gold,[0,.14,.327],[[-.326,.192],[-.15,.045],[0,.296],[.15,.045],[.326,.192],[.234,-.117],[-.234,-.117]]);
-  for (const x of [-.31,0,.31]) stud(shield,edge,[x,x===0?.447:.343,.363],.045);
-  plate(shield,edge,[0,-.033,.327],[[-.235,.02],[.235,.02],[.211,-.041],[-.211,-.041]]);
-  stud(shield,blue,[0,.123,.391],.061);
-  stud(shield,gold,[0,-.681,.337],.07);
-  for (const geos of [parts.get(shield)!, metals.get(shield)!]) {
-    for (const geo of geos) {
-      const v=geo.getAttribute('position');
-      for(let i=0;i<v.count;i++) v.setZ(i,v.getZ(i)-.32*v.getX(i)**2);
-      geo.computeVertexNormals();
-    }
+  trim(head,shade,[[-.25,.224,.322],[-.198,.159,.352],[-.157,.123,.376]],.008);
+  for(let i=0;i<58;i++){
+    const t=(i%49)/24-1, side=Math.sign(t);
+    const y=.633-.176*t*t+.029*Math.sin(i);
+    trim(head,i%4?hair:hairLight,[[t*.32,y,.296-.039*t*t],[t*.379-.087,y+.15,.122],
+      [t*.423,y+.109,-.18],[t*.418,y-.14,-.36],[t*.42+.038*side,y-.42,-.44]],.011);
   }
   // Sword held low beside the leading boot.
-  const sword=group(arm,-.08,-1.35,.1);
+  const sword=group(elbows[0],-.08,-.7,.1);
   sword.rotation.set(-.22,0,-.32);
   band(sword,leather,[0,0,0],.072,.072,.68);
   stud(sword,gold,[0,.4,0],.139);
@@ -294,5 +327,6 @@ export function varrModel() {
   plate(sword,iron,[0,-.42,.056],[[-.042,0],[.042,0],[0,-1.22]]);
   for(const [node,geos] of parts) node.add(new T.Mesh(mergeGeometries(geos),material));
   for(const [node,geos] of metals) node.add(new T.Mesh(mergeGeometries(geos),metal));
-  return { root,body,arm,guard,head,cloak };
+  body.scale.x=.9;
+  return { root,body,arm,guard,head,cloak,sword,legs,shins,thighs,elbows };
 }

@@ -6,6 +6,7 @@ import { portraitImage } from './cardart';
 import { artUrl } from './cardview';
 import { Sigil } from './Regalia';
 import './impact.css';
+import { VarrFigure } from './VarrFigure';
 
 // Capture the two faces before defeated champions leave the board.
 export function clashView(report: ClashReport, before: GameState, mine: boolean) {
@@ -13,7 +14,7 @@ export function clashView(report: ClashReport, before: GameState, mine: boolean)
     const unit = before.players[owner].field.find(c => champName(c) === label);
     if (!unit) return;
     const card = top(unit);
-    return { src: portraitImage(card.id) ?? artUrl(card.canonId, card.star), design: signature(card.canonId, card.set === 2) };
+    return { uid:unit.uid, varr:card.canonId==='varr', src: portraitImage(card.id) ?? artUrl(card.canonId, card.star), design: signature(card.canonId, card.set === 2) };
   };
   return { ...report, mine, left: face(report.attacker, mine ? 0 : 1), right: face(report.defender, mine ? 1 : 0) };
 }
@@ -22,11 +23,13 @@ export function Clash({ result: r, animate }: { result: ReturnType<typeof clashV
   const through = r.defenderDefeated && !r.attackerDefeated;
   const fighter = (attacks: boolean) => {
     const mine = attacks === r.mine;
-    const src = (attacks ? r.left : r.right)?.src;
+    const face = attacks ? r.left : r.right;
     const fallen = attacks ? r.attackerDefeated : r.defenderDefeated;
     return <div className={'fighter' + (fallen ? ' fallen' : '')}>
       <small>{mine ? 'You' : 'Rival'} · {attacks ? 'Attacker' : r.blocked ? 'Blocker' : 'Defender'}</small>
-      {src && <img alt="" src={src}/>}
+      {animate && face?.varr ? <div className="varr-stage">
+        <VarrFigure action={attacks?'Attack':'Defend'} facing={attacks ? .72 : -.72}/>
+      </div> : face?.src && <img alt="" src={face.src}/>}
       <b>{attacks ? r.attacker : r.defender}</b>
       <span>{attacks ? r.attackerMight : r.defenderMight} Might · {attacks ? r.attackerGuard : r.defenderGuard} Guard</span>
       <em>{fallen ? 'Defeated' : 'Survives'}</em>

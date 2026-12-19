@@ -1,0 +1,30 @@
+.varr-live { position:absolute; inset:0; display:block; pointer-events:none }
+.varr-live canvas { width:100%; height:100%; display:block }
+.varr-live > img { height:80%; position:absolute; top:5%; left:47%; transform:translateX(-50%) }
+.varr-live small { position:absolute; bottom:2%; left:0; right:0; color:#ffe5ab; text-shadow:0 2px 3px black }
+.varr-practice {
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px;
+  width:100%; height:100dvh; background:radial-gradient(ellipse,#223242,#060a13 74%);
+  text-align:center; color:#f5db9e; font:16px var(--ui)
+}
+.varr-practice header { font:600 25px var(--display); letter-spacing:.06em }
+.varr-practice .varr-stage { width:min(96vw,calc(100dvh - 210px),960px); border:1px solid #b89354; border-radius:14px }
+.varr-practice .varr-live { pointer-events:auto }
+.varr-practice canvas { cursor:grab; touch-action:none }
+.varr-practice canvas:active { cursor:grabbing }
+.varr-practice nav { display:flex; gap:6px }
+.varr-practice .btn[aria-pressed=true] { background:#ecc477; color:#261907 }
+@media(max-width:600px),(max-height:580px) {
+  .varr-practice .btn { font-size:14px; padding:8px }
+}
+@media(max-height:520px) and (orientation:landscape){
+  .varr-practice { display:grid; grid-template-columns:min(90vh,54vw) auto; grid-template-rows:auto auto auto auto; align-content:center }
+  .varr-practice .varr-stage { grid-row:1/5; width:100% }
+  .varr-practice nav { justify-content:center; flex-wrap:wrap }
+}
+.match .miniature .varr-live { inset:4% -13% 7% }
+.match .impact .fighter .varr-stage { width:min(100%,182px); margin:auto; border-radius:8px }
+.match .impact .fighter .varr-live img { width:auto; height:80%; border:0; mask:none }
+@media(max-height:580px) {
+  .match .impact .fighter .varr-stage { width:19vh }
+}

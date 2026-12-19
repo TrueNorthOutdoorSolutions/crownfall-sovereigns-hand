@@ -504,7 +504,10 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining, pra
       <div className="field rival">
         {Array.from({ length: zonesFor(game, AI) }, (_, i) => {
           const c = them.field[i];
-          return <div key={i} data-unit={c?.uid} data-arrival={c && c.uid === landing || undefined} data-striking={c && c.uid === strike || undefined} className={`slot ${c ? '' : 'empty'} ${i >= 4 ? 'extra' : ''}`}>{!c && <ZoneMark extra={i >= 4} />}{c && <ChampionToken s={game} c={c} flash={flashUid === c.uid}
+          return <div key={i} data-unit={c?.uid} data-arrival={c && c.uid === landing || undefined} data-striking={c && c.uid === strike || undefined} className={`slot ${c ? '' : 'empty'} ${i >= 4 ? 'extra' : ''}`}>{!c && <ZoneMark extra={i >= 4} />}{c && <ChampionToken s={game} c={c}
+            motion={settings.celebrations==='off' ? undefined : clash?.right?.uid===c.uid ? 'Defend' :
+              strike===c.uid || clash?.left?.uid===c.uid ? 'Attack' : landing===c.uid ? 'Move' : undefined}
+            flash={flashUid === c.uid}
             targetable={!!canAttackSel || chooseKeys.has(`u:${c.uid}`)} selected={attackerNow?.uid === c.uid}
             onClick={() => clickTheirs(c)} onHover={(on) => inspectChamp(on ? c : null)} />}{c && <FieldBonus game={game} unit={c}/>}</div>;
         })}
@@ -527,7 +530,10 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining, pra
       <div className="field mine">
         {Array.from({ length: zonesFor(game, ME) }, (_, i) => {
           const c = me.field[i];
-          return <div key={i} data-teach={myDecision && expected && 'uid' in expected && c?.uid === expected.uid && selected !== c?.uid || undefined} data-unit={c?.uid} data-arrival={c && c.uid === landing || undefined} data-striking={c && c.uid === strike || undefined} className={`slot ${c ? '' : 'empty'} ${i >= 4 ? 'extra' : ''}`}>{!c && <ZoneMark extra={i >= 4} />}{c && <ChampionToken s={game} c={c} flash={flashUid === c.uid}
+          return <div key={i} data-teach={myDecision && expected && 'uid' in expected && c?.uid === expected.uid && selected !== c?.uid || undefined} data-unit={c?.uid} data-arrival={c && c.uid === landing || undefined} data-striking={c && c.uid === strike || undefined} className={`slot ${c ? '' : 'empty'} ${i >= 4 ? 'extra' : ''}`}>{!c && <ZoneMark extra={i >= 4} />}{c && <ChampionToken s={game} c={c}
+            motion={settings.celebrations==='off' ? undefined : clash?.right?.uid===c.uid ? 'Defend' :
+              strike===c.uid || clash?.left?.uid===c.uid ? 'Attack' : landing===c.uid ? 'Move' : undefined}
+            flash={flashUid === c.uid}
             selected={selected === c.uid || attackerNow?.uid === c.uid}
             targetable={chooseKeys.has(`u:${c.uid}`) || blockKeys.has(c.uid) || (equipping !== null && !c.relic) || (myTurnFree && game.phase === 'battle' && canAttack(game, c))}
             onClick={() => clickMine(c)} onHover={(on) => inspectChamp(on ? c : null)} />}{c && <FieldBonus game={game} unit={c}/>}</div>;

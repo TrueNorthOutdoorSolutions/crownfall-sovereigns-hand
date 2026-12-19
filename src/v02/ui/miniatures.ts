@@ -1,6 +1,5 @@
 import * as T from 'three';
 import { loadFigure, disposeFigure } from './arenaFigures';
-import { varrModel } from './varrModel';
 
 // Render a pose once per form. A busy board should not keep eight WebGL contexts running.
 const poses = new Map<string, Promise<string>>();
@@ -24,23 +23,13 @@ async function makePose(id:string, star:number) {
     renderer.setSize(320,360,false);
   }
   const scene = new T.Scene();
-  let figure: T.Object3D;
-  if (id === 'varr' && star === 1) {
-    const { root, arm, guard, head, cloak } = varrModel();
-    arm.rotation.set(-.15,0,-.19);
-    guard.rotation.set(-.22,0,.13);
-    head.rotation.y=.35;
-    cloak.rotation.x=.16;
-    figure=root;
-  } else {
-    const gltf = await loadFigure(id,star);
-    figure = gltf.scene;
-    const idle = gltf.animations.find(a=>a.name==='idle');
-    if (idle) {
-      const mixer = new T.AnimationMixer(figure);
-      mixer.clipAction(idle).play();
-      mixer.update(.36);
-    }
+  const gltf = await loadFigure(id,star);
+  const figure = gltf.scene;
+  const idle = gltf.animations.find(a=>a.name==='idle');
+  if (idle) {
+    const mixer = new T.AnimationMixer(figure);
+    mixer.clipAction(idle).play();
+    mixer.update(.36);
   }
   try {
     figure.rotation.y=-.24;
