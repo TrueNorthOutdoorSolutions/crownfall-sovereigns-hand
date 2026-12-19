@@ -9,10 +9,10 @@ const smooth = T.MathUtils.smoothstep;
 
 // One offscreen renderer shared by all three rigs. Board pieces and the clash panel can
 // sample different points in the action without competing for WebGL contexts.
-function createCourt(renderer:T.WebGLRenderer,id:CourtId,map:T.Texture,fur:T.Texture) {
+function createCourt(renderer:T.WebGLRenderer,id:CourtId,map:T.Texture,detail:T.Texture) {
   const scene = new T.Scene();
-  const rig=id==='varr'?varrModel(map,fur):undefined;
-  const guest=id!=='varr'?companion(id,map):undefined;
+  const rig=id==='varr'?varrModel(map,detail):undefined;
+  const guest=id!=='varr'?companion(id,map,detail):undefined;
   const root=rig?.root ?? guest!.root;
   const camera = new T.OrthographicCamera(-3,3,3,-3,.1,40);
   scene.add(root,new T.HemisphereLight(0xd4e5ff,0xa17554,1.02));
@@ -120,11 +120,11 @@ function createCourt(renderer:T.WebGLRenderer,id:CourtId,map:T.Texture,fur:T.Tex
     if (renderer.domElement.width!==size) renderer.setSize(size,size,false);
     const attack=action==='Attack';
     const pull=attack?(smooth(t,0,.28)-smooth(t,.82,1.48))*(id==='rowan'?1.37:1):0;
-    const radius=close?1.075:3.04+.51*pull;
+    const radius=close?(rig?1.01:.897):3.04+.51*pull;
     camera.top=camera.right=radius;
     camera.bottom=camera.left=-radius;
-    const y=close?4.025:2.09+.32*pull;
-    camera.position.set(0,y+(close ? -.48 : 2.14),13);
+    const y=close?(rig?4.07:4.163):2.09+.32*pull;
+    camera.position.set(0,y+(close ? -.09 : 2.14),13);
     camera.lookAt(0,y,0);
     camera.updateProjectionMatrix();
     trail.visible=!!rig && attack && t>.36 && t<.81;
@@ -170,11 +170,11 @@ function texture(name:string){
   return current;
 }
 export async function enlist(id:CourtId='varr'){
-  const [map,fur=map]=await Promise.all(id==='varr' ?
-    [texture('varr/regalia'),texture('varr/mantle')] : [texture('companions')]);
+  const [map,detail]=await Promise.all(id==='varr' ?
+    [texture('varr/regalia'),texture('varr/mantle')] : [texture('companions'),texture('faces')]);
   window.clearTimeout(release);
   shared??=new T.WebGLRenderer({alpha:true,antialias:false});
-  const active=courts.get(id) ?? createCourt(shared,id,map,fur);
+  const active=courts.get(id) ?? createCourt(shared,id,map,detail);
   courts.set(id,active);
   users++;
   return {paint:active.paint,leave(){

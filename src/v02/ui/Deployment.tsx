@@ -6,7 +6,7 @@ import { champion } from '../content/cards';
 import { CardFace } from './cardview';
 import { signature } from './signatures';
 import './deployment.css';
-import { VarrPractice, VarrFigure } from './VarrFigure';
+import { VarrPractice, VarrFigure, EntranceArt } from './VarrFigure';
 
 // Match spotlight duration including the card reveal.
 export const summonTime = 3400;
@@ -42,7 +42,7 @@ export function Deployment({ id, ms, preview=false, models=false, close=false }:
   if (inCourt(c.canonId)) {
     return <div className="deployment varr-court">
       <div className="varr-stage" data-close={close || undefined}>
-        {preview && c.canonId==='varr' ? <img src={import.meta.env.BASE_URL + 'v02/summons/varr/varr.webp'} alt={c.name}/> :
+        {preview ? <EntranceArt id={c.canonId} close={close}/> :
           <VarrFigure id={c.canonId} action="Move" large close={close}/>}
       </div>
       {!preview && <div className="varr-reveal"><CardFace id={id} size="lg"/></div>}

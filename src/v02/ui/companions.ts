@@ -9,19 +9,19 @@ const smooth=T.MathUtils.smoothstep;
 
 // Articulated ranger and mystic. The bow, string and arrow share the hand
 // positions so they stay in contact during the draw, even in side view.
-export function companion(id:'rowan'|'solara',map:T.Texture){
+export function companion(id:'rowan'|'solara',map:T.Texture,faces:T.Texture){
   const dawn=id==='solara';
-  const {portrait}=regalia(map,id);
+  const {portrait}=regalia(faces,id);
   function group(parent:T.Group,x=0,y=0,z=0){
     const node=new T.Group();
     node.position.set(x,y,z); parent.add(node);
     return node;
   }
   const root=new T.Group(), body=group(root), head=group(body,0,1.888,.106), cloak=group(body,0,1.44,-.26);
-  head.scale.set(dawn ? .724:.76,.789,.77);
+  head.scale.set(dawn ? .79 : .795,dawn ? .768 : .804,.79);
   const hair=portrait(head);
   const gold=0xe2ad50, leather=0x48271c, ivory=0xffebc2;
-  const cloth=dawn?ivory:0x173f24, skin=dawn?0xffc9a6:0xb87952;
+  const cloth=dawn?ivory:0x173f24, skin=dawn?0xdb9475:0x98563b;
   const mats=new Map<number,T.MeshStandardMaterial>();
   function mesh(parent:T.Group,g:T.BufferGeometry,c:number,at:Point){
     if(!mats.has(c)) mats.set(c,new T.MeshStandardMaterial({
@@ -74,7 +74,8 @@ export function companion(id:'rowan'|'solara',map:T.Texture){
   }
   band(body,cloth,[0,.9,0],.647,.996,.387).scale.z=.644;
   fabric(body,(u,v)=>[u*(.612-.236*v),1.42-v*1.083,.453-.217*u*u-.099*v]);
-  band(body,skin,[0,1.706,.04],.16,.356,.196);
+  band(body,skin,[0,1.76,.056],.167,.46,.19);
+  ball(body,skin,[0,1.872,.072],.189,.225,.176);
   band(body,cloth,[0,1.651,.035],.226,.128,.304);
   band(body,gold,[0,1.716,.035],.23,.021);
   for(const s of [-1,1]){
@@ -99,9 +100,15 @@ export function companion(id:'rowan'|'solara',map:T.Texture){
   ball(body,gold,[0,1.31,.49],.15,.15,.068);
   ball(body,dawn?0xffe98e:0x12966a,[0,1.31,.536],.091);
   if(dawn){
+    for(const side of [-1,1]){
+      ball(head,gold,[side*.36,.113,.095],.032);
+      const drop=mesh(head,new T.OctahedronGeometry(.042),gold,[side*.368,.024,.108]);
+      drop.scale.y=1.77;
+      trim(head,gold,[[0,.627,.44],[side*.231,.641,.366],[side*.397,.666,.139]],.013);
+    }
     for(let i=-6;i<=6;i++){
       const a=i*.203;
-      const jewel=mesh(head,new T.OctahedronGeometry(.061),gold,[.395*Math.sin(a),.567+.053*Math.abs(a),.417*Math.cos(a)]);
+      const jewel=mesh(head,new T.OctahedronGeometry(.037),gold,[.404*Math.sin(a),.609+.041*Math.abs(a),.436*Math.cos(a)]);
       jewel.scale.y=i===0?2.28:1.16;
     }
   } else {
@@ -235,7 +242,7 @@ export function companion(id:'rowan'|'solara',map:T.Texture){
     root.position.set(travel*Math.sin(angle),0,travel*Math.cos(angle));
     body.position.set(.09*stride,2.19-.24*block-.09*stride-.068*aim,0);
     body.rotation.set(.108*stride+.103*block-.12*recoil,yaw+.12*stride,.057*block);
-    head.rotation.set(-.095+.091*aim-.098*stride,.16-yaw-.11*aim,0);
+    head.rotation.set((dawn ? -.092 : -.028)+.067*aim-.098*stride,(dawn ? -.13 : .025)-yaw-.08*aim,0);
     hair.rotation.x=.126*stride+.113*recoil+.13*aim*release;
     cloak.rotation.set(.094+.33*stride+.14*aim,.22*aim,.14*stride);
     robe.rotation.x=dawn ? -.052*stride : -.126*stride;

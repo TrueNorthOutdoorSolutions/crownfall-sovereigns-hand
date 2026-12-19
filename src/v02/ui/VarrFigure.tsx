@@ -6,6 +6,13 @@ import {setSetting,useSettings} from '../settings';
 import type {Maneuver} from './varrCombat';
 import './varrFigure.css';
 
+export function EntranceArt({id,close=false}:{id:CourtId;close?:boolean}){
+  const src=id==='varr'?'varr/varr.webp':'entrances.webp';
+  return <span className="entrance-art" data-hero={id} data-detail={close||undefined}>
+    <img alt={champion(id).name} draggable={false} src={import.meta.env.BASE_URL+'v02/summons/'+src}/>
+  </span>;
+}
+
 export function VarrFigure({id,action, large=false, close=false, take=0, facing=.42}:{
   id:CourtId; action:Maneuver; large?:boolean; close?:boolean; take?:number; facing?:number;
 }) {
@@ -63,7 +70,7 @@ export function VarrFigure({id,action, large=false, close=false, take=0, facing=
     };
   },[id,action,close,large,still,take]);
   return <span className="varr-live" data-champion={id} data-status={status} data-action={action} data-close={close||undefined}>
-    {status!=='ready' && <img alt="" src={id==='varr'?import.meta.env.BASE_URL+'v02/summons/varr/varr.webp':portraitImage(id)}/>}
+    {status!=='ready' && <EntranceArt id={id} close={close}/>}
     <canvas aria-hidden="true" ref={ref} width={resolution} height={resolution}/>
     {large && status!=='ready' && <small>{status==='fallback'?'3D unavailable · Artwork':'Preparing 3D…'}</small>}
   </span>;
@@ -76,6 +83,7 @@ export function VarrPractice({initial='varr',onExit}:{initial?:CourtId;onExit:()
   const [action,setAction]=useState<Maneuver>('Ready');
   const [take,setTake]=useState(0);
   const [close,setClose]=useState(false);
+  const [art,setArt]=useState(false);
   return <div className="varr-practice">
     <header>
       <nav aria-label="Choose champion">
@@ -85,13 +93,15 @@ export function VarrPractice({initial='varr',onExit}:{initial?:CourtId;onExit:()
       </nav>
     </header>
     <div className="varr-stage">
-      <VarrFigure key={id} id={id} large action={action} take={take} close={close}/>
+      {art ? <EntranceArt key={id} id={id} close={close}/> :
+        <VarrFigure key={id} id={id} large action={action} take={take} close={close}/>}
+      <button type="button" className="court-art" onClick={()=>setArt(!art)}>{art?'3D model':'Artwork'}</button>
     </div>
-    <small>{card.title} · Drag to rotate</small>
+    <small>{card.title} · {art?'Opening artwork':'Drag to rotate'}</small>
     <nav aria-label={card.name+" moves"}>
       {(['Ready','Move','Attack','Defend'] as const).map(a=>
-        <button key={a} className="btn" aria-pressed={a===action} onClick={()=>{
-          setClose(false); setAction(a); setTake(n=>n+1);
+        <button key={a} className="btn" aria-pressed={!art && a===action} onClick={()=>{
+          setArt(false); setClose(false); setAction(a); setTake(n=>n+1);
         }}>{a}</button>)}
     </nav>
     <nav>

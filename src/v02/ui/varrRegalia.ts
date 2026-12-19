@@ -5,15 +5,18 @@ import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 // All four materials share one atlas. Keep a small inset at the tile edges.
 export function regalia(map:T.Texture,id:CourtId='varr') {
   const general=id==='varr', dawn=id==='solara';
-  const faceTile=dawn ? 1 : 0;
+  const faceTile=id==='rowan' ? 1 : 0;
   function hairUV(g:T.BufferGeometry,i:number,u:number,v:number){
     if(general) uv(g,i,1,u,v);
-    else uv(g,i,faceTile,.002+.132*u,.03+v*.87);
+    else uv(g,i,faceTile+2,u,v);
   }
   const silk=new T.MeshStandardMaterial({map,side:T.DoubleSide,roughness:.89});
   const plate=new T.MeshStandardMaterial({map,roughness:.4,metalness:.35,side:T.DoubleSide});
   const locks=new T.MeshStandardMaterial({map,roughness:.61,side:T.DoubleSide});
-  const skin=new T.MeshStandardMaterial({map,roughness:.91,vertexColors:true});
+  const skin=new T.MeshStandardMaterial({
+    map,roughness:.84,vertexColors:true,emissiveMap:map,emissive:0xffe1cf,
+    emissiveIntensity:dawn ? .29 : general ? .085 : .177
+  });
   function uv(g:T.BufferGeometry,i:number,tile:number,u:number,v:number) {
     const inset=(t:number)=>.009+.482*T.MathUtils.clamp(t,0,1);
     g.attributes.uv.setXY(i,.5*(tile%2)+inset(u),1-.5*Math.floor(tile/2)-inset(v));
@@ -31,7 +34,20 @@ export function regalia(map:T.Texture,id:CourtId='varr') {
     const face=new T.PlaneGeometry(1,1,88,76);
     const pos=face.attributes.position;
     const colors=new Float32Array(pos.count*3);
-    const sections=[
+    // Each row is height fraction, half-width, face depth, nape depth.
+    // The mystic has a rounder forehead and a short, soft chin. The ranger
+    // carries more width through the mandible and a deeper brow.
+    const sections=dawn ? [
+      [0,.16,.21,-.26],[.1,.304,.371,-.396],[.24,.353,.411,-.415],
+      [.384,.361,.399,-.399],[.49,.369,.41,-.364],[.61,.352,.404,-.299],
+      [.72,.309,.412,-.235],[.81,.264,.398,-.126],[.89,.208,.41,-.008],
+      [.953,.149,.41,.09],[.98,.112,.386,.137],[1,.085,.32,.184]
+    ] : !general ? [
+      [0,.139,.205,-.225],[.108,.307,.363,-.384],[.235,.373,.409,-.408],
+      [.36,.372,.385,-.394],[.482,.387,.409,-.36],[.625,.354,.399,-.321],
+      [.745,.348,.413,-.232],[.812,.323,.402,-.134],[.89,.265,.413,-.06],
+      [.925,.238,.409,.004],[.949,.212,.389,.043],[.97,.171,.344,.081],[1,.125,.247,.124]
+    ] : [
       [0,.14,.19,-.22],[.09,.31,.344,-.38],[.23,.366,.392,-.406],
       [.38,.367,.381,-.389],[.48,.369,.39,-.361],[.61,.36,.385,-.31],
       [.72,.343,.408,-.255],[.8,.344,.413,-.19],[.9,.301,.425,-.082],
@@ -46,21 +62,30 @@ export function regalia(map:T.Texture,id:CourtId='varr') {
       const x=w*Math.sin(a), c=Math.cos(a);
       const feature=(cx:number,cy:number,rx:number,ry:number)=>
         Math.exp(-(((Math.abs(x)-cx)/rx)**2+((v-cy)/ry)**2));
-      const sockets=.032*feature(.164,.34,.12,.046)-.017*feature(.165,.397,.097,.049);
-      const cheeks=.044*feature(.225,.49,.109,.072);
-      const nose=.079*feature(0,.468,.056,.133)+.056*feature(0,.545,.076,.068)
+      const sockets=dawn ?
+        .012*feature(.178,.297,.145,.05)-.019*feature(.178,.389,.106,.053)+.018*feature(.18,.393,.068,.027)
+        : .032*feature(.164,.34,.12,.046)-.017*feature(.165,.397,.097,.049);
+      const cheeks=dawn ? .036*feature(.195,.535,.134,.103)
+        : general ? .044*feature(.225,.49,.109,.072) : .047*feature(.224,.48,.09,.079)-.018*feature(.246,.654,.078,.101);
+      const nose=dawn ?
+        .042*feature(0,.516,.043,.103)+.058*feature(0,.602,.059,.049)+.024*feature(.058,.623,.032,.026)
+        : !general ? .085*feature(0,.472,.059,.149)+.067*feature(0,.582,.072,.052)+.037*feature(.062,.592,.035,.03)
+        : .074*feature(0,.468,.056,.133)+.056*feature(0,.545,.076,.068)
         +.055*feature(.067,.579,.034,.029);
-      const lips=.025*feature(0,.72,.12,.03)-.02*feature(0,.765,.126,.021)+.035*feature(0,.845,.14,.07);
+      const lips=dawn ?
+        .024*feature(.035,.716,.092,.021)+.029*feature(0,.766,.105,.024)-.011*feature(0,.817,.118,.025)
+        : .021*feature(0,.708,.127,.035)+.016*feature(0,.759,.113,.025)-.013*feature(0,.806,.126,.027);
       const z=(front+back)/2+(front-back)/2*c + Math.max(0,c)*(sockets+cheeks+nose+lips);
-      const y=.754-.97*v+.094*(1-c)*T.MathUtils.smoothstep(v,.65,1);
+      const y=.754-.97*v+(general ? .094 : .043)*(1-c)*T.MathUtils.smoothstep(v,.65,1)
+        +(general ? 0 : .037*T.MathUtils.smoothstep(v,.93,1));
       const beard=general ? T.MathUtils.smoothstep(v+.155*(x/.34)**2,.768,.853) : 0;
-      const eye=feature(.163,.396,.076,.022);
-      const tone=(1-.46*beard)*(1+1.59*eye);
+      const eye=feature(dawn ? .182 : .163,dawn ? .399 : general ? .396 : .372,.078,.032);
+      const tone=(1-.46*beard)*(1+(dawn ? .63 : 1.59)*eye);
       colors.set([tone,tone,tone],3*i);
-      const jaw=T.MathUtils.smoothstep(v,.56,.96);
-      pos.setXYZ(i,x*(1-jaw*(dawn ? .27 : general ? 0 : .094)),y,z-(dawn ? .045*feature(0,.54,.096,.111) : 0));
-      const u=(dawn ? .504 : .54)+.86*x+.07*Math.sign(a)*(1-c);
-      uv(face,i,faceTile,u,(dawn ? .022 : .008)+v*.963);
+      pos.setXYZ(i,x,y,z);
+      // Register pupils and nose to the painted face before wrapping at temples.
+      const u=(dawn ? .518 : general ? .54 : .511)+(general ? .86 : .946)*x+.07*Math.sign(a)*(1-c);
+      uv(face,i,faceTile,u,general ? .008+v*.975 : Math.min(.92,v*.975-.013));
     }
     face.setAttribute('color',new T.BufferAttribute(colors,3));
     face.computeVertexNormals();
@@ -81,68 +106,109 @@ export function regalia(map:T.Texture,id:CourtId='varr') {
     hair.push(cap);
     function lock(path:number[][],width:number,index:number){
       const curve=new T.CatmullRomCurve3(path.map(([x,y,z])=>new T.Vector3(x,y,z)));
-      const g=new T.TubeGeometry(curve,15,1,6,false);
+      const segments=general ? 15 : 28, sides=general ? 6 : 8;
+      const g=new T.TubeGeometry(curve,segments,1,sides,false);
       const point=new T.Vector3();
-      for(let j=0;j<=15;j++){
-        const t=j/15;
+      for(let j=0;j<=segments;j++){
+        const t=j/segments;
         curve.getPointAt(t,point);
         const r=width*(.73+.25*Math.sin(t*7))*(1-t**3)+.001;
-        for(let n=0;n<=6;n++){
-          const a=n*Math.PI/3+t*2.1;
+        for(let n=0;n<=sides;n++){
+          const a=n*2*Math.PI/sides+t*2.1;
           const p=point.clone().addScaledVector(g.normals[j],r*Math.cos(a))
             .addScaledVector(g.binormals[j],r*.68*Math.sin(a));
-          const id=j*7+n;
+          const id=j*(sides+1)+n;
           g.attributes.position.setXYZ(id,p.x,p.y,p.z);
-          hairUV(g,id,(index*17%71)/100+.28*n/6,t);
+          hairUV(g,id,(index*17%71)/100+.28*n/sides,t);
         }
       }
       g.computeVertexNormals();
       hair.push(g);
     }
-    for(const s of [-1,1]){
-      for(let i=0;i<23;i++){
-        const t=i/22, wave=Math.sin(11*i+s), b=.26-t*.72;
-        lock([[s*.08,.737,.17-t*.49],[s*.305,.794-.159*t,b],
-          [s*(.448+.054*wave),.58-.15*t,b-.04],[s*(.395+.057*wave),.35-t*.23,b-.159],
-          [s*(.48+.054*wave),.168-t*.31,b-.21],[s*(.426+.076*wave),-.053-t*.3+.096*wave,b-.254],
-          [s*(.514+.14*wave),-.14-t*.14+.16*wave,b-.39]],.046+.017*wave,i);
+    if(general){
+      for(const s of [-1,1]){
+        for(let i=0;i<23;i++){
+          const t=i/22, wave=Math.sin(11*i+s), b=.26-t*.72;
+          lock([[s*.08,.737,.17-t*.49],[s*.305,.794-.159*t,b],
+            [s*(.448+.054*wave),.58-.15*t,b-.04],[s*(.395+.057*wave),.35-t*.23,b-.159],
+            [s*(.48+.054*wave),.168-t*.31,b-.21],[s*(.426+.076*wave),-.053-t*.3+.096*wave,b-.254],
+            [s*(.514+.14*wave),-.14-t*.14+.16*wave,b-.39]],.046+.017*wave,i);
+        }
+        for(let i=0;i<11;i++){
+          const t=i/10, d=Math.sin(i*19)*.057;
+          lock([[.104,.668,.328-t*.19],[s*.141+.041,.815+d,.349-t*.29],
+            [s*.302,.765+d,.334-t*.25],[s*.394,.636+d,.307-t*.29],
+            [s*.345,.499+d,.233-t*.19],[s*(.408+d),.359,.178-t*.27]],.06,i+11);
+        }
       }
-      for(let i=0;i<11;i++){
-        const t=i/10, d=Math.sin(i*19)*.057;
-        lock([[.104,.668,.328-t*.19],[s*.141+.041,.815+d,.349-t*.29],
-          [s*.302,.765+d,.334-t*.25],[s*.394,.636+d,.307-t*.29],
-          [s*.345,.499+d,.233-t*.19],[s*(.408+d),.359,.178-t*.27]],.06,i+11);
+      for(let i=-10;i<=10;i++){
+        const x=i*.036;
+        lock([[x,.66,-.29],[x+.051,.436,-.51+x*x],[x-.04,.233,-.56+x*x],
+          [x+.047,-.045,-.498],[x-.027,-.33+.06*Math.cos(i),-.59]],.089,i+10);
       }
-    }
-    for(let i=-10;i<=10;i++){
-      const x=i*.036;
-      lock([[x,.66,-.29],[x+.051,.436,-.51+x*x],[x-.04,.233,-.56+x*x],
-        [x+.047,-.045,-.498],[x-.027,-.33+.06*Math.cos(i),-.59]],.089,i+10);
-    }
-    lock([[.08,.721,.315],[-.109,.757,.42],[-.224,.581,.359],[-.327,.525,.267],[-.37,.379,.291]],.038,8);
-    for(let i=0;i<30;i++){
-      const t=i/29, x=t*.69-.345, w=Math.sin(i*7);
-      lock([[x,.55,.14],[x-.03,.856-.84*x*x,.104],[x+.02,.86-.97*x*x,-.169],
-        [x-.048,.653+.063*w,-.426],[x+.068,.35,-.509]],.052,i);
-    }
-    // Loose curls breaking the silhouette around the temples.
-    for(const s of [-1,1]) for(let i=0;i<15;i++){
-      const t=i/15, d=Math.sin(i*21+s)*.069;
-      lock([[.064,.691,.324-t*.32],[s*.287,.795+d,.37-t*.28],
-        [s*(.467+d),.588+d,.283-t*.44],[s*.41,.377+d,.174-t*.53],
-        [s*(.524+d),.22,.039-t*.52],[s*(.486+d),.024+d,-.146-t*.35],
-        [s*(.641+d),.007+d,-.266-t*.32]],.009+.008*t,i);
-    }
-    for(let i=0;i<10;i++){
-      const d=Math.sin(13*i)*.054;
-      lock([[.124,.698,.356],[.012,.825+d,.339],[-.12,.761+d,.391],
-        [-.258+d,.593,.372],[-.379,.506+d,.304],[-.478,.476+d,.215],[-.526,.55+d,.08]],.016,i);
-    }
-    if(!general) for(const s of [-1,1]) for(let i=0;i<17;i++){
-      const k=i/16,l=dawn ? 1.48 : .75, d=Math.sin(41*i)*.11;
-      lock([[s*.2,.63,.08-k*.42],[s*.43,.26,-.03-k*.45],
-        [s*(.47+d),-.14,-.26-k*.32],[s*.59,-l*.4,-.46-k*.27],
-        [s*(.52+d),-l*.7,-.614-k*.31],[s*.71,-l+d,-.79-k*.35]],.077,i);
+      lock([[.08,.721,.315],[-.109,.757,.42],[-.224,.581,.359],[-.327,.525,.267],[-.37,.379,.291]],.038,8);
+      for(let i=0;i<30;i++){
+        const t=i/29, x=t*.69-.345, w=Math.sin(i*7);
+        lock([[x,.55,.14],[x-.03,.856-.84*x*x,.104],[x+.02,.86-.97*x*x,-.169],
+          [x-.048,.653+.063*w,-.426],[x+.068,.35,-.509]],.052,i);
+      }
+      // Loose curls breaking the silhouette around the temples.
+      for(const s of [-1,1]) for(let i=0;i<15;i++){
+        const t=i/15, d=Math.sin(i*21+s)*.069;
+        lock([[.064,.691,.324-t*.32],[s*.287,.795+d,.37-t*.28],
+          [s*(.467+d),.588+d,.283-t*.44],[s*.41,.377+d,.174-t*.53],
+          [s*(.524+d),.22,.039-t*.52],[s*(.486+d),.024+d,-.146-t*.35],
+          [s*(.641+d),.007+d,-.266-t*.32]],.009+.008*t,i);
+      }
+      for(let i=0;i<10;i++){
+        const d=Math.sin(13*i)*.054;
+        lock([[.124,.698,.356],[.012,.825+d,.339],[-.12,.761+d,.391],
+          [-.258+d,.593,.372],[-.379,.506+d,.304],[-.478,.476+d,.215],[-.526,.55+d,.08]],.016,i);
+      }
+    } else {
+      // Long swept waves on Solara, short uneven curls and an off-centre
+      // fringe on Rowan. The silhouette is independent of the face texture.
+      for(let i=-15;i<=15;i++){
+        const t=i/15,x=t*.366,h=.87-.26*t*t+.036*Math.sin(i*17);
+        lock([[x*.79,h-.139,.29],[x,h,.118],[x+.018,h-.04,-.21],
+          [x*.98,.49,-.477+x*x],[x,.14,-.559],[x+.087,-.35,-.531]],.081,i+15);
+      }
+      for(const s of [-1,1]) for(let i=0;i<31;i++){
+        const k=i/30,w=Math.sin(i*41+s),d=.059*w,z=.334-.658*k;
+        if(dawn){
+          lock([[s*.012,.76,z],[s*.177,.842-.086*k+d*.31,z+.031],
+            [s*.385,.638+d,z],[s*.435,.347+d,z-.106],[s*(.418+d),.088,z-.19],
+            [s*.483,-.204,z-.35],[s*(.667+d),-.548,z-.496],
+            [s*.594,-.904+d,z-.57],[s*(.723+d),-1.27+d,z-.72],
+            [s*.772,-1.49+.19*w,z-.896]],.071+d*.32,i);
+        }else{
+          lock([[.095,.709,z],[s*.157+.021,.838+d,z+.046],
+            [s*(.338+d),.775+d,z+.026],[s*.433,.516+d,z-.075],
+            [s*(.386+d),.316+d,z-.172],[s*.506,.096+d,z-.286],
+            [s*.416,-.129+d,z-.425],[s*(.56+d),-.23+.15*w,z-.512]],.057+d*.32,i);
+        }
+      }
+      if(dawn){
+        for(const s of [-1,1]) for(let i=0;i<7;i++){
+          const t=i*.012;
+          lock([[0,.721,.34],[s*.196,.778+t,.379],[s*.328,.596+t,.32],
+            [s*.384,.398,.238+t],[s*(.349+t),.207,.209],[s*.425,.028,.253],
+            [s*.482,-.164,.142],[s*.539,-.283,.212]],.018,i);
+        }
+      }else{
+        for(const s of [-1,1]) for(let i=0;i<9;i++){
+          const d=.036*Math.sin(i*17+s), z=.292-i*.017;
+          lock([[s*.289,.721,z],[s*(.369+d),.512,z],[s*.34,.311+d,z-.069],
+            [s*(.394+d),.208,z-.114],[s*.351,.104+d,z-.097],
+            [s*.39,.009+d,z-.147],[s*.46,-.012+d,z-.235]],.016+i*.001,i);
+        }
+        for(let i=0;i<13;i++){
+          const t=i/12;
+          lock([[.16,.7,.297],[.04,.836,.412-t*.083],[-.165,.742+t*.076,.407],
+            [-.248,.534+t*.105,.351],[-.164-.19*t,.449+.091*t,.387]],.022,i);
+        }
+        lock([[.217,.761,.302],[.117,.789,.398],[.094,.609,.426],[.143,.512,.412]],.026,8);
+      }
     }
     mane.add(new T.Mesh(mergeGeometries(hair),locks));
     return mane;
