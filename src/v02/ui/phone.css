@@ -31,3 +31,39 @@
 /* Touch screens have no mouse to move away, so a hover preview would stick over the board. Tapping a card already
    opens it full size in the card reader. */
 @media (hover: none) { .match .inspector { display: none } }
+
+/* ── Menus on a sideways phone (.menu-phone): the stage is 640 tall and as wide as the phone (App.tsx), so text
+   draws about 40% larger. Screens built for the 900-tall stage are tightened here. ── */
+.menu-phone .court-top { height: 76px }
+.menu-phone .court-main { top: 92px }
+.menu-phone .court-main h1 { margin: 0 0 22px; transform: scale(.78); transform-origin: top center; margin-bottom: -16px }
+.menu-phone .court-main .royal-action, .menu-phone .court-main .court-secondary { height: 64px; margin-bottom: 8px }
+.menu-phone .court-main .init-replay { height: 44px }
+.menu-phone .court-dock { height: 104px }
+.menu-phone .court-dock button { padding: 12px 0; gap: 8px; width: auto; flex: 1; max-width: 198px }
+.menu-phone .court-dock svg { width: 30px; height: 30px }
+.menu-phone .showcase { top: 92px; left: auto; right: 330px; transform: scale(.68); transform-origin: top center }
+.menu-phone .court-cast { bottom: 116px; right: 40px; width: 560px }
+
+/* Play vs AI: deck list scrolls; the chosen deck's panel sits on the right; the card fan is hidden (no room). */
+.menu-phone .duel .choose { top: 92px; bottom: 80px; overflow-y: auto; padding-right: 10px; scrollbar-width: thin }
+.menu-phone .duel .choose h1 { font-size: 40px }
+.menu-phone .duel .showcase { display: none }
+.menu-phone .duel-info { left: auto; right: 48px; width: calc(100% - 740px); max-width: 640px; bottom: 96px }
+.menu-phone .duel-info p { margin: 6px 0 14px; min-height: 0 }
+.menu-phone .duel-opponent { margin-bottom: 16px; padding: 10px 0 }
+.menu-phone .duel-foot { height: 68px }
+
+/* Collection: as many card columns as fit, instead of a fixed six that overflowed. */
+.menu-phone .hall .coll-grid { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); padding: 20px 18px }
+
+/* Shop and Challenges were built to fit 900 tall without scrolling; on a phone their main area scrolls. */
+.menu-phone .screen > main { flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin }
+.menu-phone .screen.market > main { align-items: start }
+
+/* Training welcome: smaller headline, the champion fan scaled into the remaining space, caption hidden. */
+.menu-phone .init-copy { top: 40px; left: 64px }
+.menu-phone .init-copy h1 { font-size: 72px; margin: 12px 0 18px }
+.menu-phone .init-copy p { font-size: 21px; margin: 8px 0 }
+.menu-phone .init-fan { left: auto; right: 0; top: -10px; transform: scale(.7); transform-origin: top right }
+.menu-phone .init-caption { display: none }

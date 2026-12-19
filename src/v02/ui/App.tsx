@@ -29,29 +29,39 @@ import { Codex } from './codex/Codex';
 import { Settings } from './settings/Settings';
 
 const W = 1600, H = 900;
+/** Menu stage on a sideways phone: 640 tall (text about 40% larger than the 900-tall stage), at least 1200 wide; a
+ *  16:9 phone that is too narrow for that keeps 1200 wide and grows taller instead. */
+const MENU_H = 640, MENU_MIN_W = 1200;
 
 /** Fixed 1600×900 stage scaled to fit the window, so the battlefield layout never breaks.
  *  Phones (2026-12-16): a phone held sideways is wider than 16:9, so during a match the stage stretches to the
  *  phone's full width and the side panel uses the extra room to draw its text larger (phone.css). A phone held
  *  upright is asked to turn sideways. */
-function Stage({ children }: { children: React.ReactNode }) {
-  const [view, setView] = useState({ scale: 1, wide: W, phone: false, upright: false });
+function Stage({ children, match = false }: { children: React.ReactNode; match?: boolean }) {
+  const [view, setView] = useState({ scale: 1, wide: W, high: H, phone: false, upright: false });
   const [stayUpright, setStayUpright] = useState(false);
   useEffect(() => {
     const fit = () => {
       const w = window.innerWidth, h = window.innerHeight;
-      const scale = Math.min(w / W, h / H);
       const phone = Math.min(w, h) <= 500;
-      setView({ scale, wide: phone ? Math.min(W * 1.3, w / scale) : W, phone, upright: h > w && w <= 600 });
+      const upright = h > w && w <= 600;
+      // Menus on a sideways phone: a shorter stage (MENU_H tall, as wide as the phone) so their text draws larger.
+      if (phone && !match && !upright) {
+        const scale = Math.min(h / MENU_H, w / MENU_MIN_W);
+        setView({ scale, wide: w / scale, high: h / scale, phone, upright });
+        return;
+      }
+      const scale = Math.min(w / W, h / H);
+      setView({ scale, wide: phone ? Math.min(W * 1.3, w / scale) : W, high: H, phone, upright });
     };
     fit();
     window.addEventListener('resize', fit);
     return () => window.removeEventListener('resize', fit);
-  }, []);
+  }, [match]);
   const sidePx = view.wide - 1280;
   const vars = { '--wide': `${view.wide}px`, '--side-px': `${sidePx}px`, '--side-zoom': String(Math.max(1, Math.min(2, sidePx / 320))) } as React.CSSProperties;
   return <div className="viewport">
-    <div className={view.phone ? 'stage phone' : 'stage'} style={{ ...vars, transform: `translate(-50%, -50%) scale(${view.scale})` }}>{children}<AchievementToast /></div>
+    <div className={view.phone ? (match ? 'stage phone' : 'stage phone menu-phone') : 'stage'} style={{ ...vars, ...(view.phone && !match && !view.upright ? { width: view.wide, height: view.high } : {}), transform: `translate(-50%, -50%) scale(${view.scale})` }}>{children}<AchievementToast /></div>
     {view.upright && !stayUpright && <TurnSideways onStay={() => setStayUpright(true)} />}
   </div>;
 }
@@ -117,7 +127,7 @@ export function App() {
   }
   if (match) {
     return (
-      <Stage>
+      <Stage match>
         <Match ticket={match} finishTraining={screen => { setMatch(null); setScreen(screen); }} key={match.seed} onExit={() => {
           const pending = loadMatch();
           setSaved(pending);
