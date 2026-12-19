@@ -1,0 +1,33 @@
+.practice-picker { width:min(740px,96vw) }
+.practice-picker .reader-panel { display:flex; flex-direction:column; max-height:92dvh }
+.practice-picker p { margin:14px 20px; font-size:16px; color:#deebec }
+.practice-picker nav,.review-tools,.practice-status { display:flex; align-items:center; gap:8px }
+.practice-picker nav { overflow:auto; flex:none; padding:4px 18px 14px }
+.practice-picker nav button { white-space:nowrap; font-size:16px }
+.practice-picker nav button[aria-pressed=true] { background:#175458; border-color:#e2ba70; color:#ffe2a1 }
+.practice-list { display:grid; gap:8px; overflow:auto; padding:15px; background:#03111d9c; scrollbar-width:thin }
+.practice-list button { display:grid; grid-template-columns:52px minmax(0,1fr) auto; gap:12px; align-items:center; text-align:left; font-size:17px }
+.practice-list :is(img,i) { width:52px; height:52px; border-radius:50%; object-fit:cover; border:1px solid #b18b56 }
+.practice-list i { display:grid; place-items:center; font-style:normal; color:#efcc85; background:radial-gradient(#1f525b,#071e2a) }
+.practice-list strong,.practice-status b { color:#ffe3a1 }
+.practice-list small,.practice-status span { display:block; color:#9dd9d5; font-weight:400; margin-top:4px }
+.practice-status { flex-wrap:wrap; background:#0b3341; border-left:3px solid #deb26b; padding:8px; font:15px var(--ui) }
+.practice-status span { width:100%; order:3; margin:0 }
+.practice-status button { margin-left:auto }
+.review-tools { justify-content:center; flex-wrap:wrap; margin:12px auto }
+.match .results .review-tools .review-launch { margin:0 }
+@media(max-width:600px),(max-height:550px) {
+  .practice-list { padding:8px }
+  .practice-list button { grid-template-columns:36px 1fr auto; gap:8px; padding:9px 7px; font-size:15px }
+  .practice-list :is(img,i) { width:36px; height:36px }
+  .practice-picker p { font-size:14px; margin:8px 12px }
+  .practice-picker nav { padding:0 10px 8px }
+  .practice-picker nav button { padding:8px; font-size:14px }
+  .match .results .review-tools .review-launch { font-size:15px; padding:8px }
+}
+
+.practice-compare { width:100%; margin:12px auto; text-align:center; font:16px var(--ui); color:#dfebe9; border-collapse:collapse }
+.practice-compare caption { color:#ffdfa2; padding:6px }
+.practice-compare :is(th,td) { padding:6px 3px; border-bottom:1px solid #53717b80 }
+.practice-compare tbody tr:last-child { color:#a5e7df; background:#0f3847 }
+@media(max-width:600px) { .practice-compare { font-size:13px } }

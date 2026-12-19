@@ -1,0 +1,56 @@
+.quests { padding:0 54px; --aqua:#95ebde; color:#e2ecf1; font:500 19px var(--ui) }
+.quests nav,.quests section>header,.quests footer,.quests footer span,.quest-meter,.swap-quest footer {
+  display:flex; align-items:center; gap:18px
+}
+.quests nav { height:77px; border-bottom:1px solid #d6b37366; gap:38px }
+.quests nav button { position:relative; background:none; border:0; padding:0 4px; height:100%; font:600 22px var(--display); color:#b7cdd6 }
+.quests nav button[aria-pressed=true] { color:#ffe6af; box-shadow:inset 0 -3px #efc77c }
+.quests nav button:hover { color:white }
+.quests nav span,.quests section>header b,.quests footer button,.quests footer b { margin-left:auto }
+.quests nav span { color:var(--aqua) }
+.quests i { display:inline-block; width:10px; height:10px; border-radius:50%; background:#ffda86; box-shadow:0 0 14px #ffd57d; margin-left:8px }
+.quests section>header { height:78px }
+.quests h3,.quests h4,.swap-quest h3 { margin:0; font:600 28px/1.16 var(--display); color:#ffe5ad }
+.quests section>header span { font-size:18px; color:#adc6d0 }
+.quests section>header b { font:600 18px var(--ui); font-variant-numeric:tabular-nums; color:var(--aqua) }
+.quests .weekly header b { color:#ffdb90 }
+.quest-row { display:grid; grid-template-columns:repeat(3,1fr); gap:22px }
+.quests article,.legend-board section>header,.swap-quest {
+  position:relative; isolation:isolate; overflow:hidden; border:1px solid #8ab6be70; border-radius:10px;
+  background:linear-gradient(110deg,#0d293b,#07182a); box-shadow:0 10px 28px #0208144a
+}
+.quest-row article { display:flex; flex-direction:column; justify-content:flex-end; height:261px; border-top:2px solid #77c8be; padding:24px 24px 18px }
+.weekly article { border-top-color:#d4ac68 }
+.quests article.ready { border-color:#ffd477; box-shadow:inset 0 0 30px #efb23e33 }
+.quest-row article>img { position:absolute; right:0; top:0; width:74%; height:85%; object-fit:cover; object-position:50% 35%; z-index:-2 }
+.quest-row article::before,.legend-board header::before { content:''; position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg,#071829 19%,#091e2feb 34%,transparent 79%),linear-gradient(transparent 12%,#07172940 32%,#061629fc 69%) }
+.quests h4 { font-size:23px; text-shadow:0 2px 9px #020914 }
+.quest-row h4 { width:68%; margin:auto 0 0 }
+.quests p,.swap-quest p { margin:9px 0; line-height:1.32 }
+.quest-row p { width:72%; min-height:53px; text-shadow:0 1px 5px #010d1b,0 0 12px #010714 }
+.quest-meter { font:600 18px var(--ui); font-variant-numeric:tabular-nums }
+.quest-meter progress { flex:1; height:9px; border:0; border-radius:12px; background:#3b5162; accent-color:#85e8d1; overflow:hidden }
+.quest-meter progress::-webkit-progress-bar { background:#3b5162 }
+.quest-meter progress::-webkit-progress-value { background:linear-gradient(90deg,#30a69e,#a2f7dd) }
+.quests footer { height:44px; margin-top:12px }
+.quests footer span { gap:7px; color:#c3e9ff; font-weight:600 }
+.quests footer svg { width:26px }
+.quests footer b { color:var(--aqua) }
+.legend-board { margin-top:26px; display:grid; grid-template-columns:362px 1fr; gap:32px }
+.legend-board aside,.legend-board section { display:flex; flex-direction:column; gap:10px }
+.legend-board aside button { height:75px; display:flex; align-items:center; gap:17px; padding:8px 15px; background:#06182ace; border:1px solid #97c5cd44; border-radius:7px; font:600 18px var(--display); text-align:left }
+.legend-board aside button:hover,.legend-board aside button[aria-pressed=true] { color:#ffdf9d; border-color:#eac075; background:linear-gradient(90deg,#19505c,#081a2c) }
+.legend-board aside img { width:56px; height:56px; border-radius:50%; object-fit:cover; border:1px solid #dfb975 }
+.legend-board section>header { display:block; height:258px; padding:90px 34px 0; background-size:66% auto; background-repeat:no-repeat; background-position:right 36% }
+.legend-board header::before { background:linear-gradient(90deg,#051829 33%,transparent 77%),linear-gradient(transparent 32%,#03101ed9) }
+.legend-board h3 { font-size:40px; margin-top:10px }
+.legend-board small,.swap-quest small { letter-spacing:.15em; text-transform:uppercase; font-weight:600; color:var(--aqua) }
+.legend-board article { height:196px; padding:20px 32px }
+.legend-board footer { margin-top:9px; gap:28px }
+.legend-board footer span { font-size:17px; color:#b9cddd }
+.legend-board footer svg { width:20px }
+.legend-board footer span.earned { color:#ffe1a4 }
+.swap-quest { width:min(500px,90vw); border-color:#ecbe71; padding:30px; color:#edf6ff; font:500 18px Hall,system-ui,sans-serif; --aqua:#95ebde; --display:Regal,serif }
+.swap-quest::backdrop { background:#010a16d9 }
+.swap-quest h3 { margin:14px 0 }
+.swap-quest footer { margin-top:22px; justify-content:space-between }

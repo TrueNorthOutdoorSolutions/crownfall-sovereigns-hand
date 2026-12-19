@@ -1,0 +1,53 @@
+import * as T from 'three';
+import { loadFigure, disposeFigure } from './arenaFigures';
+
+// Render a pose once per form. A busy board should not keep eight WebGL contexts running.
+const poses = new Map<string, Promise<string>>();
+let renderer: T.WebGLRenderer | undefined;
+export function miniature(id:string, star:number) {
+  const key = id + '/' + star;
+  const cached = poses.get(key);
+  if (cached) return cached;
+  if (poses.size >= 24) poses.delete(poses.keys().next().value!);
+  const result = makePose(id, star).catch(error => {
+    poses.delete(key);
+    throw error;
+  });
+  poses.set(key, result);
+  return result;
+}
+
+async function makePose(id:string, star:number) {
+  if (!renderer) {
+    renderer = new T.WebGLRenderer({alpha:true, antialias:true});
+    renderer.setSize(320,360,false);
+  }
+  const scene = new T.Scene();
+  const gltf = await loadFigure(id,star);
+  const figure = gltf.scene;
+  const idle = gltf.animations.find(a=>a.name==='idle');
+  if (idle) {
+    const mixer = new T.AnimationMixer(figure);
+    mixer.clipAction(idle).play();
+    mixer.update(.36);
+  }
+  try {
+    figure.rotation.y=-.24;
+    scene.add(figure, new T.HemisphereLight(0xfffaff,0x928ba8,1.65));
+    const key=new T.DirectionalLight(0xffe2b7,2.35), rim=new T.DirectionalLight(0x78caff,3.5);
+    key.position.set(3,4,4);
+    rim.position.set(-3,2,-2);
+    scene.add(key,rim);
+    const bounds=new T.Box3().setFromObject(figure,true);
+    const center=bounds.getCenter(new T.Vector3()), size=bounds.getSize(new T.Vector3());
+    const h=Math.max(size.y,size.x*9/8)*.52;
+    if(!Number.isFinite(h) || h<=0 || renderer.getContext().isContextLost()) throw Error('No miniature');
+    const camera=new T.OrthographicCamera(-h*8/9,h*8/9,h,-h,.01,20*h);
+    camera.position.copy(center).add(new T.Vector3(0,h*.42,h*6));
+    camera.lookAt(center);
+    renderer.render(scene,camera);
+    return renderer.domElement.toDataURL();
+  } finally {
+    disposeFigure(figure);
+  }
+}

@@ -1,0 +1,106 @@
+.match .clash.impact {
+  animation:none; pointer-events:none; text-align:center; width:min(580px,95%);
+  background:radial-gradient(ellipse at top,#244752fa,transparent 80%),linear-gradient(110deg,#091c2c,#070f1efc);
+  border:1px solid #e4bc70; box-shadow:inset 0 0 0 4px #08141e,inset 0 0 0 5px #876940,0 12px 44px #000c;
+}
+.impact .clash-row { display:grid; grid-template-columns:1fr auto 1fr; gap:8px }
+.impact .fighter { min-width:0; gap:4px }
+.impact .fighter small,.impact .fighter em { font:600 13px var(--ui); letter-spacing:.1em; text-transform:uppercase }
+.impact .fighter span { font:500 17px var(--ui) }
+.impact .fighter img { width:100%; height:96px; object-fit:cover; object-position:center 34%; border-block:1px solid #d6ac66; mask-image:linear-gradient(90deg,transparent,#000 14% 86%,transparent) }
+.impact .fighter.fallen img { filter:grayscale(1) brightness(.65) }
+.impact .fighter.fallen b { text-decoration:none }
+.impact .vs { align-self:center; color:#ffdc95 }
+.impact .vs svg { width:32px; height:32px }
+.impact .block-outcome { margin:0 0 8px; justify-content:center }
+.match .forecast .safe-block { color:#95f2d7 }
+.match .banner.shard-event { color:#ffe4a4 }
+.shard-spray { position:absolute; left:50%; top:50%; pointer-events:none }
+.shard-spray i { position:absolute; width:12px; height:22px; background:linear-gradient(105deg,#fff5bf,#e3a347 47%,#fff3b0 49%,#a56622); clip-path:polygon(48% 0,100% 64%,34% 100%,0 42%); opacity:0 }
+.opening-deal .rival-face { width:76px; height:76px; object-fit:cover; object-position:center 35%; border-radius:50%; border:2px solid #f3cb7c; box-shadow:0 0 18px #e9b04b55 }
+@media (prefers-reduced-motion:no-preference) {
+  html:not(.reduce-motion) .impact[data-motion=true] .fighter { animation:intercept .46s ease-out }
+  html:not(.reduce-motion) .impact[data-motion=true] .fighter:last-child { --dir:-1 }
+  html:not(.reduce-motion) .impact[data-motion=true] .vs { animation:contact .55s ease-out }
+  html:not(.reduce-motion) .shard-spray i { animation:fragment .75s ease-out }
+  html:not(.reduce-motion) .opening-deal .rival-face { animation:contact .7s ease-out }
+}
+@keyframes intercept { from { transform:translateX(calc(-9% * var(--dir,1))); opacity:.3 } 45% { transform:translateX(calc(6% * var(--dir,1))) } }
+@keyframes contact { 0%,30% { opacity:0; transform:scale(.55) } 60% { filter:drop-shadow(0 0 12px #ffbe50); transform:scale(1.15) } }
+@keyframes fragment { 0% { opacity:0; transform:rotate(var(--angle)) translateY(-10px) } 22% { opacity:1 } 100% { opacity:0; transform:rotate(var(--angle)) translateY(-135px) rotate(135deg) } }
+@media (max-width:940px),(max-width:1100px) and (max-height:550px),(orientation:portrait) and (max-width:1200px) {
+  .match .impact .fighter img { height:clamp(36px,8vh,65px) }
+  .match .impact .fighter small { font-size:11px; letter-spacing:.03em }
+  .match .impact .fighter span { font-size:13px }
+  .match .opening-deal .rival-face { width:44px; height:44px }
+  .stage .match .spotlight.compact { inset:6px auto auto 50%; zoom:1; animation:none; transform:translateX(-50%); width:max-content; max-width:95% }
+  .match .spotlight.compact .sp-label { font-size:15px }
+  .match .spotlight.compact > :not(.sp-label) { display:none }
+}
+.match .arena-bg::before { content:""; position:absolute; inset:0; pointer-events:none; background:radial-gradient(ellipse at 25% 46%,#ffc26444,transparent 44%),radial-gradient(ellipse at 80% 50%,#45e6de35,transparent 50%) }
+@media (prefers-reduced-motion:no-preference) {
+  html:not(.reduce-motion) .match .arena-bg::before { animation:arena-light 8s alternate infinite ease-in-out }
+  html:not(.reduce-motion) .results .victory h1 { animation:contact .7s ease-out }
+}
+@keyframes arena-light { from { opacity:.18 } to { opacity:.95 } }
+@media (max-width:540px) {
+  .stage .sound-level { grid-template-columns:96px minmax(0,1fr) 42px; gap:6px; font-size:15px }
+  .stage .sound-level input { width:100%; min-width:0 }
+}
+.match .handcard.playable:not([data-teach]) .cardface { box-shadow:0 0 0 3px #85f6dc,0 0 20px #3dfad970 }
+
+/* Attach the effect to the zone so the printed face and live shields stay clear. */
+.field-bonus {
+  position:absolute; left:50%; top:0; transform:translate(-50%,-25%); z-index:3;
+  display:flex; gap:7px; align-items:center; justify-content:center; pointer-events:none;
+  padding:2px 7px; border:1px solid #a8e9c8; border-radius:4px; white-space:nowrap;
+  background:linear-gradient(#103e42,#06242d); color:#acffe0; font:700 15px var(--ui);
+  box-shadow:0 2px 8px #000c,0 0 12px #60fbcb55
+}
+.field-bonus .penalty { color:#ffb295 }
+.match .log li[data-boost] { background:linear-gradient(90deg,#143c42,#0a223433); color:#baf7db; border-left:2px solid #6bdcc1; padding-block:4px }
+.match .slot[data-striking] { --strike-distance:-18%; z-index:4 }
+.match .rival .slot[data-striking] { --strike-distance:18% }
+@media (prefers-reduced-motion:no-preference) {
+  html:not(.reduce-motion) .match:not([data-effects=off]) .slot[data-striking] { animation:advance-strike .46s ease-out }
+  html:not(.reduce-motion) .match:not([data-effects=off]) .field-bonus { animation:rally-glow .96s ease-out }
+  html:not(.reduce-motion) .match:not([data-effects=off]) .slot:has(.field-bonus) .tk-live.up { animation:power-shield .75s ease-out }
+}
+@keyframes advance-strike {
+  0% { translate:0 0 }
+  20% { translate:0 calc(var(--strike-distance) * -.24) }
+  45% { translate:0 var(--strike-distance); box-shadow:0 0 24px #ffcc6eab; border-color:#ffda8c }
+  100% { translate:0 0 }
+}
+@keyframes rally-glow {
+  0% { opacity:.3; translate:0 14px }
+  32% { translate:0 -4px; box-shadow:0 0 26px #7dfbd2,0 0 5px #fff; border-color:#fff6ac }
+}
+@keyframes power-shield { 40% { scale:1.24; box-shadow:0 0 22px #92ffcc } }
+@media (max-width:940px),(max-width:1100px) and (max-height:550px),(orientation:portrait) and (max-width:1200px) {
+  .field-bonus { flex-direction:column; gap:0; font-size:11px; padding:1px 3px; line-height:1.08; transform:translate(-50%,-10%) }
+}
+.match .impact .vs .impact-marks {
+  position:absolute; left:50%; top:50%; translate:-50% -50%; width:clamp(125px,24vw,340px); height:auto;
+  stroke:currentColor; fill:currentColor; fill-opacity:.32; stroke-width:3; opacity:0; pointer-events:none;
+}
+@media (prefers-reduced-motion:no-preference) {
+  html:not(.reduce-motion) .impact .vs .impact-marks { animation:impact-emblem .68s ease-out both }
+  html:not(.reduce-motion) .impact[data-motion=true] .fighter.fallen img { animation:impact-fall .7s ease-out both }
+  html:not(.reduce-motion) .impact[data-motion=true][data-guard=broken] .fighter:last-child { animation:guard-crack .56s ease-out }
+}
+@keyframes impact-emblem {
+  0%,22% { opacity:0; transform:scale(.14) rotate(-18deg) }
+  36% { opacity:.96 }
+  100% { opacity:0; transform:scale(1) rotate(12deg) }
+}
+@keyframes impact-fall {
+  0%,30% { filter:none }
+  43% { filter:brightness(1.6) sepia(.5) }
+  100% { filter:grayscale(1) brightness(.65) }
+}
+@keyframes guard-crack {
+  0% { transform:translateX(8%) }
+  34% { transform:translateX(-6%) }
+  56% { transform:translateX(7%) rotate(2deg) }
+}

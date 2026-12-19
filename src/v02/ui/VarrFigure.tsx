@@ -1,0 +1,91 @@
+import React, { useEffect, useRef, useState } from 'react';
+import {setSetting,useSettings} from '../settings';
+import type {Maneuver} from './varrCombat';
+import './varrFigure.css';
+
+export function VarrFigure({action, large=false, close=false, take=0, facing=.42}:{
+  action:Maneuver; large?:boolean; close?:boolean; take?:number; facing?:number;
+}) {
+  const resolution=large ? Math.min(760,Math.ceil(innerWidth*1.2)) : 192;
+  const ref=useRef<HTMLCanvasElement>(null);
+  const angle=useRef(facing);
+  const still=useSettings().reduceMotion || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const [status,setStatus]=useState('loading');
+  useEffect(()=>{
+    let running=true, frame=0;
+    let release:(()=>void)|undefined;
+    const canvas=ref.current!;
+    let dragging:number|undefined;
+    let dirty=true;
+    const down=(e:PointerEvent)=>{canvas.setPointerCapture(e.pointerId); dragging=e.clientX;};
+    const move=(e:PointerEvent)=>{
+      if(dragging===undefined || !canvas.hasPointerCapture(e.pointerId))return;
+      angle.current+=(e.clientX-dragging)*6/canvas.getBoundingClientRect().width;
+      dragging=e.clientX;
+      dirty=true;
+    };
+    if(large){
+      canvas.addEventListener('pointerdown',down);
+      canvas.addEventListener('pointermove',move);
+    }
+    import('./varrCombat').then(({enlist})=>{
+      if(!running)return;
+      const {paint,leave}=enlist();
+      release=leave;
+      let elapsed=0,last=0;
+      const tick=(now:number)=>{
+        if(!running)return;
+        const moving=!still && action!=='Ready' && elapsed<1.6;
+        if(!document.hidden && (dirty || (moving && now-last>32))){
+          if(last) elapsed+=Math.min(.26,(now-last)/1000);
+          const t=still ? (action==='Attack' ? .57 : .63) : action==='Ready' ? elapsed : Math.min(1.6,elapsed);
+          try {
+            paint(canvas,action,t,angle.current,close);
+          } catch { setStatus('fallback'); return; }
+          if(!last)setStatus('ready');
+          last=now;
+          dirty=false;
+        }
+        if(large || moving)frame=requestAnimationFrame(tick);
+      };
+      frame=requestAnimationFrame(tick);
+    }).catch(()=>{if(running)setStatus('fallback');});
+    return ()=>{
+      running=false;
+      cancelAnimationFrame(frame);
+      canvas.removeEventListener('pointerdown',down);
+      canvas.removeEventListener('pointermove',move);
+      release?.();
+    };
+  },[action,close,large,still,take]);
+  return <span className="varr-live" data-status={status} data-action={action} data-close={close||undefined}>
+    {status!=='ready' && <img alt="" src={import.meta.env.BASE_URL+'v02/summons/varr/varr.webp'}/>}
+    <canvas aria-hidden="true" ref={ref} width={resolution} height={resolution}/>
+    {large && status!=='ready' && <small>{status==='fallback'?'3D unavailable · Artwork':'Preparing 3D…'}</small>}
+  </span>;
+}
+
+export function VarrPractice({onExit}:{onExit:()=>void}){
+  const {miniatures}=useSettings();
+  const [action,setAction]=useState<Maneuver>('Ready');
+  const [take,setTake]=useState(0);
+  const [close,setClose]=useState(false);
+  return <div className="varr-practice">
+    <header>General Varr</header>
+    <div className="varr-stage">
+      <VarrFigure large action={action} take={take} close={close}/>
+    </div>
+    <small>Drag to rotate</small>
+    <nav aria-label="General Varr moves">
+      {(['Ready','Move','Attack','Defend'] as const).map(a=>
+        <button key={a} className="btn" aria-pressed={a===action} onClick={()=>{
+          setClose(false); setAction(a); setTake(n=>n+1);
+        }}>{a}</button>)}
+    </nav>
+    <nav>
+      <button className="btn" onClick={()=>setClose(!close)}>{close?'Full view':'Close-up'}</button>
+      <button className="btn" aria-pressed={miniatures} onClick={()=>setSetting('miniatures',!miniatures)}>Miniatures {miniatures?'on':'off'}</button>
+      <button className="btn" onClick={onExit}>Back</button>
+    </nav>
+  </div>;
+}
