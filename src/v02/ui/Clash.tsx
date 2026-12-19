@@ -15,7 +15,7 @@ export function clashView(report: ClashReport, before: GameState, mine: boolean)
     const unit = before.players[owner].field.find(c => champName(c) === label);
     if (!unit) return;
     const card = top(unit);
-    return { uid:unit.uid, model:inCourt(card.canonId)?card.canonId:undefined, src: portraitImage(card.id) ?? artUrl(card.canonId, card.star), design: signature(card.canonId, card.set === 2) };
+    return { uid:unit.uid, star:card.star, model:inCourt(card.canonId)?card.canonId:undefined, src: portraitImage(card.id) ?? artUrl(card.canonId, card.star), design: signature(card.canonId, card.set === 2) };
   };
   return { ...report, mine, left: face(report.attacker, mine ? 0 : 1), right: face(report.defender, mine ? 1 : 0) };
 }
@@ -29,7 +29,7 @@ export function Clash({ result: r, animate }: { result: ReturnType<typeof clashV
     return <div className={'fighter' + (fallen ? ' fallen' : '')}>
       <small>{mine ? 'You' : 'Rival'} · {attacks ? 'Attacker' : r.blocked ? 'Blocker' : 'Defender'}</small>
       {animate && face?.model ? <div className="varr-stage">
-        <VarrFigure id={face.model} action={attacks?'Attack':'Defend'} facing={attacks ? .72 : -.72}/>
+        <VarrFigure id={face.model} star={face.star} action={attacks?'Attack':'Defend'} facing={attacks ? .72 : -.72}/>
       </div> : face?.src && <img alt="" src={face.src}/>}
       <b>{attacks ? r.attacker : r.defender}</b>
       <span>{attacks ? r.attackerMight : r.defenderMight} Might · {attacks ? r.attackerGuard : r.defenderGuard} Guard</span>

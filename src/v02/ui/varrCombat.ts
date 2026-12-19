@@ -1,3 +1,5 @@
+import {arenaCourt} from './arenaCombat';
+import {hasSculpt} from './courtRoster';
 import {companion} from './companions';
 import type {CourtId} from './courtRoster';
 import * as T from 'three';
@@ -169,21 +171,50 @@ function texture(name:string){
   }
   return current;
 }
-export async function enlist(id:CourtId='varr'){
-  const [map,detail]=await Promise.all(id==='varr' ?
-    [texture('varr/regalia'),texture('varr/mantle')] : [texture('companions'),texture('faces')]);
+// Share in-flight requests, but bound the number of unused Arena models on phones.
+type ArenaCourt = Awaited<ReturnType<typeof arenaCourt>>;
+const guests=new Map<string,{load:Promise<ArenaCourt>;refs:number}>();
+function trimGuests(limit:number){
+  for(const [key,entry] of guests){
+    if(guests.size<=limit)break;
+    if(entry.refs)continue;
+    guests.delete(key);
+    void entry.load.then(c=>c.dispose(),()=>{});
+  }
+}
+export async function enlist(id:string,star:number){
   window.clearTimeout(release);
-  shared??=new T.WebGLRenderer({alpha:true,antialias:false});
-  const active=courts.get(id) ?? createCourt(shared,id,map,detail);
-  courts.set(id,active);
+  const renderer=shared??=new T.WebGLRenderer({alpha:true,antialias:false});
   users++;
-  return {paint:active.paint,leave(){
+  let guest:ReturnType<typeof guests.get>;
+  function leave(){
+    if(guest)guest.refs--;
+    trimGuests(4);
     if(--users===0) release=window.setTimeout(()=>{
       courts.forEach(court=>court.dispose());
       courts.clear();
+      trimGuests(0);
       shared?.dispose();
       shared?.forceContextLoss();
       shared=undefined;
     },8000);
-  }};
+  }
+  try {
+    if(hasSculpt(id)){
+      const [map,detail]=await Promise.all(id==='varr' ?
+        [texture('varr/regalia'),texture('varr/mantle')] : [texture('companions'),texture('faces')]);
+      const active=courts.get(id) ?? createCourt(renderer,id,map,detail);
+      courts.set(id,active);
+      return {paint:active.paint,leave};
+    }
+    const key=id+'/'+star;
+    guest=guests.get(key);
+    if(!guest){
+      guest={load:arenaCourt(id,star).catch(error=>{guests.delete(key);throw error;}),refs:0};
+      guests.set(key,guest);
+    }
+    guest.refs++;
+    const active=await guest.load;
+    return {paint:(...args:Parameters<ReturnType<typeof createCourt>['paint']>)=>active.paint(renderer,...args),leave};
+  } catch(error){leave();throw error;}
 }

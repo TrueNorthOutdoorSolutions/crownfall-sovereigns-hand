@@ -1,4 +1,4 @@
-import {inCourt} from './courtRoster';
+import {inCourt,hasSculpt} from './courtRoster';
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { sound } from './effects';
@@ -39,11 +39,11 @@ function SummonFigure({preview,id}:{preview:boolean; id:string}) {
 
 export function Deployment({ id, ms, preview=false, models=false, close=false }: { close?: boolean; id: string; ms: number; preview?: boolean; models?: boolean }) {
   const c = champion(id);
-  if (inCourt(c.canonId)) {
+  if (hasSculpt(c.canonId) || ((preview || models) && inCourt(c.canonId))) {
     return <div className="deployment varr-court">
       <div className="varr-stage" data-close={close || undefined}>
-        {preview ? <EntranceArt id={c.canonId} close={close}/> :
-          <VarrFigure id={c.canonId} action="Move" large close={close}/>}
+        {preview ? <EntranceArt id={c.canonId} star={c.star} close={close}/> :
+          <VarrFigure id={c.canonId} star={c.star} action="Move" large close={close}/>}
       </div>
       {!preview && <div className="varr-reveal"><CardFace id={id} size="lg"/></div>}
     </div>;
@@ -87,7 +87,7 @@ export function EntrancePreview({ id }: { id: string }) {
     <button type="button" className="aw-play" onClick={play}>Watch entrance</button>
     {take > 0 && createPortal(<dialog ref={dialog} className="deploy-preview" data-portrait={close || undefined} aria-label={champion(id).name + ' entrance'}
       data-varr={hasPractice || undefined} onClose={() => { setTake(0); setRotate(false); }}>
-      {rotate && hasPractice ? <VarrPractice initial={key} onExit={()=>setRotate(false)}/> : <>
+      {rotate && hasPractice ? <VarrPractice initial={key} initialStar={champion(id).star} onExit={()=>setRotate(false)}/> : <>
       <Deployment key={take} id={id} ms={1150} preview close={close}/>
       <div>
 

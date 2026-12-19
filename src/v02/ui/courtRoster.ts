@@ -1,5 +1,14 @@
-export const roster = ['varr','rowan','solara'] as const;
-export type CourtId = typeof roster[number];
-export function inCourt(id:string):id is CourtId {
-  return roster.some(key=>key===id);
+import {ALL_LINES,champion} from '../content/cards';
+
+const sculpted = ['varr','rowan','solara'] as const;
+export type CourtId = typeof sculpted[number];
+export function hasSculpt(id:string):id is CourtId {
+  return sculpted.some(key=>key===id);
+}
+export const roster = ALL_LINES.filter(line=>!line.set || line.set===1)
+  .filter(line=>!line.family || line.family==='champion')
+  .map(line=>line.canonId)
+  .sort((a,b)=>champion(a).name.localeCompare(champion(b).name));
+export function inCourt(id:string) {
+  return roster.includes(id);
 }
