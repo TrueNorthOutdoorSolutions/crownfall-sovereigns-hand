@@ -17,8 +17,10 @@ export function EntranceArt({id,star=1,close=false}:{id:string; star?:number;clo
   </span>;
 }
 
-export function VarrFigure({id,star=1,action, large=false, close=false, take=0, facing=.42, spin=false}:{
-  id:string; star?:number; action:Maneuver; large?:boolean; close?:boolean; take?:number; facing?:number; spin?:boolean;
+const clampZoom=(z:number)=>Math.min(2.35,Math.max(.8,z));
+
+export function VarrFigure({id,star=1,action, large=false, close=false, take=0, facing=.42, spin=false, setZoom}:{
+  id:string; star?:number; action:Maneuver; large?:boolean; close?:boolean; take?:number; facing?:number; spin?:boolean; setZoom?:React.Dispatch<React.SetStateAction<number>>;
 }) {
   const resolution=large ? Math.min(1400,Math.ceil(innerWidth*1.75)) : 192;
   const ref=useRef<HTMLCanvasElement>(null);
@@ -29,16 +31,30 @@ export function VarrFigure({id,star=1,action, large=false, close=false, take=0, 
     let running=true, frame=0;
     let release:(()=>void)|undefined;
     const canvas=ref.current!;
-    let dragging:number|undefined;
+    const pointers=new Map<number,{x:number;y:number}>();
     let dirty=true;
-    const down=(e:PointerEvent)=>{canvas.setPointerCapture(e.pointerId); dragging=e.clientX;};
-    const move=(e:PointerEvent)=>{
-      if(dragging===undefined || !canvas.hasPointerCapture(e.pointerId))return;
-      angle.current+=(e.clientX-dragging)*6/canvas.getBoundingClientRect().width;
-      dragging=e.clientX;
-      dirty=true;
+    const down=(e:PointerEvent)=>{
+      if(pointers.size>=2)return;
+      canvas.setPointerCapture(e.pointerId);
+      pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
     };
-    const releaseDrag=()=>{dragging=undefined;};
+    const move=(e:PointerEvent)=>{
+      const point=pointers.get(e.pointerId);
+      if(!point)return;
+      const [a,b]=pointers.values();
+      if(b){
+        const other=point===a?b:a;
+        const before=Math.hypot(point.x-other.x,point.y-other.y);
+        const after=Math.hypot(e.clientX-other.x,e.clientY-other.y);
+        if(before>4 && after>4)setZoom?.(z=>clampZoom(z*after/before));
+      }else{
+        angle.current+=(e.clientX-point.x)*6/canvas.getBoundingClientRect().width;
+        dirty=true;
+      }
+      point.x=e.clientX;
+      point.y=e.clientY;
+    };
+    const releaseDrag=(e:PointerEvent)=>{pointers.delete(e.pointerId);};
     if(large){
       canvas.addEventListener('lostpointercapture',releaseDrag);
       canvas.addEventListener('pointerdown',down);
@@ -57,7 +73,7 @@ export function VarrFigure({id,star=1,action, large=false, close=false, take=0, 
           if(last){
             const dt=Math.min(.26,(now-last)/1000);
             elapsed+=dt;
-            if(spin && !still && dragging===undefined)angle.current+=dt*.74;
+            if(spin && !still && !pointers.size)angle.current+=dt*.74;
           }
           const t=still ? (action==='Attack' ? .57 : .63) : action==='Ready' ? elapsed : Math.min(1.6,elapsed);
           try {
@@ -79,7 +95,7 @@ export function VarrFigure({id,star=1,action, large=false, close=false, take=0, 
       canvas.removeEventListener('pointermove',move);
       release?.();
     };
-  },[id,star,action,close,large,still,take,spin]);
+  },[id,star,action,close,large,still,take,spin,setZoom]);
   return <span className="varr-live" data-champion={id} data-star={star} data-status={status} data-action={action} data-close={close||undefined}>
     {status!=='ready' && <EntranceArt id={id} star={star} close={close}/>}
     <canvas aria-hidden="true" ref={ref} width={resolution} height={resolution}/>
@@ -142,12 +158,13 @@ export function VarrPractice({initial='varr',initialStar=1,startArt=false,startB
     </section>
     <div className="hall-platform" data-focus={close||undefined}>
       <div className="varr-stage" data-art={art||undefined} onWheel={e=>{
-        if(!art)setZoom(z=>Math.min(2.35,Math.max(.8,z-e.deltaY*.001)));
+        if(!art)setZoom(z=>clampZoom(z-e.deltaY*.001));
       }} style={{'--zoom':zoom} as React.CSSProperties}>
-        {art ? <EntranceArt key={form} id={id} close={close}/> :
-          <VarrFigure key={form+rear} id={id} star={star} large action={action} take={take} close={close}
+        {art ? <EntranceArt key={form} id={id} star={star} close={close}/> :
+          <VarrFigure key={form+rear} id={id} star={star} large setZoom={setZoom} action={action} take={take} close={close}
             facing={rear?Math.PI:id==='varr'?-.127:.34} spin={spin && motion}/>}
       </div>
+      {zoom!==1 && <button className="hall-reset" onClick={()=>setZoom(1)}>Reset zoom</button>}
     </div>
     <nav className="hall-views" aria-label="View">
       <button onClick={()=>{setSpin(false);setZoom(1);setArt(!art);}}>{art?'3D model':'Artwork'}</button>
@@ -159,7 +176,7 @@ export function VarrPractice({initial='varr',initialStar=1,startArt=false,startB
     <footer>
       <nav className="hall-cycle" aria-label="Choose champion">
         <button aria-label="Previous champion" onClick={()=>choose(roster[(index+roster.length-1)%roster.length])}>‹</button>
-        <span>{art?'Opening artwork':'Drag to turn · Scroll to zoom'}</span>
+        <span>{art?'Opening artwork':matchMedia('(pointer: coarse)').matches?'Drag to turn · Pinch to zoom':'Drag to turn · Scroll to zoom'}</span>
         <button aria-label="Next champion" onClick={()=>choose(roster[(index+1)%roster.length])}>›</button>
       </nav>
       <nav className="hall-actions" aria-label={card.name+" moves"}>

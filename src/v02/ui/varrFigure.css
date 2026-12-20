@@ -78,6 +78,7 @@
 .champion-hall .varr-stage::before { background:radial-gradient(ellipse 29% 3.2% at 50% 89%,#030714,transparent) }
 .champion-hall .varr-stage::after { display:none }
 .champion-hall .varr-live { pointer-events:auto; transform:scale(var(--zoom)) }
+.hall-platform:not([data-focus]) .varr-live[data-status=ready] { transform-origin:50% 10% }
 .champion-hall canvas { touch-action:none; cursor:grab }
 .champion-hall canvas:active { cursor:grabbing }
 .hall-platform[data-focus] .varr-stage,.hall-platform .court-portrait {
@@ -134,4 +135,15 @@
 }
 @media (max-width:440px) {
   .hall-views button { padding-inline:4px; font-size:clamp(10px,3.1vw,14px) }
+}
+.champion-hall .hall-reset {
+  position:absolute; left:50%; bottom:12%; transform:translateX(-50%);
+  border:1px solid #d2ad708c; background:#081424ed; padding:9px 16px;
+  font-size:14px; white-space:nowrap;
+}
+@media (pointer:coarse) and (orientation:portrait) {
+  .hall-ranks button,.hall-views button,.hall-actions button { min-height:40px }
+  .hall-cycle button { width:11vw; min-height:44px; padding:0 }
+  .hall-views button { flex:1 0 auto; text-align:center }
+  .hall-views { bottom:max(10%,58px) }
 }
