@@ -14,9 +14,9 @@ const smooth = T.MathUtils.smoothstep;
 
 // One offscreen renderer shared by all rigs. Board pieces and the clash panel can
 // sample different points in the action without competing for WebGL contexts.
-function createCourt(renderer:T.WebGLRenderer,id:CourtId,map:T.Texture,detail:T.Texture,star:number) {
+function createCourt(renderer:T.WebGLRenderer,id:CourtId,map:T.Texture,detail:T.Texture,star:number,insignia:T.Texture) {
   const scene = new T.Scene();
-  const rig=id==='varr'?varrModel(map,detail,star):undefined;
+  const rig=id==='varr'?varrModel(map,detail,insignia,star):undefined;
   const guest=id==='seren'?starKeeper(star,map):id==='elara'?fieldSurgeon(star,map):swordsman(id)?swordKnight(id,star,map,detail):id!=='varr'?companion(id,map,detail):undefined;
   const root=rig?.root ?? guest!.root;
   const camera = new T.OrthographicCamera(-3,3,3,-3,.1,40);
@@ -86,8 +86,8 @@ function createCourt(renderer:T.WebGLRenderer,id:CourtId,map:T.Texture,detail:T.
     root.position.set(travel*Math.sin(angle),0,travel*Math.cos(angle));
     body.rotation.set(.22*cut+.19*brace-.12*wind-.13*recoil+.09*stride,
       .06+.61*cut-.83*wind-.38*brace+.23*stride,.07*wind-.09*cut+.045*recoil);
-    body.position.set(.115*cut+sway,2.21+breath-.22*cut-.19*brace-.08*stride-.06*wind,0);
-    head.rotation.set(-body.rotation.x-.105+.14*brace+.07*recoil,.22-body.rotation.y*.79,.06*wind);
+    body.position.set(.115*cut+sway,2.338+breath-.22*cut-.19*brace-.08*stride-.06*wind,0);
+    head.rotation.set(-body.rotation.x-.149+.14*brace+.07*recoil,.392-body.rotation.y*.79,.06*wind);
     mane.rotation.set(.068*cut-.061*follow-.065*recoil,.08*wind-.1*cut+.13*follow,.053*stride);
     cloak.rotation.set(.07+breath+.18*front+.12*rear+.19*cut+.146*follow+.1*brace,
       .2*wind-.33*cut+.18*follow,.04+.13*stride-.062*brace);
@@ -99,15 +99,15 @@ function createCourt(renderer:T.WebGLRenderer,id:CourtId,map:T.Texture,detail:T.
     sword.rotation.set(.31-.36*wind+.1*cut-.1*brace+.26*follow,0,.09-.52*wind+.42*cut+1.24*brace);
     // Aim the shield in body space, independent of the elbow bend.
     const rest=1-Math.max(wind,cut,brace,Math.abs(stride));
-    arm.rotation.z-=.193*rest;
-    elbows[0].rotation.x-=.781*rest;
-    guard.rotation.z+=.344*rest;
-    elbows[1].rotation.x-=.927*rest;
+    arm.rotation.z-=.356*rest;
+    elbows[0].rotation.x-=.932*rest;
+    guard.rotation.z+=.437*rest;
+    elbows[1].rotation.x-=1.067*rest;
     shield.quaternion.copy(guard.quaternion).multiply(elbows[1].quaternion).invert()
-      .multiply(new T.Quaternion().setFromEuler(new T.Euler(-.053+.12*recoil,1.006-.771*brace+.277*cut,-.064)));
+      .multiply(new T.Quaternion().setFromEuler(new T.Euler(-.053+.12*recoil,.796-.539*brace+.277*cut,-.064)));
     // Keep the broad face of the blade visible above the gauntlet.
-    const hilt=new T.Vector3(.617,-.371,-.796).normalize();
-    const across=new T.Vector3(hilt.y,-hilt.x,0).normalize();
+    const hilt=new T.Vector3(.706,-.398,-.652).normalize();
+    const across=new T.Vector3(hilt.y,-hilt.x,0).normalize().applyAxisAngle(hilt,-.21);
     const ready=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(
       across,hilt,new T.Vector3().crossVectors(across,hilt)));
     ready.premultiply(arm.quaternion.clone().multiply(elbows[0].quaternion).invert());
@@ -125,15 +125,15 @@ function createCourt(renderer:T.WebGLRenderer,id:CourtId,map:T.Texture,detail:T.
       shadow.scale.set(.294+lift,.504+lift,1);
       shadow.material.opacity=.52-lift*2;
       const dy=body.position.y-lift-.2, dz=-leg.position.z;
-      const bend=Math.acos(Math.min(1,Math.hypot(dy,dz)/2.09));
+      const bend=Math.acos(Math.min(1,Math.hypot(dy,dz)/2.22));
       const shin=Math.atan2(dz,dy)+bend;
       const pivot=shins[i];
       pivot.position.copy(leg.position);
       pivot.position.y+=.2;
       pivot.rotation.x=shin;
-      pivot.scale.y=1.045/.88;
+      pivot.scale.y=1.11/.88;
       const thigh=thighs[i];
-      thigh.position.set(leg.position.x,pivot.position.y+1.045*Math.cos(shin),leg.position.z+1.045*Math.sin(shin));
+      thigh.position.set(leg.position.x,pivot.position.y+1.11*Math.cos(shin),leg.position.z+1.11*Math.sin(shin));
       axis.set(side*.4+body.position.x,body.position.y,0).sub(thigh.position);
       thigh.scale.y=axis.length();
       thigh.quaternion.setFromUnitVectors(up,axis.normalize());
@@ -149,7 +149,7 @@ function createCourt(renderer:T.WebGLRenderer,id:CourtId,map:T.Texture,detail:T.
     const radius=close?(rig?1.01:.897):3.04+.51*pull;
     camera.top=camera.right=radius;
     camera.bottom=camera.left=-radius;
-    const y=close?(rig?4.24:4.163):(rig?2.43:2.09)+.32*pull;
+    const y=close?(rig?4.423:4.163):(rig?2.51:2.09)+.32*pull;
     camera.position.set(0,y+(close ? -.09 : rig ? .44 : 2.14),13);
     camera.lookAt(0,y,0);
     camera.updateProjectionMatrix();
@@ -225,12 +225,12 @@ export async function enlist(id:string,star:number){
   }
   try {
     if(hasSculpt(id)){
-      const [map,detail=map]=await Promise.all(id==='elara'||id==='seren' ?
+      const [map,detail=map,insignia=map]=await Promise.all(id==='elara'||id==='seren' ?
         [texture(id+'-atlas')] : swordsman(id) ?
         [texture('kingdom-mail'),texture('kingdom-faces')] : id==='varr' ?
-        [texture('varr/regalia'),texture('varr/mantle')] : [texture('companions'),texture('faces')]);
+        [texture('varr/regalia'),texture('varr/mantle'),texture('varr/heraldry')] : [texture('companions'),texture('faces')]);
       const key=rankedSculpt(id)?id+star:id;
-      const active=courts.get(key) ?? createCourt(renderer,id,map,detail,star);
+      const active=courts.get(key) ?? createCourt(renderer,id,map,detail,star,insignia);
       courts.set(key,active);
       return {paint:active.paint,leave};
     }

@@ -10,22 +10,14 @@ export function regalia(map:T.Texture,id:CourtId='varr') {
     if(general || medic || seren) uv(g,i,1,u,v);
     else uv(g,i,faceTile+2,u,v);
   }
-  const silk=new T.MeshStandardMaterial({map,side:T.DoubleSide,roughness:.89});
-  const plate=new T.MeshStandardMaterial({map,roughness:.4,metalness:.35,side:T.DoubleSide});
   const locks=new T.MeshStandardMaterial({map,roughness:.61,side:T.DoubleSide});
   const skin=new T.MeshStandardMaterial({
     map,roughness:.84,vertexColors:true,emissiveMap:map,emissive:0xffe1cf,
-    emissiveIntensity:dawn ? .29 : general ? .085 : .177
+    emissiveIntensity:dawn ? .29 : general ? .047 : .177
   });
   function uv(g:T.BufferGeometry,i:number,tile:number,u:number,v:number) {
     const inset=(t:number)=>.009+.482*T.MathUtils.clamp(t,0,1);
     g.attributes.uv.setXY(i,.5*(tile%2)+inset(u),1-.5*Math.floor(tile/2)-inset(v));
-  }
-
-  function embroider(g:T.BufferGeometry){
-    const tex=g.attributes.uv;
-    for(let i=0;i<tex.count;i++)uv(g,i,3,tex.getX(i),1-tex.getY(i));
-    return new T.Mesh(g,silk);
   }
 
   // Parametric sections from scalp to chin, with independent jaw width,
@@ -70,8 +62,8 @@ export function regalia(map:T.Texture,id:CourtId='varr') {
     ] : [
       [0,.14,.19,-.22],[.09,.31,.344,-.38],[.23,.366,.392,-.406],
       [.38,.367,.381,-.389],[.48,.369,.39,-.361],[.61,.36,.385,-.31],
-      [.72,.343,.408,-.255],[.8,.344,.413,-.19],[.9,.301,.425,-.082],
-      [.956,.219,.408,.062],[1,.127,.361,.237]
+      [.72,.343,.408,-.255],[.8,.344,.413,-.19],[.9,.322,.433,-.082],
+      [.956,.249,.424,.062],[1,.127,.361,.237]
     ];
     for(let i=0;i<pos.count;i++){
       const a=pos.getX(i)*Math.PI*2, v=.5-pos.getY(i);
@@ -86,7 +78,7 @@ export function regalia(map:T.Texture,id:CourtId='varr') {
         .012*feature(.178,.297,.145,.05)-.019*feature(.178,.389,.106,.053)+.018*feature(.18,.393,.068,.027)
         : .032*feature(.164,.34,.12,.046)-.017*feature(.165,.397,.097,.049);
       const cheeks=dawn || seren ? .036*feature(.195,.535,.134,.103)
-        : general ? .044*feature(.225,.49,.109,.072) : .047*feature(.224,.48,.09,.079)-.018*feature(.246,.654,.078,.101);
+        : general ? .051*feature(.225,.49,.109,.072)-.019*feature(.245,.646,.074,.088) : .047*feature(.224,.48,.09,.079)-.018*feature(.246,.654,.078,.101);
       const nose=seren ? .032*feature(0,.494,.042,.095)+.05*feature(0,.593,.05,.038)+.017*feature(.049,.611,.028,.02)
         : medic ?
         .053*feature(0,.49,.045,.123)+.057*feature(0,.585,.061,.043)+.024*feature(.055,.605,.034,.031)
@@ -95,8 +87,8 @@ export function regalia(map:T.Texture,id:CourtId='varr') {
         : scout ? .077*feature(0,.487,.045,.158)+.059*feature(0,.589,.065,.044)+.033*feature(.058,.6,.031,.026)
         : dawn ?
         .042*feature(0,.516,.043,.103)+.058*feature(0,.602,.059,.049)+.024*feature(.058,.623,.032,.026)
-        : !general ? .085*feature(0,.472,.059,.149)+.067*feature(0,.582,.072,.052)+.037*feature(.062,.592,.035,.03)
-        : .074*feature(0,.468,.056,.133)+.056*feature(0,.545,.076,.068)
+        : !general ? .047*feature(0,.472,.059,.149)+.067*feature(0,.582,.072,.052)+.037*feature(.062,.592,.035,.03)
+        : .079*feature(0,.471,.054,.147)+.063*feature(0,.556,.071,.056)
         +.055*feature(.067,.579,.034,.029);
       const lips=medic || seren ? .019*feature(.03,.719,.109,.021)+.024*feature(0,.76,.121,.029) : queen ? .026*feature(.034,.708,.089,.022)+.031*feature(0,.749,.086,.023) : dawn ?
         .024*feature(.035,.716,.092,.021)+.029*feature(0,.766,.105,.024)-.011*feature(0,.817,.118,.025)
@@ -106,7 +98,7 @@ export function regalia(map:T.Texture,id:CourtId='varr') {
         +(general ? 0 : .037*T.MathUtils.smoothstep(v,.93,1));
       const beard=general ? T.MathUtils.smoothstep(v+.155*(x/.34)**2,.768,.853) : 0;
       const eye=feature(medic ? .178 : dawn ? .182 : .163,dawn ? .399 : general ? .396 : .372,.078,.032);
-      const tone=(1-.46*beard)*(1+(seren ? .32 : medic ? .53 : dawn ? .63 : 1.59)*eye);
+      const tone=(1-.39*beard)*(1+(seren ? .32 : medic ? .53 : dawn ? .63 : 1.59)*eye);
       colors.set([tone,tone,tone],3*i);
       pos.setXYZ(i,x,y,z);
       // Register pupils and nose to the painted face before wrapping at temples.
@@ -333,26 +325,5 @@ export function regalia(map:T.Texture,id:CourtId='varr') {
     return mane;
   }
 
-  function cuirass(body:T.Group) {
-    const chest=new T.PlaneGeometry(1,1,36,18);
-    const p=chest.attributes.position;
-    for(let i=0;i<p.count;i++){
-      const s=p.getX(i)*2,v=.5-p.getY(i);
-      const x=s*(.787-.206*v);
-      const y=1.32-.97*v+.19*Math.abs(s)*v;
-      const z=.636+.057*Math.sin(v*Math.PI)-.296*s*s-.112*v;
-      p.setXYZ(i,x,y,z);
-      uv(chest,i,2,.5+s*.493,v);
-    }
-    chest.computeVertexNormals();
-    body.add(new T.Mesh(chest,plate));
-    const sash=new T.PlaneGeometry(1,1,16,8);
-    for(let i=0;i<sash.attributes.position.count;i++){
-      const s=sash.attributes.position.getX(i)*2,v=.5-sash.attributes.position.getY(i);
-      sash.attributes.position.setXYZ(i,s*(.277+.027*v),.09-v*(1.02-.27*Math.abs(s)),.665-.02*s*s);
-    }
-    sash.computeVertexNormals();
-    body.add(embroider(sash));
-  }
-  return {portrait,cuirass,embroider};
+  return {portrait};
 }
