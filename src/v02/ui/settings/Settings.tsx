@@ -15,7 +15,7 @@ import { FoilCard } from '../collect/FoilCard';
 import { Wallet } from '../collect/Shop';
 import './settings.css';
 
-export function Settings({ onBack }: { onBack: () => void }) {
+export function Settings({ onBack, replay }: { onBack: () => void; replay: () => void }) {
   const s = useSettings();
   const profile = useProfile();
   const [msg, setMsg] = useState<string | null>(null);
@@ -41,6 +41,7 @@ export function Settings({ onBack }: { onBack: () => void }) {
               </Row>
             </Section>
             <Section title="Display & comfort">
+              <button className="btn" onClick={replay}>Replay intro</button>
               <Row label="Battlefield miniatures" help="Show champion figures in matches. Cards stay visible when a model is unavailable.">
                 <Switch on={s.miniatures} onChange={v => setSetting('miniatures', v)} label="Battlefield miniatures" />
               </Row>

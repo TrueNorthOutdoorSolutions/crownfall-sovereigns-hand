@@ -1,3 +1,4 @@
+import {Prologue,showPrologue} from './Prologue';
 import type { Destination } from './campaign/AfterBout';
 import { chapterOf } from '../campaign/side';
 import { canStartDuel } from './deckAccess';
@@ -84,15 +85,19 @@ const SETS: [number, string][] = [[1, 'Set 1 · The Shattered Crown'], [2, 'Set 
 const newSeed = () => (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0; // UI only: the engine itself never reads the clock
 
 export function App() {
-  return <Confirmations><Game /></Confirmations>;
+  const [intro,show]=useState(showPrologue);
+  const finish=React.useCallback(()=>show(false),[]);
+  if(intro)return <Prologue done={finish}/>;
+  return <Confirmations><Game replay={()=>show(true)}/></Confirmations>;
 }
 
-function Game() {
+function Game({replay}:{replay:()=>void}) {
   const ask = useConfirm();
   const [destination, navigate] = useState<Destination>();
   const [match, setMatch] = useState<(Ticket & { resume?: Resume }) | null>(null);
   const [saved, setSaved] = useState(loadMatch);
-  const [welcome, setWelcome] = useState(() => !STUDIO && !saved && offerTraining());
+  const [welcome, setWelcome] = useState(false);
+  const newPlayer = !STUDIO && !saved && offerTraining();
   const begin = (ticket: Ticket) => {
     if (!ticket.bout && !canStartDuel(ticket.decks[0])) return;
     const start = () => { setSaved(null); setMatch(ticket); };
@@ -172,7 +177,7 @@ function Game() {
   if (screen === 'campaign') return <Stage ribbons={false}><Campaign destination={destination} onBack={() => { navigate(undefined); setScreen('menu'); }} onStart={(b) => begin({ decks: [b.playerDeck, b.bout.crowning ? b.bout.crowning[b.difficulty].deck : b.bout.deck], seed: newSeed(), bout: b })} /></Stage>;
   if (screen === 'achievements') return <Stage><Achievements onBack={() => setScreen('menu')} /></Stage>;
   if (screen === 'challenges') return <Stage><Challenges onBack={() => setScreen('menu')} /></Stage>;
-  if (screen === 'settings') return <Stage><Settings onBack={() => { setSaved(loadMatch()); setScreen('menu'); }} /></Stage>;
+  if (screen === 'settings') return <Stage><Settings replay={replay} onBack={() => { setSaved(loadMatch()); setScreen('menu'); }} /></Stage>;
   if (screen === 'codex') return <Stage><Codex
     choose={deck => { setMine(deck); setRivalPick(0); setScreen('arena'); }}
     build={id => { setDraft(id); setScreen('decks'); }}
@@ -226,7 +231,7 @@ function Game() {
             {lastOpening && <button className="resume-packs" onClick={() => setOpening(lastOpening)}>
               <Sigil name="shop"/> Resume packs <span>{(reveal?.index ?? 0) + 1} / {lastOpening.length}</span>
             </button>}
-            <button className="court-link init-replay" onClick={() => setWelcome(true)}>Guided match <span>›</span></button>
+            <button className="court-link init-replay" onClick={() => setWelcome(true)}>{newPlayer ? 'Start guided match' : 'Guided match'} <span>›</span></button>
           </section>
           <aside className="court-cast" aria-label="Featured champions">
             <div key={featured} aria-live="polite"><b>{CARDS[face(featured)].name}</b></div>
