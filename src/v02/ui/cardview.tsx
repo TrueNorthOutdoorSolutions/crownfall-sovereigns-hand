@@ -169,7 +169,7 @@ export function ChampionToken({ s, c, selected, targetable, dim, onClick, onHove
         style={deckStyle(f)} onClick={onClick} onMouseEnter={() => onHover?.(true)} onMouseLeave={() => onHover?.(false)}
         aria-label={`${f.name} ${f.star} star, Might ${m}, Guard ${g}${c.relic ? `, holding ${CARDS[c.relic].name}` : ''}${c.exhausted ? ', sideways' : ''}${c.shield ? ', shielded' : ''}`}>
         {figure ? <>
-          {figure==='court' && inCourt(f.canonId) ? <VarrFigure key={f.id} id={f.canonId} star={f.star} action={motion ?? (selected ? 'Move' : 'Ready')}/> :
+          {figure==='court' && inCourt(f.canonId) ? <VarrFigure key={f.id} id={f.canonId} star={f.star} facing={f.canonId==='varr' ? .075 : undefined} action={motion ?? (selected ? 'Move' : 'Ready')}/> :
             <img className="mini-pose" src={figure} alt="" draggable={false}/>}
           <span className="mini-rank">{'★'.repeat(f.star)}</span>
           <span className="mini-name">{f.name}</span>

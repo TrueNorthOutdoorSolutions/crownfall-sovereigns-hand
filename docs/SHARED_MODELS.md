@@ -44,3 +44,27 @@ should return a binary GLB. The portrait is optional and falls back to the board
 model. The static Varr miniature uses idle at 0.36 seconds. Attack has a 0.12
 second lead-in and contact 0.384 seconds into the clip. Hand uses its own lights
 and effects. The Arena runtime and saves stay independent.
+
+## Optional Arena lighting for Varr
+
+Use only on the authenticated private host. In the private checkout also select
+`Shared/Crownfall/champions/varr/source/Game/public/royal` with
+`git sparse-checkout add`. From the game checkout, run the following with the
+same external runtime directory used above.
+
+```sh
+node scripts/stage-varr.mjs /path/to/Shared/Crownfall "$runtime"
+```
+
+The script checks the pinned manifest and file hashes before bundling Arena's
+Varr renderer against Hand's Three.js. Keep its output on the private model
+route. Serve .mjs as JavaScript and the compressed .mesh files as binary data
+without automatic decompression. Add `VITE_VARR_LIGHTING=true` to the ignored
+private environment and restart or rebuild. The renderer imports from the
+same origin only. Omit this flag for a GLB-only build.
+
+Check all three stars, portrait zoom, the sword trail on Attack and the
+spectral guards on three-star Defend in the gallery. The miniature and entrance
+use Arena's lighter board mesh with the same shader. The board omits large
+spectral guards for readability. Reduced motion suppresses the moving effects.
+If the private module is unavailable, the GLB loader still handles Varr.

@@ -1,3 +1,4 @@
+import {litVarr,hasLighting} from './varrLighting';
 import {starKeeper} from './starKeeper';
 import {fieldSurgeon} from './fieldSurgeon';
 import {sharedModels,modelUrl} from './modelSource';
@@ -197,7 +198,7 @@ function texture(name:string){
   return current;
 }
 // Share in-flight requests, but bound the number of unused Arena models on phones.
-type ArenaCourt = Awaited<ReturnType<typeof arenaCourt>>;
+type ArenaCourt = Awaited<ReturnType<typeof arenaCourt | typeof litVarr>>;
 const guests=new Map<string,{load:Promise<ArenaCourt>;refs:number}>();
 function trimGuests(limit:number){
   for(const [key,entry] of guests){
@@ -207,7 +208,7 @@ function trimGuests(limit:number){
     void entry.load.then(c=>c.dispose(),()=>{});
   }
 }
-export async function enlist(id:string,star:number,close=false,board=false){
+export async function enlist(id:string,star:number,close=false,board=false,reduced=false){
   window.clearTimeout(release);
   const renderer=shared??=new T.WebGLRenderer({alpha:true,antialias:true});
   users++;
@@ -229,17 +230,22 @@ export async function enlist(id:string,star:number,close=false,board=false){
     // board mesh, then the local sculpt or card portrait on unpaired devices.
     if(sharedModels || !hasSculpt(id)){
       const inspect=sharedModels && close && id==='varr';
-      for(const portrait of inspect ? [true,false] : [false]){
-        const key=modelUrl(id,star,portrait);
+      const sources=['board'];
+      if(inspect)sources.unshift('portrait');
+      if(id==='varr' && hasLighting)sources.unshift('arena');
+      for(const source of sources){
+        const portrait=source==='portrait';
+        const key=modelUrl(id,star,portrait)+(source==='arena'?(board?'#mini':'#hall'):'');
         guest=guests.get(key);
         if(!guest){
-          guest={load:arenaCourt(id,star,portrait),refs:0};
+          const load=source==='arena'?litVarr(star,board):arenaCourt(id,star,portrait);
+          guest={load,refs:0};
           guests.set(key,guest);
         }
         guest.refs++;
         try {
           const active=await guest.load;
-          return {paint:(...args:Parameters<ReturnType<typeof createCourt>['paint']>)=>active.paint(renderer,...args,board),leave};
+          return {paint:(...args:Parameters<ReturnType<typeof createCourt>['paint']>)=>active.paint(renderer,...args,board,reduced),leave};
         } catch(error){
           guest.refs--;
           if(guests.get(key)===guest)guests.delete(key);

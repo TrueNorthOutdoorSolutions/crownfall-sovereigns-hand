@@ -23,7 +23,9 @@ const clampZoom=(z:number)=>Math.min(2.35,Math.max(.8,z));
 export function VarrFigure({id,star=1,action, large=false, close=false, take=0, facing=.42, spin=false, setZoom}:{
   id:string; star?:number; action:Maneuver; large?:boolean; close?:boolean; take?:number; facing?:number; spin?:boolean; setZoom?:React.Dispatch<React.SetStateAction<number>>;
 }) {
-  const resolution=large ? Math.min(1400,Math.ceil(innerWidth*1.75)) : 192;
+  // Brief entrances reuse the board rig. Reserve the inspection mesh for the gallery.
+  const entrance=large && !setZoom && id==='varr' && sharedModels;
+  const resolution=entrance ? 540 : large ? Math.min(1400,Math.ceil(innerWidth*1.75)) : 192;
   const ref=useRef<HTMLCanvasElement>(null);
   const angle=useRef(facing);
   const still=useSettings().reduceMotion || matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -65,7 +67,7 @@ export function VarrFigure({id,star=1,action, large=false, close=false, take=0, 
     }
     import('./varrCombat').then(async ({enlist})=>{
       if(!running)return;
-      const {paint,leave}=await enlist(id,star,close,!large);
+      const {paint,leave}=await enlist(id,star,close,!large || entrance,still);
       if(!running){leave();return;}
       release=leave;
       let elapsed=0,last=0;
@@ -98,7 +100,7 @@ export function VarrFigure({id,star=1,action, large=false, close=false, take=0, 
       canvas.removeEventListener('pointermove',move);
       release?.();
     };
-  },[id,star,action,close,large,still,take,spin,setZoom]);
+  },[id,star,action,close,large,still,take,spin,setZoom,entrance]);
   return <span className="varr-live" data-champion={id} data-star={star} data-status={status} data-action={action} data-close={close||undefined}>
     {status!=='ready' && (thumbnail && missing!==thumbnail ?
       <img className="varr-thumbnail" alt="" src={thumbnail} onError={()=>setMissing(thumbnail)}/> :
