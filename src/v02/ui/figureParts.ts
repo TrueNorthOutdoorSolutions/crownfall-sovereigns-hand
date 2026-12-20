@@ -25,3 +25,19 @@ export function figureParts(gold:number,steel=0x9daec7){
   }
   return {group,part,oval,band,edge};
 }
+
+// The bottom two tiles contain the tunic and cloak.
+export function drapery(map:T.Texture){
+  const silk=new T.MeshStandardMaterial({map,roughness:.77,side:T.DoubleSide});
+  function cloth(parent:T.Group,front:boolean,shape:(x:number,v:number)=>Point){
+    const g=new T.PlaneGeometry(1,1,42,27),{uv,position}=g.attributes;
+    for(let i=0;i<uv.count;i++){
+      const u=uv.getX(i),v=1-uv.getY(i);
+      position.setXYZ(i,...shape(2*u-1,v));
+      uv.setXY(i,(front?.007:.507)+u*.486,.493-.486*v);
+    }
+    g.computeVertexNormals();
+    parent.add(new T.Mesh(g,silk));
+  }
+  return cloth;
+}

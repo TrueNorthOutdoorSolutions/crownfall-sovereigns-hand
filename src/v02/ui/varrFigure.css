@@ -115,3 +115,5 @@
 .varr-stage .entrance-art[data-hero=kael][data-detail] img { transform:translateX(-77%) }
 .varr-stage .entrance-art[data-hero=elara] img { left:50% }
 .varr-stage .entrance-art[data-hero=elara][data-detail] img { left:41%; height:226%; top:2% }
+.varr-stage .entrance-art[data-hero=seren] img { left:50%; height:84%; top:1% }
+.varr-stage .entrance-art[data-hero=seren][data-detail] img { left:39%; height:202%; top:-11% }

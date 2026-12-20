@@ -4,10 +4,10 @@ import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 // All four materials share one atlas. Keep a small inset at the tile edges.
 export function regalia(map:T.Texture,id:CourtId='varr') {
-  const general=id==='varr', dawn=id==='solara', queen=id==='aurelia', scout=id==='kael', medic=id==='elara';
+  const general=id==='varr', dawn=id==='solara', queen=id==='aurelia', scout=id==='kael', medic=id==='elara', seren=id==='seren';
   const faceTile=scout || id==='rowan' ? 1 : 0;
   function hairUV(g:T.BufferGeometry,i:number,u:number,v:number){
-    if(general || medic) uv(g,i,1,u,v);
+    if(general || medic || seren) uv(g,i,1,u,v);
     else uv(g,i,faceTile+2,u,v);
   }
   const silk=new T.MeshStandardMaterial({map,side:T.DoubleSide,roughness:.89});
@@ -37,7 +37,12 @@ export function regalia(map:T.Texture,id:CourtId='varr') {
     // Each row is height fraction, half-width, face depth, nape depth.
     // The mystic has a rounder forehead and a short, soft chin. The ranger
     // carries more width through the mandible and a deeper brow.
-    const sections=medic ? [
+    const sections=seren ? [
+      [0,.161,.204,-.289],[.125,.343,.387,-.417],[.251,.378,.423,-.43],
+      [.38,.382,.407,-.406],[.522,.394,.421,-.366],[.634,.368,.423,-.307],
+      [.751,.311,.415,-.221],[.834,.251,.393,-.113],[.904,.171,.38,.01],
+      [.956,.128,.351,.106],[1,.072,.242,.144]
+    ] : medic ? [
       [0,.16,.20,-.26],[.13,.308,.375,-.38],[.258,.362,.407,-.412],
       [.38,.367,.39,-.392],[.505,.379,.404,-.366],[.627,.352,.418,-.3],
       [.737,.312,.409,-.218],[.831,.259,.394,-.119],[.894,.198,.39,.005],
@@ -77,12 +82,13 @@ export function regalia(map:T.Texture,id:CourtId='varr') {
       const x=w*Math.sin(a), c=Math.cos(a);
       const feature=(cx:number,cy:number,rx:number,ry:number)=>
         Math.exp(-(((Math.abs(x)-cx)/rx)**2+((v-cy)/ry)**2));
-      const sockets=dawn ?
+      const sockets=dawn || seren ?
         .012*feature(.178,.297,.145,.05)-.019*feature(.178,.389,.106,.053)+.018*feature(.18,.393,.068,.027)
         : .032*feature(.164,.34,.12,.046)-.017*feature(.165,.397,.097,.049);
-      const cheeks=dawn ? .036*feature(.195,.535,.134,.103)
+      const cheeks=dawn || seren ? .036*feature(.195,.535,.134,.103)
         : general ? .044*feature(.225,.49,.109,.072) : .047*feature(.224,.48,.09,.079)-.018*feature(.246,.654,.078,.101);
-      const nose=medic ?
+      const nose=seren ? .032*feature(0,.494,.042,.095)+.05*feature(0,.593,.05,.038)+.017*feature(.049,.611,.028,.02)
+        : medic ?
         .053*feature(0,.49,.045,.123)+.057*feature(0,.585,.061,.043)+.024*feature(.055,.605,.034,.031)
         : queen ?
         .062*feature(0,.478,.04,.142)+.062*feature(0,.579,.055,.045)+.025*feature(.051,.608,.031,.024)
@@ -92,7 +98,7 @@ export function regalia(map:T.Texture,id:CourtId='varr') {
         : !general ? .085*feature(0,.472,.059,.149)+.067*feature(0,.582,.072,.052)+.037*feature(.062,.592,.035,.03)
         : .074*feature(0,.468,.056,.133)+.056*feature(0,.545,.076,.068)
         +.055*feature(.067,.579,.034,.029);
-      const lips=medic ? .019*feature(.03,.719,.109,.021)+.024*feature(0,.76,.121,.029) : queen ? .026*feature(.034,.708,.089,.022)+.031*feature(0,.749,.086,.023) : dawn ?
+      const lips=medic || seren ? .019*feature(.03,.719,.109,.021)+.024*feature(0,.76,.121,.029) : queen ? .026*feature(.034,.708,.089,.022)+.031*feature(0,.749,.086,.023) : dawn ?
         .024*feature(.035,.716,.092,.021)+.029*feature(0,.766,.105,.024)-.011*feature(0,.817,.118,.025)
         : .021*feature(0,.708,.127,.035)+.016*feature(0,.759,.113,.025)-.013*feature(0,.806,.126,.027);
       const z=(front+back)/2+(front-back)/2*c + Math.max(0,c)*(sockets+cheeks+nose+lips);
@@ -100,14 +106,14 @@ export function regalia(map:T.Texture,id:CourtId='varr') {
         +(general ? 0 : .037*T.MathUtils.smoothstep(v,.93,1));
       const beard=general ? T.MathUtils.smoothstep(v+.155*(x/.34)**2,.768,.853) : 0;
       const eye=feature(medic ? .178 : dawn ? .182 : .163,dawn ? .399 : general ? .396 : .372,.078,.032);
-      const tone=(1-.46*beard)*(1+(medic ? .53 : dawn ? .63 : 1.59)*eye);
+      const tone=(1-.46*beard)*(1+(seren ? .32 : medic ? .53 : dawn ? .63 : 1.59)*eye);
       colors.set([tone,tone,tone],3*i);
       pos.setXYZ(i,x,y,z);
       // Register pupils and nose to the painted face before wrapping at temples.
-      const u=medic ? .5+1.335*x+.071*Math.sign(a)*(1-c) : (queen ? .508 : scout ? .514 : dawn ? .518 : general ? .54 : .511)+(general ? .86 : .946)*x+.07*Math.sign(a)*(1-c);
+      const u=seren ? .5+1.401*x+.058*Math.sign(a)*(1-c) : medic ? .5+1.335*x+.071*Math.sign(a)*(1-c) : (queen ? .508 : scout ? .514 : dawn ? .518 : general ? .54 : .511)+(general ? .86 : .946)*x+.07*Math.sign(a)*(1-c);
       // Elara's painted pupils and lips sit at 32% and 80% of the face tile.
       const mapped=v<.38?v*.831:v<.74?.316+(v-.38)*1.353:.803+(v-.74)*1.13;
-      uv(face,i,faceTile,u,medic ? Math.min(.972,mapped) : general ? .008+v*.975 : Math.min(.92,v*.975-.013));
+      uv(face,i,faceTile,u,seren ? Math.min(.978,mapped+.025*(1-v)) : medic ? Math.min(.972,mapped) : general ? .008+v*.975 : Math.min(.92,v*.975-.013));
     }
     face.setAttribute('color',new T.BufferAttribute(colors,3));
     face.computeVertexNormals();
@@ -147,7 +153,26 @@ export function regalia(map:T.Texture,id:CourtId='varr') {
       g.computeVertexNormals();
       hair.push(g);
     }
-    if(medic){
+    if(seren){
+      for(let i=-17;i<=17;i++){
+        const x=i*.022,h=.883-1.23*x*x+.026*Math.sin(11*i);
+        lock([[x*.6,.743,.314],[x,h,.184],[x,h-.036,-.245],[x,.394,-.504],
+          [x+.071,.035,-.568],[x-.053,-.181,-.475]],.081,i+17);
+        const d=.059*Math.sin(18*i);
+        lock([[x*.55,.841,.142],[x,.806-x*x,.315],[x+.037,.67,.445-x*x],
+          [x+.013+d,.562+d,.47-x*x],[x-.059,.493+d*.58,.45-x*x]],.048,i+17);
+      }
+      for(const s of [-1,1])for(let i=0;i<35;i++){
+        const k=i/34,z=.305-.633*k,d=.05*Math.cos(i*17+s);
+        lock([[.022,.738,z],[s*.276,.793+d,z+.032],[s*.407,.596+d,z],
+          [s*.431,.414,z-.066],[s*(.397+d),.203,z-.091],
+          [s*.464,.076+d,z-.163],[s*.501,-.061+d,z-.082],
+          [s*.398,-.157,z-.096],[s*.455,-.269+d,z-.19]],.055+d*.296,i);
+        if(star>1 && i>8)lock([[s*.253,.412,z-.23],[s*.37,.056,z-.258],
+          [s*(.532+d),-.192,z-.416],[s*.417,-.455,z-.529],
+          [s*(.676+d),-.702,z-.729],[s*.768,-.629+d,z-.937]],.062,i);
+      }
+    }else if(medic){
       for(let i=-16;i<=16;i++){
         const x=i*.023,d=.042*Math.sin(13*i);
         lock([[x*.67,.661,.334],[x,.85-1.32*x*x+d,.219],[x,.861-x*x,-.145],

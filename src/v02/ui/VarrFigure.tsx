@@ -10,7 +10,7 @@ export function EntranceArt({id,star=1,close=false}:{id:string; star?:number;clo
   if(!hasSculpt(id)) return <span className="court-portrait" data-detail={close||undefined}>
     <img alt={champion(id).name} src={portraitImage(star===1?id:id+'-'+star)} draggable={false}/>
   </span>;
-  const src=id==='elara'?'elara.webp':swordsman(id)?'kingdom.webp':id==='varr'?'varr/varr.webp':'entrances.webp';
+  const src=(id==='elara'||id==='seren')?id+'.webp':swordsman(id)?'kingdom.webp':id==='varr'?'varr/varr.webp':'entrances.webp';
   return <span className="entrance-art" data-hero={id} data-detail={close||undefined}>
     <img alt={champion(id).name} draggable={false} src={import.meta.env.BASE_URL+'v02/summons/'+src}/>
   </span>;
@@ -49,7 +49,7 @@ export function VarrFigure({id,star=1,action, large=false, close=false, take=0, 
       let elapsed=0,last=0;
       const tick=(now:number)=>{
         if(!running)return;
-        const moving=!still && action!=='Ready' && elapsed<1.6;
+        const moving=!still && (action==='Ready' ? large && id==='seren' : elapsed<1.6);
         if(!document.hidden && (dirty || (moving && now-last>32))){
           if(last) elapsed+=Math.min(.26,(now-last)/1000);
           const t=still ? (action==='Attack' ? .57 : .63) : action==='Ready' ? elapsed : Math.min(1.6,elapsed);
@@ -79,7 +79,7 @@ export function VarrFigure({id,star=1,action, large=false, close=false, take=0, 
   </span>;
 }
 
-export function VarrPractice({initial='varr',initialStar=1,startBrowsing=false,onExit}:{startBrowsing?:boolean;initial?:string;initialStar?:number;onExit:()=>void}){
+export function VarrPractice({initial='varr',initialStar=1,startArt=false,startBrowsing=false,onExit}:{startArt?:boolean;startBrowsing?:boolean;initial?:string;initialStar?:number;onExit:()=>void}){
   const [id,setId]=useState(initial);
   const [star,setStar]=useState(initialStar);
   const [browse,setBrowse]=useState(startBrowsing);
@@ -91,7 +91,7 @@ export function VarrPractice({initial='varr',initialStar=1,startBrowsing=false,o
   const [action,setAction]=useState<Maneuver>('Ready');
   const [take,setTake]=useState(0);
   const [close,setClose]=useState(false);
-  const [art,setArt]=useState(false);
+  const [art,setArt]=useState(startArt);
   function choose(key:string,rank=star){
     setId(key);setStar(rank);setAction('Ready');setTake(n=>n+1);
     setBrowse(false);setFilter('');

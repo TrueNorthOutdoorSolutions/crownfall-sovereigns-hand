@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {figureParts} from './figureParts';
+import {figureParts,drapery} from './figureParts';
 import {regalia} from './varrRegalia';
 import {bend} from './limbPose';
 import type {Maneuver} from './varrCombat';
@@ -14,17 +14,7 @@ export function fieldSurgeon(star:number,map:T.Texture){
   head.scale.setScalar(.779);
   const hair=regalia(map,'elara').portrait(head,star);
   const cape=group(torso,0,1.46,-.289),skirt=group(torso,0,.25);
-  const silk=new T.MeshStandardMaterial({map,roughness:.77,side:T.DoubleSide});
-  function cloth(parent:T.Group,front:boolean,shape:(x:number,v:number)=>Point){
-    const g=new T.PlaneGeometry(1,1,42,27),{uv,position}=g.attributes;
-    for(let i=0;i<uv.count;i++){
-      const u=uv.getX(i),v=1-uv.getY(i);
-      position.setXYZ(i,...shape(2*u-1,v));
-      uv.setXY(i,(front?.007:.507)+u*.486,.493-.486*v);
-    }
-    g.computeVertexNormals();
-    parent.add(new T.Mesh(g,silk));
-  }
+  const cloth=drapery(map);
   cloth(cape,false,(x,v)=>[x*(.724+.68*v),-v*(3.204-.38*x*x),-.23-.681*v+.117*Math.cos(x*16)]);
   band(torso,skin,1.767,.155,.464,.19).position.z=.056;
   oval(torso,skin,[0,1.869,.07],.181,.2,.17);
