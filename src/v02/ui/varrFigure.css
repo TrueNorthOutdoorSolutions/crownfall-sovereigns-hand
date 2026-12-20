@@ -149,12 +149,12 @@
 }
 .varr-live > .varr-thumbnail { position:absolute; inset:0; width:100%; height:100%; object-fit:contain }
 
-/* Keep Varr's silhouette readable against the court without tinting the live stats. */
-.match .miniature .varr-live[data-champion="varr"] {
+/* Keep the silhouette readable against the court without tinting the live stats. */
+.match .miniature .varr-live:is([data-champion="varr"],[data-champion="kael"]) {
   background:
     radial-gradient(ellipse 30% 6% at 50% 89%,#010610e6,transparent),
     radial-gradient(ellipse at 54% 35%,#13284473,#051123dd 80%);
 }
-.match .miniature .varr-live[data-champion="varr"] canvas {
+.match .miniature .varr-live:is([data-champion="varr"],[data-champion="kael"]) canvas {
   filter:drop-shadow(0 2px 2px #010716);
 }

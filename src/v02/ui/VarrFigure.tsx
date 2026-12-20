@@ -1,4 +1,4 @@
-import {sharedModels,varrThumbnail} from './modelSource';
+import {sharedModels,modelThumbnail,rigged} from './modelSource';
 import {roster,hasSculpt,swordsman,rankedSculpt} from './courtRoster';
 import {champion} from '../content/cards';
 import {portraitImage} from './cardart';
@@ -24,13 +24,13 @@ export function VarrFigure({id,star=1,action, large=false, close=false, take=0, 
   id:string; star?:number; action:Maneuver; large?:boolean; close?:boolean; take?:number; facing?:number; spin?:boolean; setZoom?:React.Dispatch<React.SetStateAction<number>>;
 }) {
   // Brief entrances reuse the board rig. Reserve the inspection mesh for the gallery.
-  const entrance=large && !setZoom && id==='varr' && sharedModels;
+  const entrance=large && !setZoom && rigged(id);
   const resolution=entrance ? 540 : large ? Math.min(1400,Math.ceil(innerWidth*1.75)) : 192;
   const ref=useRef<HTMLCanvasElement>(null);
   const angle=useRef(facing);
   const still=useSettings().reduceMotion || matchMedia('(prefers-reduced-motion: reduce)').matches;
   const [missing,setMissing]=useState('');
-  const thumbnail=sharedModels && id==='varr' && !large ? varrThumbnail(star) : '';
+  const thumbnail=rigged(id) && !large ? modelThumbnail(id,star) : '';
   const [status,setStatus]=useState('loading');
   useEffect(()=>{
     let running=true, frame=0;
@@ -73,14 +73,14 @@ export function VarrFigure({id,star=1,action, large=false, close=false, take=0, 
       let elapsed=0,last=0;
       const tick=(now:number)=>{
         if(!running)return;
-        const moving=!still && (spin || (action==='Ready' ? large && id==='seren' : elapsed<1.6));
+        const moving=!still && (spin || (action==='Ready' ? large && (id==='seren' || rigged(id)) : elapsed<1.6));
         if(!document.hidden && (dirty || (moving && now-last>32))){
           if(last){
             const dt=Math.min(.26,(now-last)/1000);
             elapsed+=dt;
             if(spin && !still && !pointers.size)angle.current+=dt*.74;
           }
-          const t=still ? (action==='Attack' ? (sharedModels && id==='varr' ? .504 : .57) : .63) : action==='Ready' ? elapsed : Math.min(1.6,elapsed);
+          const t=still ? (action==='Attack' ? (rigged(id) ? .504 : .57) : .63) : action==='Ready' ? elapsed : Math.min(1.6,elapsed);
           try {
             paint(canvas,action,t,angle.current,close);
           } catch { setStatus('fallback'); return; }
@@ -146,9 +146,9 @@ export function VarrPractice({initial='varr',initialStar=1,startArt=false,startB
     </div>
   </section>;
   const rankable=sharedModels||!hasSculpt(id)||rankedSculpt(id);
-  const portrait=sharedModels && id==='varr' && close;
+  const portrait=rigged(id) && close;
   const long=card.name.length>15;
-  const front=id!=='varr' ? .34 : !sharedModels ? -.127 : portrait ? .245 : .055;
+  const front=id==='kael' && rigged(id) ? (portrait ? .16 : .04) : id!=='varr' ? .34 : !sharedModels ? -.127 : portrait ? .245 : .055;
   return <div className="champion-hall" style={{backgroundImage:'url('+import.meta.env.BASE_URL+'v02/summons/gallery.webp)'}}>
     <header>
       <button className="court-choose" onClick={()=>setBrowse(true)}>‹ Champion gallery</button>

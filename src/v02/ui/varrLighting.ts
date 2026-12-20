@@ -1,3 +1,4 @@
+import {actorRoot,rigged} from './modelSource';
 import * as T from 'three';
 import type {Maneuver} from './varrCombat';
 
@@ -11,17 +12,19 @@ interface Runtime {
   durations:Record<string,number>;
 }
 
-const assets=import.meta.env.VITE_ARENA_ASSETS_URL?.trim();
-export const hasLighting=!!assets && import.meta.env.VITE_VARR_LIGHTING==='true';
-let runtime:Promise<Runtime>|undefined;
-export async function litVarr(star:number,compact:boolean){
-  if(!hasLighting)throw Error('Private lighting disabled');
-  const url=new URL('royal/varr/lighting.mjs',new URL(assets,location.href));
+export const hasLighting=(id:string)=>rigged(id) && (id==='kael'||import.meta.env.VITE_VARR_LIGHTING==='true');
+const runtimes=new Map<string,Promise<Runtime>>();
+export async function litChampion(id:string,star:number,compact:boolean){
+  if(!hasLighting(id))throw Error('Private lighting disabled');
+  const kael=id==='kael';
+  const url=new URL(kael?'royal/legacy/lighting.mjs':'royal/varr/lighting.mjs',new URL(actorRoot(id),location.href));
   // Never import executable code from the game switcher or a third-party CDN.
   if(url.origin!==location.origin || !url.pathname.startsWith('/crownfall-models/'))throw Error('Expected private model route');
-  runtime??=import(/* @vite-ignore */ url.href).then(module=>module.create(T) as Runtime);
+  const runtime=runtimes.get(url.href)??import(/* @vite-ignore */ url.href).then(module=>module.create(T) as Runtime);
+  runtimes.set(url.href,runtime);
   const {marshal,durations}=await runtime;
   const hero=await marshal(star,()=>[0,0,0,0,0],compact);
+  const size=kael ? .897+.052*(star-1) : 1;
   const scene=new T.Scene();
   scene.add(hero.root);
   const camera=new T.PerspectiveCamera(30,1,.03,16);
@@ -46,9 +49,9 @@ export async function litVarr(star:number,compact:boolean){
     const mid=close ? 1.65 : 1.01+.29*lift;
     const x=close?0:.18*side;
     const distance=4.8+2.4*sweep;
-    camera.position.set(x,mid+(close?-.18:.055+.22*sweep),distance);
-    camera.lookAt(x,mid,0);
-    camera.fov=T.MathUtils.radToDeg(2*Math.atan(span/(2*distance)));
+    camera.position.set(x,mid*size+(close?-.18:.055+.22*sweep),distance);
+    camera.lookAt(x,mid*size,0);
+    camera.fov=T.MathUtils.radToDeg(2*Math.atan(span*size/(2*distance)));
     camera.updateProjectionMatrix();
     if(renderer.domElement.width!==canvas.width)renderer.setSize(canvas.width,canvas.width,false);
     renderer.render(scene,camera);

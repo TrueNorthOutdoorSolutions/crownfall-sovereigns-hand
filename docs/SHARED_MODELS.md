@@ -68,3 +68,33 @@ spectral guards on three-star Defend in the gallery. The miniature and entrance
 use Arena's lighter board mesh with the same shader. The board omits large
 spectral guards for readability. Reduced motion suppresses the moving effects.
 If the private module is unavailable, the GLB loader still handles Varr.
+
+## Kael in the private preview
+
+Kael is staged independently while Arena work continues. Keep the existing
+base mount and Varr revision. Use a separate clean checkout of the shared art
+branch at `5881ab399d95902502bbf9874f48ab59d9d2424a`. Include
+`Shared/Crownfall/source/Game`, `Shared/Crownfall/champions/kael`,
+`Shared/Crownfall/public/assets/champions/kael` and
+`Shared/Crownfall/champions/varr/source/Game/public/royal/varr`.
+From the private checkout run `cd Shared/Crownfall/source/Game` and
+`node build.mjs kael` to generate the six shaded mesh files. From Hand run
+
+```sh
+node scripts/stage-varr.mjs /path/to/Shared/Crownfall "$runtime" kael
+```
+
+Set the following only in the private environment and rebuild.
+
+```dotenv
+VITE_KAEL_ASSETS_URL=/crownfall-models/5881ab399d95902502bbf9874f48ab59d9d2424a/
+```
+
+The staging tool checks the source manifest, module and texture hashes. The
+six locally generated meshes are build outputs outside the source manifest.
+Kael's adapter fits his own hood and collar, applies the shared metalwork
+and velvet textures and scales the sword trail to his armature. The shipped
+GLBs remain available if the private module fails to load. Compare all three
+ranks at `?practice=kael` with `?practice=varr` at full size and in Close-up.
+Check the face, cloth, armour, weapon grip and idle motion, then verify both
+champions together with Battlefield miniatures enabled and after a reload.

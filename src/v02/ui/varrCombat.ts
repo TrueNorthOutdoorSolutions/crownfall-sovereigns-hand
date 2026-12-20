@@ -1,7 +1,7 @@
-import {litVarr,hasLighting} from './varrLighting';
+import {litChampion,hasLighting} from './varrLighting';
 import {starKeeper} from './starKeeper';
 import {fieldSurgeon} from './fieldSurgeon';
-import {sharedModels,modelUrl} from './modelSource';
+import {sharedModels,modelUrl,rigged} from './modelSource';
 import {arenaCourt} from './arenaCombat';
 import {swordKnight} from './swordKnight';
 import {hasSculpt,swordsman,rankedSculpt} from './courtRoster';
@@ -198,7 +198,7 @@ function texture(name:string){
   return current;
 }
 // Share in-flight requests, but bound the number of unused Arena models on phones.
-type ArenaCourt = Awaited<ReturnType<typeof arenaCourt | typeof litVarr>>;
+type ArenaCourt = Awaited<ReturnType<typeof arenaCourt | typeof litChampion>>;
 const guests=new Map<string,{load:Promise<ArenaCourt>;refs:number}>();
 function trimGuests(limit:number){
   for(const [key,entry] of guests){
@@ -228,17 +228,17 @@ export async function enlist(id:string,star:number,close=false,board=false,reduc
   try {
     // Prefer the paired rig. A missing inspection mesh falls back to the
     // board mesh, then the local sculpt or card portrait on unpaired devices.
-    if(sharedModels || !hasSculpt(id)){
-      const inspect=sharedModels && close && id==='varr';
+    if(sharedModels || rigged(id) || !hasSculpt(id)){
+      const inspect=close && rigged(id);
       const sources=['board'];
       if(inspect)sources.unshift('portrait');
-      if(id==='varr' && hasLighting)sources.unshift('arena');
+      if(hasLighting(id))sources.unshift('arena');
       for(const source of sources){
         const portrait=source==='portrait';
         const key=modelUrl(id,star,portrait)+(source==='arena'?(board?'#mini':'#hall'):'');
         guest=guests.get(key);
         if(!guest){
-          const load=source==='arena'?litVarr(star,board):arenaCourt(id,star,portrait);
+          const load=source==='arena'?litChampion(id,star,board):arenaCourt(id,star,portrait);
           guest={load,refs:0};
           guests.set(key,guest);
         }
