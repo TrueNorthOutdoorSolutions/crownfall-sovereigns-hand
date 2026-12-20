@@ -1,5 +1,6 @@
 /* Desktop uses the original game mat. Small windows flow at native resolution. */
 .match-scroll, .battlefield { display:contents }
+.court-companion { display:none }
 
 @media (max-width: 940px), (max-width: 1100px) and (max-height: 550px), (orientation: portrait) and (max-width: 1200px) {
   .viewport .stage {
@@ -62,6 +63,8 @@
   .duel-opponent img { width:44px; height:44px }
 
   /* Keep the overlays outside the scrolling board so prompts stay in view. */
+  /* The desktop sidebar no longer reserves space. Keep lighting behind cards. */
+  .stage .match .arena-bg { right:0; isolation:isolate; pointer-events:none }
   .match-scroll { display:block; position:absolute; inset:0; overflow:auto }
   .battlefield { display:flex; flex-direction:column; gap:4px; padding:5px; max-width:680px; margin:auto }
   .match :is(.field,.pbar,.scheme-row,.hand,.midband,.side) { position:relative; inset:auto; width:100%; height:auto; gap:5px; padding:0 }
@@ -85,6 +88,7 @@
   .match .slot .token { width:auto; height:calc(var(--size) - 4px); aspect-ratio:5/7; scale:1 }
   .match .slot .token:not(.printed) { width:132px; height:184px; zoom:.43 }
   .match .slot .token.exhausted { transform:rotate(90deg) scale(.76) }
+  .match .token.exhausted .tk-live { rotate:-90deg; font-size:16px }
   .match .token .tk-live { visibility:visible; background:#071627ed; font-size:13px; height:20% }
   .match .scheme-row:not(:has(.set)) { display:none }
   .match .scheme-row .scheme-slot,.match .scheme-row .scheme-slot.mine.set { width:32%; height:auto; min-height:32px; margin:0; padding:3px; font-size:13px; gap:2px }
@@ -185,4 +189,23 @@
   .match-scroll { display:grid }
   .match-scroll .battlefield,.match-scroll .side { min-width:0; height:100%; width:100%; overflow:auto }
   .match-scroll .battlefield > * { flex:none }
+}
+
+@media (max-width:659px) {
+  .court.home .court-top .other-game { display:none }
+  .court.home .court-companion { display:flex; justify-content:center; background:#06111d }
+  .court-companion .court-link.other-game { justify-content:center; gap:12px; width:min(100%,360px) }
+  .court-companion .other-game span { font-size:19px }
+  .court.home .court-top { padding:5px 8px; gap:3px 10px }
+  .court.home .resume-match { width:min(100%,360px); justify-content:space-between; padding:6px 12px }
+  .court .resume-match span { min-width:0 }
+  .court.home .showcase { scale:.33; top:17px }
+  .court.home .court-main { margin-top:163px; padding-bottom:0 }
+  .court.home .court-cast { padding-bottom:0 }
+  .court.home .court-dock { padding:6px; gap:3px }
+  .court.home .court-faces button { width:min(12vw,48px); height:min(12vw,48px) }
+  .match .pbar.rival .who { flex-basis:100%; max-width:none; justify-content:center }
+  .match .pbar.rival .who b { font:600 13px var(--ui); letter-spacing:.04em }
+  .match .pbar .pstats { min-width:0; gap:4px }
+  .match .pbar .pstats .statbtn { padding:3px }
 }

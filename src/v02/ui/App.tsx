@@ -73,6 +73,12 @@ function FullScreen() {
   </button>;
 }
 
+function ArenaLink() {
+  return <button className="court-link other-game" aria-label="Play our other game, Crownfall Arena of Ascension" onClick={() => location.assign(import.meta.env.VITE_ARENA_URL?.trim() || '/vesper/')}>
+    <Crest/><span><small>Play our other game</small>Arena of Ascension</span><Sigil name="next"/>
+  </button>;
+}
+
 const FACE: Record<DeckId, [string, number]> = { banner: ['sol', 3], ember: ['aurex', 3], iron: ['grimm', 3], veil: ['noctara', 3], vault: ['atlas', 3], brood: ['unwritten', 3] };
 const SETS: [number, string][] = [[1, 'Set 1 · The Shattered Crown'], [2, 'Set 2 · Beneath the Arena']];
 const newSeed = () => (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0; // UI only: the engine itself never reads the clock
@@ -195,9 +201,7 @@ function Game() {
         </div>
         <header className="court-top">
           {duel ? <button className="court-link" onClick={() => setScreen('menu')}>← &nbsp; Home</button> :
-            <button className="court-link other-game" aria-label="Play our other game, Crownfall Arena of Ascension" onClick={() => location.assign(import.meta.env.VITE_ARENA_URL?.trim() || '/vesper/')}>
-              <Crest/><span><small>Play our other game</small>Arena of Ascension</span><Sigil name="next"/>
-            </button>}
+            <ArenaLink/>}
           {saved && <button className="resume-match" onClick={() => {
             const current = loadMatch();
             if (!current) { setSaved(null); return; }
@@ -237,6 +241,7 @@ function Game() {
               {((id === 'achievements' && achBadge > 0) || (id === 'challenges' && chBadge > 0)) && <i aria-label="New"/>}
             </button>)}
           </nav>
+          <footer className="court-companion"><ArenaLink/></footer>
         </> : <>
           <section className="choose">
             <small>Play vs AI</small>

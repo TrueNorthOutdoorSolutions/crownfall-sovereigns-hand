@@ -134,3 +134,20 @@
 .ledger .pairing > span { display:block; margin-top:6px }
 .recap .shard-context { margin-top:8px; padding:7px 12px; color:#ffdf99; font-size:15px }
 .recap .review-target { background:#533d2866; box-shadow:inset 3px 0 #ecbd68; padding-left:12px; outline-offset:-2px }
+
+.recap .review-picker { display:none }
+@media(max-width:670px) {
+  .recap nav { padding:8px; gap:6px; flex-wrap:wrap }
+  .recap nav .review-round { display:none }
+  .recap nav :is(button,.review-picker) {
+    flex:1 1 28%; min-width:0; min-height:40px; padding:6px 2px;
+    font:600 clamp(13px,3.9vw,16px) var(--ui); text-align:center;
+  }
+  .recap nav:has(.hl-tab) > * { flex-basis:42% }
+  .recap nav .review-picker {
+    display:block; color:#d3e7ee; background:#102839; border:1px solid #416073;
+    border-radius:6px; color-scheme:dark;
+  }
+  .recap .review-picker:has(option:checked:not(:disabled)) { color:#ffde9f; background:#164453; border-color:#d6ae6c }
+  .recap footer { padding:10px; gap:6px }
+}

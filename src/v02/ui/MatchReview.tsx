@@ -63,8 +63,13 @@ export function Recap({ review, outcome, live, close, backLabel = 'Back to resul
       <nav aria-label="Review by round" onClick={() => highlightShard(undefined)}>
         {outcome && <button className="hl-tab" aria-pressed={mode === 'highlights'} onClick={() => filter('highlights')}>Highlights</button>}
         <button aria-pressed={shards} onClick={() => filter('shards')}>Shards lost</button>
+        <select className="review-picker" aria-label="Review a round" value={mode === 'round' ? selected : ''}
+          onChange={e => { highlightShard(undefined); select(Number(e.target.value)); filter('round'); }}>
+          <option disabled value="">Rounds</option>
+          {Array.from({length:review.rounds}, (_, i) => <option key={i} value={i+1}>Round {i+1}</option>)}
+        </select>
         {Array.from({length:review.rounds}, (_, i) =>
-          <button key={i} aria-pressed={mode === 'round' && selected === i + 1} onClick={() => { select(i + 1); filter('round'); }}>Round {i+1}</button>)}
+          <button key={i} className="review-round" aria-pressed={mode === 'round' && selected === i + 1} onClick={() => { select(i + 1); filter('round'); }}>Round {i+1}</button>)}
         {review.commands && <button aria-pressed={mode === 'command'} onClick={() => filter('command')}>Command</button>}
       </nav>
       {mode === 'highlights' && outcome ? <Highlights review={review} outcome={outcome} round={selected} select={select}
