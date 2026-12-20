@@ -22,7 +22,64 @@ function FirstDraw(){
   </div>;
 }
 
+// Private builds can supply a film alongside the game without bundling the art.
+const movie=import.meta.env.VITE_OPENING_FILM as string|undefined;
 export function Prologue({done}:{done:()=>void}){
+  const [useFilm,setFilm]=useState(()=>!!movie && !reduced());
+  if(!useFilm)return <LivePrologue done={done}/>;
+  return <OpeningFilm done={done} fallback={()=>setFilm(false)}/>;
+}
+
+function OpeningFilm({done,fallback}:{done:()=>void;fallback:()=>void}){
+  const video=useRef<HTMLVideoElement>(null);
+  const [muted,setMuted]=useState(true);
+  const [paused,setPaused]=useState(false);
+  const finish=React.useCallback(()=>{
+    try{sessionStorage.setItem(sessionKey,'seen');}catch{/* Storage is optional. */}
+    done();
+  },[done]);
+  useEffect(()=>{
+    const el=video.current!,settings=getSettings();
+    let active=true;
+    el.volume=settings.music/100;
+    el.muted=settings.muted || !settings.music;
+    const play=async()=>{
+      if(document.hidden)return;
+      try{await el.play();}catch{
+        if(!active || document.hidden)return;
+        el.muted=true;
+        try{await el.play();}catch{if(active)setPaused(true);}
+      }
+      if(active)setMuted(el.muted);
+    };
+    const visibility=()=>{if(document.hidden)el.pause();else void play();};
+    const key=(e:KeyboardEvent)=>{if(e.key==='Escape')finish();};
+    document.addEventListener('visibilitychange',visibility);
+    document.addEventListener('keydown',key);
+    void play();
+    return ()=>{
+      active=false;
+      el.pause();
+      document.removeEventListener('visibilitychange',visibility);
+      document.removeEventListener('keydown',key);
+    };
+  },[finish]);
+  return <div className="film opening-film" role="region" aria-label="Crownfall, Sovereign’s Hand">
+    <video ref={video} playsInline src={movie} onEnded={finish} onError={fallback}
+      onPlaying={()=>setPaused(false)} onPause={()=>setPaused(true)}/>
+    <div className="film-controls">
+      {paused && <button onClick={()=>void video.current?.play().catch(fallback)}>Play intro</button>}
+      {getSettings().music>0 && <button onClick={()=>{
+        const el=video.current!;
+        el.muted=!el.muted;
+        setMuted(el.muted);
+      }}>{muted?'Enable sound':'Mute intro'}</button>}
+      <button className="film-skip" onClick={finish}>Skip intro <span aria-hidden="true">›</span></button>
+    </div>
+  </div>;
+}
+
+function LivePrologue({done}:{done:()=>void}){
   const [quiet]=useState(reduced);
   const [playing,setPlaying]=useState(false);
   const audio=useRef<HTMLAudioElement>(null);
