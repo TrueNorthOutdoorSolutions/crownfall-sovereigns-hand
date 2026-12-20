@@ -1,4 +1,4 @@
-import {sharedModels,modelThumbnail,rigged} from './modelSource';
+import {hasEntrance,sharedModels,modelThumbnail,rigged} from './modelSource';
 import {roster,hasSculpt,swordsman,rankedSculpt} from './courtRoster';
 import {champion} from '../content/cards';
 import {portraitImage} from './cardart';
@@ -30,7 +30,8 @@ export function VarrFigure({id,star=1,action, large=false, close=false, take=0, 
   const angle=useRef(facing);
   const still=useSettings().reduceMotion || matchMedia('(prefers-reduced-motion: reduce)').matches;
   const [missing,setMissing]=useState('');
-  const thumbnail=rigged(id) && !large ? modelThumbnail(id,star) : '';
+  const pop=entrance && hasEntrance(id);
+  const thumbnail=rigged(id) && (!large || pop) ? modelThumbnail(id,star) : '';
   const [status,setStatus]=useState('loading');
   useEffect(()=>{
     let running=true, frame=0;
@@ -106,7 +107,7 @@ export function VarrFigure({id,star=1,action, large=false, close=false, take=0, 
       <img className="varr-thumbnail" alt="" src={thumbnail} onError={()=>setMissing(thumbnail)}/> :
       <EntranceArt id={id} star={star} close={close}/>)}
     <canvas aria-hidden="true" ref={ref} width={resolution} height={resolution}/>
-    {large && status!=='ready' && <small>{status==='fallback'?'3D unavailable · Artwork':'Preparing 3D…'}</small>}
+    {large && !pop && status!=='ready' && <small>{status==='fallback'?'3D unavailable · Artwork':'Preparing 3D…'}</small>}
   </span>;
 }
 

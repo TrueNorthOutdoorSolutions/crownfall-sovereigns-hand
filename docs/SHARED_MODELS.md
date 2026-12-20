@@ -98,3 +98,29 @@ GLBs remain available if the private module fails to load. Compare all three
 ranks at `?practice=kael` with `?practice=varr` at full size and in Close-up.
 Check the face, cloth, armour, weapon grip and idle motion, then verify both
 champions together with Battlefield miniatures enabled and after a reload.
+
+## Five entrance champions
+
+Keep the Varr and Kael mounts above. Use the private art branch
+`shared/arena-sovereigns-art` at `9e4f6cfbdfa25a82765f28d7c50a197c2b5c5471`
+in a separate checkout for Bramble, Kira Volt, Grimm and Pip. Include
+`Shared/Crownfall/manifest.json`, the four folders in
+`Shared/Crownfall/public/assets/champions/` and each corresponding
+`Shared/Crownfall/champions/{id}/portraits/` directory.
+
+Run from Hand with the existing private mount as the second argument.
+
+```sh
+node scripts/stage-entrances.mjs "$art/Shared/Crownfall" "$runtime"
+```
+
+Add the printed VITE_ENTRANCE_ASSETS_URL line to ignored .env.local and rebuild.
+No private assets belong in the Hand checkout or public deployment. Leave the
+variable unset on unpaired builds. The script checks the pinned manifest and
+all 36 files before use. Keep old revisions for clients with cached bundles.
+
+Use Codex → Champions → Watch entrance, replay, then open the 3D model.
+Inspect each rank. Test normal speed with full celebrations and miniatures
+off, then with miniatures on. Test short, fast, missing art and reduced motion.
+The transparent PNG covers loading. The walk uses the portable board GLB.
+Varr retains his separate Arena lighting. No ability is triggered by the animation.

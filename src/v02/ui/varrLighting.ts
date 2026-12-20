@@ -12,7 +12,7 @@ interface Runtime {
   durations:Record<string,number>;
 }
 
-export const hasLighting=(id:string)=>rigged(id) && (id==='kael'||import.meta.env.VITE_VARR_LIGHTING==='true');
+export const hasLighting=(id:string)=>rigged(id) && (id==='kael'||id==='varr' && import.meta.env.VITE_VARR_LIGHTING==='true');
 const runtimes=new Map<string,Promise<Runtime>>();
 export async function litChampion(id:string,star:number,compact:boolean){
   if(!hasLighting(id))throw Error('Private lighting disabled');

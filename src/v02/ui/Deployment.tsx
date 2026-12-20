@@ -1,3 +1,4 @@
+import {hasEntrance} from './modelSource';
 import {inCourt,hasSculpt} from './courtRoster';
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -39,11 +40,12 @@ function SummonFigure({preview,id}:{preview:boolean; id:string}) {
 
 export function Deployment({ id, ms, preview=false, models=false, close=false }: { close?: boolean; id: string; ms: number; preview?: boolean; models?: boolean }) {
   const c = champion(id);
-  if (hasSculpt(c.canonId) || ((preview || models) && inCourt(c.canonId))) {
-    return <div className="deployment varr-court">
+  const sprite=hasEntrance(c.canonId);
+  if (sprite || hasSculpt(c.canonId) || ((preview || models) && inCourt(c.canonId))) {
+    return <div className="deployment varr-court" data-sprite={sprite || undefined}>
       <div className="varr-stage" data-close={close || undefined}>
-        {preview ? <EntranceArt id={c.canonId} star={c.star} close={close}/> :
-          <VarrFigure id={c.canonId} star={c.star} action="Move" large close={close}/>}
+        {preview && !sprite ? <EntranceArt id={c.canonId} star={c.star} close={close}/> :
+          <VarrFigure id={c.canonId} star={c.star} action="Move" large close={close} facing={sprite ? -.22 : undefined}/>}
       </div>
       {!preview && <div className="varr-reveal"><CardFace id={id} size="lg"/></div>}
     </div>;

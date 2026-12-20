@@ -144,3 +144,16 @@
 @media (max-width:940px) {
   .stage .match .spotlight:has(.varr-court) { zoom:min(.72,calc(94vw / 600px),calc(88vh / 670px)) }
 }
+
+/* The transparent miniature lands on the same plinth as the walking rig. */
+.deployment[data-sprite] .varr-live > .varr-thumbnail { inset:9% 12%; width:76%; height:76% }
+@media (prefers-reduced-motion:no-preference) {
+  html:not(.reduce-motion) .deployment[data-sprite] .varr-live {
+    transform-origin:50% 84%; animation:sprite-arrive .72s .36s cubic-bezier(.2,.7,.28,1) both;
+  }
+}
+@keyframes sprite-arrive {
+  0% { opacity:0; transform:translateY(5%) scale(.2); filter:brightness(2) }
+  52% { opacity:1; transform:translateY(-4%) scale(1.04); filter:brightness(1.24) drop-shadow(0 0 12px #ffd67b88) }
+  100% { opacity:1; transform:none; filter:none }
+}

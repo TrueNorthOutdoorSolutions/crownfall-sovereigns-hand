@@ -250,7 +250,7 @@ export async function enlist(id:string,star:number,close=false,board=false,reduc
           guest.refs--;
           if(guests.get(key)===guest)guests.delete(key);
           guest=undefined;
-          if(!hasSculpt(id))throw error;
+          if(!portrait && !hasSculpt(id))throw error;
         }
       }
     }
