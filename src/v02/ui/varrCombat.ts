@@ -1,6 +1,7 @@
+import {fieldSurgeon} from './fieldSurgeon';
 import {arenaCourt} from './arenaCombat';
 import {swordKnight} from './swordKnight';
-import {hasSculpt,swordsman} from './courtRoster';
+import {hasSculpt,swordsman,rankedSculpt} from './courtRoster';
 import {companion} from './companions';
 import type {CourtId} from './courtRoster';
 import * as T from 'three';
@@ -15,7 +16,7 @@ const smooth = T.MathUtils.smoothstep;
 function createCourt(renderer:T.WebGLRenderer,id:CourtId,map:T.Texture,detail:T.Texture,star:number) {
   const scene = new T.Scene();
   const rig=id==='varr'?varrModel(map,detail):undefined;
-  const guest=swordsman(id)?swordKnight(id,star,map,detail):id!=='varr'?companion(id,map,detail):undefined;
+  const guest=id==='elara'?fieldSurgeon(star,map):swordsman(id)?swordKnight(id,star,map,detail):id!=='varr'?companion(id,map,detail):undefined;
   const root=rig?.root ?? guest!.root;
   const camera = new T.OrthographicCamera(-3,3,3,-3,.1,40);
   scene.add(root,new T.HemisphereLight(0xd4e5ff,0xa17554,1.02));
@@ -202,10 +203,11 @@ export async function enlist(id:string,star:number){
   }
   try {
     if(hasSculpt(id)){
-      const [map,detail]=await Promise.all(swordsman(id) ?
+      const [map,detail=map]=await Promise.all(id==='elara' ?
+        [texture('elara-atlas')] : swordsman(id) ?
         [texture('kingdom-mail'),texture('kingdom-faces')] : id==='varr' ?
         [texture('varr/regalia'),texture('varr/mantle')] : [texture('companions'),texture('faces')]);
-      const key=swordsman(id)?id+star:id;
+      const key=rankedSculpt(id)?id+star:id;
       const active=courts.get(key) ?? createCourt(renderer,id,map,detail,star);
       courts.set(key,active);
       return {paint:active.paint,leave};

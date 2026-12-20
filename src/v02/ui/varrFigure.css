@@ -113,3 +113,5 @@
 .varr-stage .entrance-art[data-hero=aurelia] img { left:49%; transform:translateX(-25%); clip-path:inset(0 50% 0 0) }
 .varr-stage .entrance-art[data-hero=kael] img { left:50%; transform:translateX(-75%); clip-path:inset(0 0 0 50%) }
 .varr-stage .entrance-art[data-hero=kael][data-detail] img { transform:translateX(-77%) }
+.varr-stage .entrance-art[data-hero=elara] img { left:50% }
+.varr-stage .entrance-art[data-hero=elara][data-detail] img { left:41%; height:226%; top:2% }

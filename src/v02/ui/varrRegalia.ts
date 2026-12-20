@@ -4,10 +4,10 @@ import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 // All four materials share one atlas. Keep a small inset at the tile edges.
 export function regalia(map:T.Texture,id:CourtId='varr') {
-  const general=id==='varr', dawn=id==='solara', queen=id==='aurelia', scout=id==='kael';
+  const general=id==='varr', dawn=id==='solara', queen=id==='aurelia', scout=id==='kael', medic=id==='elara';
   const faceTile=scout || id==='rowan' ? 1 : 0;
   function hairUV(g:T.BufferGeometry,i:number,u:number,v:number){
-    if(general) uv(g,i,1,u,v);
+    if(general || medic) uv(g,i,1,u,v);
     else uv(g,i,faceTile+2,u,v);
   }
   const silk=new T.MeshStandardMaterial({map,side:T.DoubleSide,roughness:.89});
@@ -30,14 +30,19 @@ export function regalia(map:T.Texture,id:CourtId='varr') {
 
   // Parametric sections from scalp to chin, with independent jaw width,
   // front and back depth. The ears and hairline meet the temples at the seam.
-  function portrait(head:T.Group){
+  function portrait(head:T.Group,star=1){
     const face=new T.PlaneGeometry(1,1,88,76);
     const pos=face.attributes.position;
     const colors=new Float32Array(pos.count*3);
     // Each row is height fraction, half-width, face depth, nape depth.
     // The mystic has a rounder forehead and a short, soft chin. The ranger
     // carries more width through the mandible and a deeper brow.
-    const sections=queen ? [
+    const sections=medic ? [
+      [0,.16,.20,-.26],[.13,.308,.375,-.38],[.258,.362,.407,-.412],
+      [.38,.367,.39,-.392],[.505,.379,.404,-.366],[.627,.352,.418,-.3],
+      [.737,.312,.409,-.218],[.831,.259,.394,-.119],[.894,.198,.39,.005],
+      [.956,.131,.379,.099],[1,.084,.261,.134]
+    ] : queen ? [
       [0,.15,.22,-.25],[.12,.32,.379,-.39],[.25,.36,.414,-.415],
       [.38,.357,.39,-.397],[.495,.371,.419,-.35],[.62,.339,.408,-.296],
       [.75,.307,.411,-.21],[.82,.267,.404,-.122],[.91,.191,.412,.018],
@@ -77,7 +82,9 @@ export function regalia(map:T.Texture,id:CourtId='varr') {
         : .032*feature(.164,.34,.12,.046)-.017*feature(.165,.397,.097,.049);
       const cheeks=dawn ? .036*feature(.195,.535,.134,.103)
         : general ? .044*feature(.225,.49,.109,.072) : .047*feature(.224,.48,.09,.079)-.018*feature(.246,.654,.078,.101);
-      const nose=queen ?
+      const nose=medic ?
+        .053*feature(0,.49,.045,.123)+.057*feature(0,.585,.061,.043)+.024*feature(.055,.605,.034,.031)
+        : queen ?
         .062*feature(0,.478,.04,.142)+.062*feature(0,.579,.055,.045)+.025*feature(.051,.608,.031,.024)
         : scout ? .077*feature(0,.487,.045,.158)+.059*feature(0,.589,.065,.044)+.033*feature(.058,.6,.031,.026)
         : dawn ?
@@ -85,20 +92,22 @@ export function regalia(map:T.Texture,id:CourtId='varr') {
         : !general ? .085*feature(0,.472,.059,.149)+.067*feature(0,.582,.072,.052)+.037*feature(.062,.592,.035,.03)
         : .074*feature(0,.468,.056,.133)+.056*feature(0,.545,.076,.068)
         +.055*feature(.067,.579,.034,.029);
-      const lips=queen ? .026*feature(.034,.708,.089,.022)+.031*feature(0,.749,.086,.023) : dawn ?
+      const lips=medic ? .019*feature(.03,.719,.109,.021)+.024*feature(0,.76,.121,.029) : queen ? .026*feature(.034,.708,.089,.022)+.031*feature(0,.749,.086,.023) : dawn ?
         .024*feature(.035,.716,.092,.021)+.029*feature(0,.766,.105,.024)-.011*feature(0,.817,.118,.025)
         : .021*feature(0,.708,.127,.035)+.016*feature(0,.759,.113,.025)-.013*feature(0,.806,.126,.027);
       const z=(front+back)/2+(front-back)/2*c + Math.max(0,c)*(sockets+cheeks+nose+lips);
       const y=.754-.97*v+(general ? .094 : .043)*(1-c)*T.MathUtils.smoothstep(v,.65,1)
         +(general ? 0 : .037*T.MathUtils.smoothstep(v,.93,1));
       const beard=general ? T.MathUtils.smoothstep(v+.155*(x/.34)**2,.768,.853) : 0;
-      const eye=feature(dawn ? .182 : .163,dawn ? .399 : general ? .396 : .372,.078,.032);
-      const tone=(1-.46*beard)*(1+(dawn ? .63 : 1.59)*eye);
+      const eye=feature(medic ? .178 : dawn ? .182 : .163,dawn ? .399 : general ? .396 : .372,.078,.032);
+      const tone=(1-.46*beard)*(1+(medic ? .53 : dawn ? .63 : 1.59)*eye);
       colors.set([tone,tone,tone],3*i);
       pos.setXYZ(i,x,y,z);
       // Register pupils and nose to the painted face before wrapping at temples.
-      const u=(queen ? .508 : scout ? .514 : dawn ? .518 : general ? .54 : .511)+(general ? .86 : .946)*x+.07*Math.sign(a)*(1-c);
-      uv(face,i,faceTile,u,general ? .008+v*.975 : Math.min(.92,v*.975-.013));
+      const u=medic ? .5+1.335*x+.071*Math.sign(a)*(1-c) : (queen ? .508 : scout ? .514 : dawn ? .518 : general ? .54 : .511)+(general ? .86 : .946)*x+.07*Math.sign(a)*(1-c);
+      // Elara's painted pupils and lips sit at 32% and 80% of the face tile.
+      const mapped=v<.38?v*.831:v<.74?.316+(v-.38)*1.353:.803+(v-.74)*1.13;
+      uv(face,i,faceTile,u,medic ? Math.min(.972,mapped) : general ? .008+v*.975 : Math.min(.92,v*.975-.013));
     }
     face.setAttribute('color',new T.BufferAttribute(colors,3));
     face.computeVertexNormals();
@@ -138,7 +147,45 @@ export function regalia(map:T.Texture,id:CourtId='varr') {
       g.computeVertexNormals();
       hair.push(g);
     }
-    if(queen || scout){
+    if(medic){
+      for(let i=-16;i<=16;i++){
+        const x=i*.023,d=.042*Math.sin(13*i);
+        lock([[x*.67,.661,.334],[x,.85-1.32*x*x+d,.219],[x,.861-x*x,-.145],
+          [x*.82,.586,-.425],[.08+x*.33,.415,-.57]],.067,i+16);
+      }
+      for(const s of [-1,1])for(let i=0;i<27;i++){
+        const k=i/26,d=.047*Math.sin(17*i+s);
+        lock([[.079,.673,.321-k*.389],[s*.186,.822+d-k*.27,.327-.41*k],
+          [s*.36,.644+d-.211*k,.196-.368*k],[s*.395,.545-.317*k,-.13],
+          [s*.24,.429+d,-.39],[.082,.483,-.512]],.063,i);
+        if(i<8)lock([[s*.221,.702,.298],[s*.326,.575+d,.243],[s*.361,.396,.179],
+          [s*(.389+d),.254,.197],[s*.353,.115,.201],[s*.397,.012+d,.173]],.012,i);
+        if(star===3)lock([[s*.266,.48,-.28],[s*.43,.182,-.363+d],
+          [s*(.513+d),-.101,-.454],[s*.408,-.325+d,-.489],
+          [s*(.689+d),-.54,-.627+k*.31],[s*.814,-.46+d,-.635]],.047,i);
+      }
+      for(const s of [-1,1])for(let i=0;i<9;i++){
+        const d=.041*Math.sin(3*i+s);
+        lock([[.078,.72,.326],[s*.124,.764+d,.381],[s*.305,.634+d,.334],
+          [s*.397,.482,.149],[s*.358,.353+d,.183],[s*.392,.203,.173],
+          [s*.355,.092,.208]],.016,i);
+      }
+      for(const s of [-1,1])for(let i=0;i<12;i++){
+        const k=i/11;
+        lock([[s*.233,.687,.202],[s*.381,.476-.115*k,.111],
+          [s*.396,.37-.257*k,-.042],[s*.349,.34-.247*k,-.284],
+          [s*.178,.429-.079*k,-.536]],.043,i);
+      }
+      // Coil the bun around an axis facing the back of the head.
+      for(let i=0;i<18;i++){
+        const a=i*Math.PI/9;
+        const path=Array.from({length:10},(_,j)=>{
+          const t=j/9,r=.092+.169*Math.sin(t*Math.PI);
+          return [.118+r*Math.cos(a+3*t),.421+r*Math.sin(a+3*t),-.354-.346*t];
+        });
+        lock(path,.073,i);
+      }
+    }else if(queen || scout){
       // Aurelia's hair sweeps back in long waves. Kael wears a short windswept fringe.
       for(let i=-16;i<=16;i++){
         const x=i*.023,b=.053*Math.cos(i*21),h=.86-1.37*x*x+b;

@@ -1,3 +1,4 @@
+import {figureParts} from './figureParts';
 import * as T from 'three';
 import {regalia} from './varrRegalia';
 import {bend} from './limbPose';
@@ -11,31 +12,10 @@ export function swordKnight(id:'aurelia'|'kael',star:number,mail:T.Texture,faces
   const gold=royal?0xe8b654:0xb3854b,steel=0x9daec7,hide=0x46251a;
   const cloth=royal?0x123977:0x343c1b,armour=royal?steel:hide;
   const root=new T.Group();
-  function group(parent:T.Group,x=0,y=0,z=0){
-    const g=new T.Group();g.position.set(x,y,z);parent.add(g);return g;
-  }
+  const {group,part,oval,band,edge}=figureParts(gold,steel);
   const torso=group(root),head=group(torso,0,1.89,.089),cape=group(torso,0,1.45,-.34);
   head.scale.setScalar(royal?.768:.794);
   const hair=regalia(faces,id).portrait(head);
-  const materials=new Map<number,T.MeshStandardMaterial>();
-  function part(parent:T.Group,shape:T.BufferGeometry,c:number,at:Point){
-    const metal=c===gold||c===steel;
-    if(!materials.has(c))materials.set(c,new T.MeshStandardMaterial({
-      color:c,metalness:metal?.56:.06,roughness:metal?.31:.81
-    }));
-    const m=new T.Mesh(shape,materials.get(c));
-    parent.add(m);m.position.set(...at);return m;
-  }
-  function oval(p:T.Group,c:number,at:Point,x:number,y=x,z=x){
-    return part(p,new T.SphereGeometry(1,24,16).scale(x,y,z),c,at);
-  }
-  function band(p:T.Group,c:number,y:number,r:number,h:number,b=r){
-    return part(p,new T.CylinderGeometry(r,b,h,24),c,[0,y,0]);
-  }
-  function edge(p:T.Group,c:number,path:Point[],r=.017){
-    const curve=new T.CatmullRomCurve3(path.map(v=>new T.Vector3(...v)));
-    return part(p,new T.TubeGeometry(curve,24,r,7,false),c,[0,0,0]);
-  }
   function panel(p:T.Group,top:boolean,shape:(x:number,v:number)=>Point){
     const g=new T.PlaneGeometry(1,1,48,32),{uv,position}=g.attributes;
     for(let i=0;i<uv.count;i++){
