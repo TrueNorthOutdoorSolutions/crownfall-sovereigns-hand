@@ -5,13 +5,44 @@
 .film-halo { background:radial-gradient(ellipse at 50% 47%,#62dfd18a,transparent 28%),repeating-conic-gradient(from 14deg at 50% 49%,#4feafa10,transparent 9deg,#ffdfa10b 13deg),radial-gradient(ellipse,#0d425f 5%,#071d32 45%,#010609 77%); animation:halo 12s both }
 .film-dust i { position:absolute; width:2px; height:2px; border-radius:50%; background:#ffdfa0; box-shadow:0 0 5px #ffc572; animation:drift 6s linear infinite }
 .film-dust i:nth-child(3n) { width:4px; height:4px; filter:blur(1px); animation-duration:4s }
-.summit { display:grid; justify-items:center; width:100%; font:600 min(6.6vw,8vh)/1.2 var(--display); text-align:center; animation:summit 3.25s both; filter:drop-shadow(0 4px 14px #04111d) }
-.summit svg { width:4.5em; margin-bottom:.24em; filter:drop-shadow(0 0 18px #c3faff33) }
-.summit strong { font-weight:600; letter-spacing:.045em; background:linear-gradient(#fff,#fff0cd 54%,#ba8948); color:transparent; background-clip:text }
-.summit span,.summit small { display:flex; gap:1.3em; align-items:center; letter-spacing:.58em; padding-left:.58em; font:500 max(.37em,14px) var(--display); color:#f3d190 }
-.summit span:before,.summit span:after { content:''; width:4.5em; height:1px; background:linear-gradient(90deg,transparent,#d4a45c) }
-.summit span:after { transform:rotate(180deg) }
-.summit small { margin-top:3.2em; color:#d2efed; text-transform:uppercase; font:500 max(.19em,11px) var(--ui) }
+.film-flight {
+  width:min(39vw,36dvh); aspect-ratio:5/7; perspective:105vmin;
+  transform-style:preserve-3d; pointer-events:none; animation:flight 3.1s both;
+}
+.film-flight img {
+  position:absolute; inset:0; width:100%; height:100%; border-radius:5%;
+  box-shadow:0 0 3px 2px #fff3c4,0 0 32px #ffbe4aaf,0 0 100px #ffc45666;
+  animation:draw-first 3s both;
+}
+.film-flight div {
+  position:absolute; inset:0; display:grid; place-items:center; transform-style:preserve-3d;
+  animation:shard-orbit 2.96s both;
+}
+.film-flight i {
+  width:10%; aspect-ratio:1/2.4; background:conic-gradient(from 0deg,#fff 23deg,#0995a6 23deg 90deg,#084669 90deg 157deg,#52e9ec 157deg 180deg,#1097ab 180deg 203deg,#78ffff 203deg 270deg,#26c9d8 270deg 337deg,#ddffff 337deg);
+  clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%); animation:shard-face 2.96s both;
+}
+.film-flight div:before { content:''; position:absolute; width:70%; aspect-ratio:1; background:radial-gradient(#efffff,#3ff8ff77 12%,transparent 63%); animation:shard-face 2.96s both }
+.film-flight:after {content:''; position:absolute; inset:-70% -180%; background:radial-gradient(ellipse,#ffffea 3%,#ffdb85aa 13%,transparent 62%),linear-gradient(transparent 49.5%,#fff2b7 50%,transparent 50.5%); animation:film-burst .89s 2.54s both}
+@keyframes flight { 0% {transform:translateY(12%) scale(.55)} 80% {transform:scale(1.06)} 94% {opacity:1} 100% {opacity:0;visibility:hidden} }
+@keyframes draw-first {
+  0% {transform:translateY(80%) rotateY(-254deg) rotateZ(33deg);opacity:0}
+  28% {opacity:1}
+  67% {transform:translateY(-3%) rotateY(12deg) rotateZ(-4deg);filter:brightness(1)}
+  86% {opacity:1;transform:rotateY(-8deg);filter:brightness(1.35)}
+  100% {transform:rotateY(-90deg) scale(.12);filter:brightness(5);opacity:0}
+}
+@keyframes shard-orbit {
+  from {transform:rotateZ(-24deg) rotateX(-18deg) rotateY(var(--phase)) translateZ(52vmin)}
+  77% {transform:rotateZ(19deg) rotateX(-23deg) rotateY(calc(var(--phase) + 218deg)) translateZ(31vmin)}
+  to {transform:rotateZ(26deg) rotateX(-23deg) rotateY(calc(var(--phase) + 326deg)) translateZ(0);opacity:0}
+  85% {opacity:1}
+}
+@keyframes shard-face {
+  from {transform:rotateY(calc(0deg - var(--phase)))}
+  77% {transform:rotateY(calc(-218deg - var(--phase)))}
+  to {transform:rotateY(calc(-326deg - var(--phase)))}
+}
 .film-crown { width:min(108vw,100dvh); aspect-ratio:1; display:grid; place-items:center; animation:circlet 4.32s 2.78s both; pointer-events:none }
 .film-crown canvas { position:absolute; width:100%; height:100% }
 .film-crown .regal-crest { width:48% }
@@ -33,9 +64,8 @@
 .film.paused *,.film.paused:after { animation-play-state:paused }
 @keyframes curtain { 0%,100% {opacity:1} 5%,94% {opacity:0} }
 @keyframes drift { from { transform:translate(-1vw,18vh); opacity:0 } 35%,60% {opacity:.83} to {transform:translate(4vw,-24vh);opacity:0} }
-@keyframes summit { 0% {opacity:0;transform:scale(.82)} 23%,77% {opacity:1} 100% {opacity:0;transform:scale(1.08)} }
-@keyframes halo { 0%,24% {opacity:.97} 40%,51% {opacity:.64} 63%,100% {opacity:.08} }
-@keyframes film-world { from {transform:scale(1.44)} 52% {transform:scale(1.12)} 58% {transform:scale(1.23)} to {transform:scale(1.02)} }
+@keyframes halo { 0% {opacity:0} 18% {opacity:.2} 25% {opacity:.8} 40%,51% {opacity:.64} 63%,100% {opacity:.08} }
+@keyframes film-world { from {transform:scale(1.01)} 26% {transform:scale(1.44) translateY(6%)} 52% {transform:scale(1.12)} 58% {transform:scale(1.23)} to {transform:scale(1.02)} }
 @keyframes circlet { 0%,100% {opacity:0} 15%,85% {opacity:1} }
 @keyframes film-burst { 0%,100% {opacity:0;transform:scale(.2)} 30% {opacity:.95;transform:scale(1.35)} 95% {opacity:0;transform:scale(2)} }
 @keyframes deal {
@@ -51,13 +81,9 @@
 }
 @media(max-height:480px) { .film-controls {bottom:4px; right:6px} .film-name {top:61%} }
 .film.quiet *,.film.quiet:after { animation:none }
-.film.quiet :is(.film-dust,.film-crown,.film-flare,.film-halo),.film.quiet:after { display:none }
-.film.quiet .summit { animation:still-slate 2s step-end both }
-.film.quiet .film-hand,.film.quiet .film-name { animation:still-title 2s step-end both }
+.film.quiet :is(.film-flight,.film-dust,.film-crown,.film-flare,.film-halo),.film.quiet:after { display:none }
 .film.quiet .film-hand > div {transform:translateX(calc(var(--n)*47%)) rotateZ(calc(var(--n)*12deg))}
-@keyframes still-slate {from {opacity:1} to {opacity:0} }
 
-@keyframes still-title {from {opacity:0} to {opacity:1} }
 .film-sparks { width:0; height:0 }
 .film-sparks i { position:absolute; width:4px; height:21px; clip-path:polygon(50% 0,100% 76%,50% 100%,0 76%); background:linear-gradient(#ffb84b,#fff); animation:film-spark 1.24s cubic-bezier(.1,.5,.25,1) both }
 .film-sparks i:nth-child(3n) { background:#97fff7; width:8px; height:28px }
