@@ -16,7 +16,7 @@ const smooth = T.MathUtils.smoothstep;
 // sample different points in the action without competing for WebGL contexts.
 function createCourt(renderer:T.WebGLRenderer,id:CourtId,map:T.Texture,detail:T.Texture,star:number) {
   const scene = new T.Scene();
-  const rig=id==='varr'?varrModel(map,detail):undefined;
+  const rig=id==='varr'?varrModel(map,detail,star):undefined;
   const guest=id==='seren'?starKeeper(star,map):id==='elara'?fieldSurgeon(star,map):swordsman(id)?swordKnight(id,star,map,detail):id!=='varr'?companion(id,map,detail):undefined;
   const root=rig?.root ?? guest!.root;
   const camera = new T.OrthographicCamera(-3,3,3,-3,.1,40);
@@ -26,11 +26,11 @@ function createCourt(renderer:T.WebGLRenderer,id:CourtId,map:T.Texture,detail:T.
     source.position.set(x,y,z);
     scene.add(source);
   }
-  light(0xffd29c,2.5,4,6,3);
+  light(0xffdbb0,2.32,-4,6,4);
   light(0xffd39c,5,-3,4,-3);
-  light(0x86bfff,1.05,-5,1,2);
+  light(0x86bfff,1.49,5,1,2);
   light(0xffedce,.57,0,0,4);
-  light(0xffebce,2.8,4,1,-4);
+  light(0xffebce,3.6,4,1,-4);
 
   // The trail is swept between two points on the moving blade.
   const strip=new T.BufferGeometry();
@@ -46,6 +46,12 @@ function createCourt(renderer:T.WebGLRenderer,id:CourtId,map:T.Texture,detail:T.
   const trail=new T.Mesh(strip,new T.MeshBasicMaterial({
     side:T.DoubleSide,vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending
   }));
+  // Fade both geometry edges as well as the colour to avoid a dark
+  // silhouette on the transparent gallery canvas.
+  trail.material.onBeforeCompile=shader=>{
+    shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',
+      '#include <color_fragment>\ndiffuseColor.a*=smoothstep(.02,.75,diffuseColor.b);');
+  };
   trail.frustumCulled=false;
   scene.add(trail);
   // Floor contact follows the moving boots on the general's lunge.
@@ -60,7 +66,7 @@ function createCourt(renderer:T.WebGLRenderer,id:CourtId,map:T.Texture,detail:T.
   const up=new T.Vector3(0,1,0), axis=new T.Vector3();
   function pose(action:Maneuver,t:number,angle:number) {
     if(!rig)return guest!.pose(action,t,angle);
-    const {body,legs,shins,thighs,elbows,arm,head,mane,guard,cloak,sword}=rig;
+    const {body,legs,shins,thighs,elbows,arm,head,mane,guard,cloak,sword,shield}=rig;
     const attack=action==='Attack', defend=action==='Defend', walk=action==='Move';
     // Measure each footfall in local space. Shift the hips after planting
     // the leading foot so the rear foot can stay put through the lunge.
@@ -91,6 +97,21 @@ function createCourt(renderer:T.WebGLRenderer,id:CourtId,map:T.Texture,detail:T.
     guard.rotation.set(-.06-.66*wind+.71*cut-.93*brace+.35*stride+.15*recoil,0,.1+.64*cut-.55*brace);
     elbows[1].rotation.x=-.18-.69*brace-.35*wind;
     sword.rotation.set(.31-.36*wind+.1*cut-.1*brace+.26*follow,0,.09-.52*wind+.42*cut+1.24*brace);
+    // Aim the shield in body space, independent of the elbow bend.
+    const rest=1-Math.max(wind,cut,brace,Math.abs(stride));
+    arm.rotation.z-=.193*rest;
+    elbows[0].rotation.x-=.781*rest;
+    guard.rotation.z+=.344*rest;
+    elbows[1].rotation.x-=.927*rest;
+    shield.quaternion.copy(guard.quaternion).multiply(elbows[1].quaternion).invert()
+      .multiply(new T.Quaternion().setFromEuler(new T.Euler(-.053+.12*recoil,1.006-.771*brace+.277*cut,-.064)));
+    // Keep the broad face of the blade visible above the gauntlet.
+    const hilt=new T.Vector3(.617,-.371,-.796).normalize();
+    const across=new T.Vector3(hilt.y,-hilt.x,0).normalize();
+    const ready=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(
+      across,hilt,new T.Vector3().crossVectors(across,hilt)));
+    ready.premultiply(arm.quaternion.clone().multiply(elbows[0].quaternion).invert());
+    sword.quaternion.slerp(ready,rest);
     // Keep the soles level. Solve the two links from each planted ankle
     // to its moving hip with the knee pointing towards the toes.
     legs.forEach((leg,i)=>{
@@ -128,8 +149,8 @@ function createCourt(renderer:T.WebGLRenderer,id:CourtId,map:T.Texture,detail:T.
     const radius=close?(rig?1.01:.897):3.04+.51*pull;
     camera.top=camera.right=radius;
     camera.bottom=camera.left=-radius;
-    const y=close?(rig?4.07:4.163):2.09+.32*pull;
-    camera.position.set(0,y+(close ? -.09 : 2.14),13);
+    const y=close?(rig?4.24:4.163):(rig?2.43:2.09)+.32*pull;
+    camera.position.set(0,y+(close ? -.09 : rig ? .44 : 2.14),13);
     camera.lookAt(0,y,0);
     camera.updateProjectionMatrix();
     trail.visible=!!rig && attack && t>.36 && t<.81;
@@ -187,7 +208,7 @@ function trimGuests(limit:number){
 }
 export async function enlist(id:string,star:number){
   window.clearTimeout(release);
-  const renderer=shared??=new T.WebGLRenderer({alpha:true,antialias:false});
+  const renderer=shared??=new T.WebGLRenderer({alpha:true,antialias:true});
   users++;
   let guest:ReturnType<typeof guests.get>;
   function leave(){

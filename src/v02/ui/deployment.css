@@ -66,7 +66,7 @@
   display:flex; flex-direction:column; align-items:center; justify-content:center; gap:20px;
 }
 .deploy-preview::backdrop { background:#0009 }
-.deploy-preview > div:last-child:not(.varr-practice) { display:flex; position:relative; gap:8px }
+.deploy-preview > div:last-child:not(.champion-hall) { display:flex; position:relative; gap:8px }
 @media (max-width:740px), (max-height:580px) {
   .deploy-preview .deployment { zoom:.48; zoom:min(.85,calc(100vw / 740px),calc(80vh / 480px)) }
   .deploy-preview .btn { padding:8px; font-size:15px }
@@ -95,7 +95,7 @@
 .deploy-preview:has(.varr-model[data-ready]) .turn-varr {
   display:block; position:absolute; width:100%; text-align:center; top:-30px; text-shadow:0 1px 4px #000; color:#beeaff; font:16px var(--ui);
 }
-.deploy-preview > div:last-child:not(.varr-practice) { z-index:4 }
+.deploy-preview > div:last-child:not(.champion-hall) { z-index:4 }
 @media (prefers-reduced-motion:no-preference) {
   html:not(.reduce-motion) .varr-model[data-ready] ~ .deploy-print { animation:varr-altar .68s ease-in-out both }
   html:not(.reduce-motion) .varr-model[data-ready] ~ .deploy-field { animation:varr-flare 1.7s ease-out both }
@@ -118,7 +118,7 @@
 .deploy-preview[data-portrait] .varr-model { mask-image:linear-gradient(#000 77%,transparent 99%) }
 .deploy-preview[data-portrait] .deploy-print { visibility:hidden }
 @media (max-width:420px) {
-  .deploy-preview:has(.varr-model) > div:last-child:not(.varr-practice) { gap:4px }
+  .deploy-preview:has(.varr-model) > div:last-child:not(.champion-hall) { gap:4px }
   .deploy-preview:has(.varr-model) .btn { font-size:14px; padding:8px 6px }
 }
 
@@ -136,9 +136,9 @@
 }
 .deploy-preview .deployment.varr-court { zoom:1; width:min(94vw,calc(100dvh - 138px),920px) }
 .deploy-preview:has(.varr-court) .varr-focus { display:block }
-.deploy-preview[data-varr] > div:last-child:not(.varr-practice) { max-width:98vw; flex-wrap:wrap; justify-content:center; gap:6px }
+.deploy-preview[data-varr] > div:last-child:not(.champion-hall) { max-width:98vw; flex-wrap:wrap; justify-content:center; gap:6px }
 @media (max-width:640px) {
-  .deploy-preview[data-varr] > div:last-child:not(.varr-practice) { display:grid; grid-template-columns:1fr 1fr }
+  .deploy-preview[data-varr] > div:last-child:not(.champion-hall) { display:grid; grid-template-columns:1fr 1fr }
   .deploy-preview[data-varr] .btn { padding:8px 6px; font-size:14px }
 }
 @media (max-width:940px) {

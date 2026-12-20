@@ -4,6 +4,7 @@ import {portraitImage} from './cardart';
 import React, { useEffect, useRef, useState } from 'react';
 import {setSetting,useSettings} from '../settings';
 import type {Maneuver} from './varrCombat';
+import {VoicePreview} from './VoicePreview';
 import './varrFigure.css';
 
 export function EntranceArt({id,star=1,close=false}:{id:string; star?:number;close?:boolean}){
@@ -16,10 +17,10 @@ export function EntranceArt({id,star=1,close=false}:{id:string; star?:number;clo
   </span>;
 }
 
-export function VarrFigure({id,star=1,action, large=false, close=false, take=0, facing=.42}:{
-  id:string; star?:number; action:Maneuver; large?:boolean; close?:boolean; take?:number; facing?:number;
+export function VarrFigure({id,star=1,action, large=false, close=false, take=0, facing=.42, spin=false}:{
+  id:string; star?:number; action:Maneuver; large?:boolean; close?:boolean; take?:number; facing?:number; spin?:boolean;
 }) {
-  const resolution=large ? Math.min(760,Math.ceil(innerWidth*1.2)) : 192;
+  const resolution=large ? Math.min(1400,Math.ceil(innerWidth*1.75)) : 192;
   const ref=useRef<HTMLCanvasElement>(null);
   const angle=useRef(facing);
   const still=useSettings().reduceMotion || matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -37,7 +38,9 @@ export function VarrFigure({id,star=1,action, large=false, close=false, take=0, 
       dragging=e.clientX;
       dirty=true;
     };
+    const releaseDrag=()=>{dragging=undefined;};
     if(large){
+      canvas.addEventListener('lostpointercapture',releaseDrag);
       canvas.addEventListener('pointerdown',down);
       canvas.addEventListener('pointermove',move);
     }
@@ -49,9 +52,13 @@ export function VarrFigure({id,star=1,action, large=false, close=false, take=0, 
       let elapsed=0,last=0;
       const tick=(now:number)=>{
         if(!running)return;
-        const moving=!still && (action==='Ready' ? large && id==='seren' : elapsed<1.6);
+        const moving=!still && (spin || (action==='Ready' ? large && id==='seren' : elapsed<1.6));
         if(!document.hidden && (dirty || (moving && now-last>32))){
-          if(last) elapsed+=Math.min(.26,(now-last)/1000);
+          if(last){
+            const dt=Math.min(.26,(now-last)/1000);
+            elapsed+=dt;
+            if(spin && !still && dragging===undefined)angle.current+=dt*.74;
+          }
           const t=still ? (action==='Attack' ? .57 : .63) : action==='Ready' ? elapsed : Math.min(1.6,elapsed);
           try {
             paint(canvas,action,t,angle.current,close);
@@ -67,11 +74,12 @@ export function VarrFigure({id,star=1,action, large=false, close=false, take=0, 
     return ()=>{
       running=false;
       cancelAnimationFrame(frame);
+      canvas.removeEventListener('lostpointercapture',releaseDrag);
       canvas.removeEventListener('pointerdown',down);
       canvas.removeEventListener('pointermove',move);
       release?.();
     };
-  },[id,star,action,close,large,still,take]);
+  },[id,star,action,close,large,still,take,spin]);
   return <span className="varr-live" data-champion={id} data-star={star} data-status={status} data-action={action} data-close={close||undefined}>
     {status!=='ready' && <EntranceArt id={id} star={star} close={close}/>}
     <canvas aria-hidden="true" ref={ref} width={resolution} height={resolution}/>
@@ -87,13 +95,17 @@ export function VarrPractice({initial='varr',initialStar=1,startArt=false,startB
   const card=champion(id);
   const index=roster.indexOf(id);
   const form=id+'/'+star;
-  const {miniatures}=useSettings();
+  const {miniatures,reduceMotion}=useSettings();
+  const [spin,setSpin]=useState(false);
+  const [rear,setRear]=useState(false);
+  const [zoom,setZoom]=useState(1);
+  const motion=!reduceMotion && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   const [action,setAction]=useState<Maneuver>('Ready');
   const [take,setTake]=useState(0);
   const [close,setClose]=useState(false);
   const [art,setArt]=useState(startArt);
   function choose(key:string,rank=star){
-    setId(key);setStar(rank);setAction('Ready');setTake(n=>n+1);
+    setRear(false);setSpin(false);setZoom(1);setClose(false);setId(key);setStar(rank);setAction('Ready');setTake(n=>n+1);
     setBrowse(false);setFilter('');
   }
   const matches=roster.filter(key=>champion(key).name.toLowerCase().includes(filter.trim().toLowerCase()));
@@ -110,36 +122,52 @@ export function VarrPractice({initial='varr',initialStar=1,startArt=false,startB
       {!matches.length && <p>No champions found.</p>}
     </div>
   </section>;
-  return <div className="varr-practice">
+  const rankable=!hasSculpt(id)||rankedSculpt(id);
+  const long=card.name.length>15;
+  return <div className="champion-hall" style={{backgroundImage:'url('+import.meta.env.BASE_URL+'v02/summons/gallery.webp)'}}>
     <header>
-      <nav aria-label="Choose champion">
-        <button aria-label="Previous champion" onClick={()=>choose(roster[(index+roster.length-1)%roster.length])}>‹</button>
-        <button className="court-choose" onClick={()=>setBrowse(true)}>
-          <img alt="" src={portraitImage(id)}/><span>{card.name}<small>Browse all {roster.length} ▾</small></span>
-        </button>
-        <button aria-label="Next champion" onClick={()=>choose(roster[(index+1)%roster.length])}>›</button>
-      </nav>
-      {(!hasSculpt(id)||rankedSculpt(id)) && <nav className="court-stars" aria-label="Star level">
+      <button className="court-choose" onClick={()=>setBrowse(true)}>‹ Champion gallery</button>
+      <strong>Crownfall</strong>
+      <button onClick={onExit}>Back ›</button>
+    </header>
+    <section className="hall-label">
+      <small>♛　{[...card.line.origins,...card.line.classes].join(' / ')}</small>
+      <h1 data-long={long||undefined}>{card.name}</h1>
+      <p>{card.title}</p>
+      {rankable && <nav aria-label="Star level" className="hall-ranks">
         {[1,2,3].map(n=><button key={n} aria-label={n+' star'} aria-pressed={star===n}
           onClick={()=>{if(rankedSculpt(id))setArt(false);choose(id,n);}}>{'★'.repeat(n)}</button>)}
       </nav>}
-    </header>
-    <div className="varr-stage">
-      {art ? <EntranceArt key={form} id={id} star={star} close={close}/> :
-        <VarrFigure key={form} id={id} star={star} large action={action} take={take} close={close}/>}
-      <button type="button" className="court-art" onClick={()=>setArt(!art)}>{art?'3D model':'Artwork'}</button>
+      <VoicePreview ids={[star===1||!rankable?id:id+'-'+star]}/>
+    </section>
+    <div className="hall-platform" data-focus={close||undefined}>
+      <div className="varr-stage" data-art={art||undefined} onWheel={e=>{
+        if(!art)setZoom(z=>Math.min(2.35,Math.max(.8,z-e.deltaY*.001)));
+      }} style={{'--zoom':zoom} as React.CSSProperties}>
+        {art ? <EntranceArt key={form} id={id} close={close}/> :
+          <VarrFigure key={form+rear} id={id} star={star} large action={action} take={take} close={close}
+            facing={rear?Math.PI:id==='varr'?-.127:.34} spin={spin && motion}/>}
+      </div>
     </div>
-    <small>{card.title} · {art?'Opening artwork':'Drag to rotate'}</small>
-    <nav aria-label={card.name+" moves"}>
-      {(['Ready','Move','Attack','Defend'] as const).map(a=>
-        <button key={a} className="btn" aria-pressed={!art && a===action} onClick={()=>{
-          setArt(false); setClose(false); setAction(a); setTake(n=>n+1);
-        }}>{a}</button>)}
+    <nav className="hall-views" aria-label="View">
+      <button onClick={()=>{setSpin(false);setZoom(1);setArt(!art);}}>{art?'3D model':'Artwork'}</button>
+      <button onClick={()=>{setZoom(1);setClose(!close);}}>{close?'Full view':'Close-up'}</button>
+      {!art && <button onClick={()=>{setRear(!rear);setSpin(false);setClose(false);setZoom(1);setAction('Ready');}}>{rear?'Front':'Rear'}</button>}
+      {motion && !art && <button aria-pressed={spin} onClick={()=>setSpin(!spin)}>{spin?'Stop rotation':'Rotate'}</button>}
+      <button aria-pressed={miniatures} onClick={()=>setSetting('miniatures',!miniatures)}>Miniatures {miniatures?'on':'off'}</button>
     </nav>
-    <nav>
-      <button className="btn" onClick={()=>setClose(!close)}>{close?'Full view':'Close-up'}</button>
-      <button className="btn" aria-pressed={miniatures} onClick={()=>setSetting('miniatures',!miniatures)}>Miniatures {miniatures?'on':'off'}</button>
-      <button className="btn" onClick={onExit}>Back</button>
-    </nav>
+    <footer>
+      <nav className="hall-cycle" aria-label="Choose champion">
+        <button aria-label="Previous champion" onClick={()=>choose(roster[(index+roster.length-1)%roster.length])}>‹</button>
+        <span>{art?'Opening artwork':'Drag to turn · Scroll to zoom'}</span>
+        <button aria-label="Next champion" onClick={()=>choose(roster[(index+1)%roster.length])}>›</button>
+      </nav>
+      <nav className="hall-actions" aria-label={card.name+" moves"}>
+        {(['Ready','Move','Attack','Defend'] as const).map(a=>
+          <button key={a} aria-pressed={!art && a===action} onClick={()=>{
+            setRear(false);setArt(false);setZoom(1);setClose(false);setAction(a);setTake(n=>n+1);
+          }}>{a}</button>)}
+      </nav>
+    </footer>
   </div>;
 }

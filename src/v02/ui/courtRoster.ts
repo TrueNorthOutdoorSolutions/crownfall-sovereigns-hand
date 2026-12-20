@@ -1,6 +1,6 @@
 import {ALL_LINES,champion} from '../content/cards';
 export function swordsman(id:string):id is 'aurelia'|'kael'{return id==='aurelia'||id==='kael';}
-export function rankedSculpt(id:string){return swordsman(id)||id==='elara'||id==='seren';}
+export function rankedSculpt(id:string){return id==='varr'||swordsman(id)||id==='elara'||id==='seren';}
 
 const sculpted = ['varr','rowan','solara','aurelia','kael','elara','seren'] as const;
 export type CourtId = typeof sculpted[number];
