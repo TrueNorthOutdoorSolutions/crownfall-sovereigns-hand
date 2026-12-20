@@ -1,5 +1,6 @@
 import {starKeeper} from './starKeeper';
 import {fieldSurgeon} from './fieldSurgeon';
+import {sharedModels,modelUrl} from './modelSource';
 import {arenaCourt} from './arenaCombat';
 import {swordKnight} from './swordKnight';
 import {hasSculpt,swordsman,rankedSculpt} from './courtRoster';
@@ -206,7 +207,7 @@ function trimGuests(limit:number){
     void entry.load.then(c=>c.dispose(),()=>{});
   }
 }
-export async function enlist(id:string,star:number){
+export async function enlist(id:string,star:number,close=false,board=false){
   window.clearTimeout(release);
   const renderer=shared??=new T.WebGLRenderer({alpha:true,antialias:true});
   users++;
@@ -224,24 +225,37 @@ export async function enlist(id:string,star:number){
     },8000);
   }
   try {
-    if(hasSculpt(id)){
-      const [map,detail=map,insignia=map]=await Promise.all(id==='elara'||id==='seren' ?
-        [texture(id+'-atlas')] : swordsman(id) ?
-        [texture('kingdom-mail'),texture('kingdom-faces')] : id==='varr' ?
-        [texture('varr/regalia'),texture('varr/mantle'),texture('varr/heraldry')] : [texture('companions'),texture('faces')]);
-      const key=rankedSculpt(id)?id+star:id;
-      const active=courts.get(key) ?? createCourt(renderer,id,map,detail,star,insignia);
-      courts.set(key,active);
-      return {paint:active.paint,leave};
+    // Prefer the paired rig. A missing inspection mesh falls back to the
+    // board mesh, then the local sculpt or card portrait on unpaired devices.
+    if(sharedModels || !hasSculpt(id)){
+      const inspect=sharedModels && close && id==='varr';
+      for(const portrait of inspect ? [true,false] : [false]){
+        const key=modelUrl(id,star,portrait);
+        guest=guests.get(key);
+        if(!guest){
+          guest={load:arenaCourt(id,star,portrait),refs:0};
+          guests.set(key,guest);
+        }
+        guest.refs++;
+        try {
+          const active=await guest.load;
+          return {paint:(...args:Parameters<ReturnType<typeof createCourt>['paint']>)=>active.paint(renderer,...args,board),leave};
+        } catch(error){
+          guest.refs--;
+          if(guests.get(key)===guest)guests.delete(key);
+          guest=undefined;
+          if(!hasSculpt(id))throw error;
+        }
+      }
     }
-    const key=id+'/'+star;
-    guest=guests.get(key);
-    if(!guest){
-      guest={load:arenaCourt(id,star).catch(error=>{guests.delete(key);throw error;}),refs:0};
-      guests.set(key,guest);
-    }
-    guest.refs++;
-    const active=await guest.load;
-    return {paint:(...args:Parameters<ReturnType<typeof createCourt>['paint']>)=>active.paint(renderer,...args),leave};
+    if(!hasSculpt(id))throw Error('Unknown figure');
+    const [map,detail=map,insignia=map]=await Promise.all(id==='elara'||id==='seren' ?
+      [texture(id+'-atlas')] : swordsman(id) ?
+      [texture('kingdom-mail'),texture('kingdom-faces')] : id==='varr' ?
+      [texture('varr/regalia'),texture('varr/mantle'),texture('varr/heraldry')] : [texture('companions'),texture('faces')]);
+    const key=rankedSculpt(id)?id+star:id;
+    const active=courts.get(key) ?? createCourt(renderer,id,map,detail,star,insignia);
+    courts.set(key,active);
+    return {paint:active.paint,leave};
   } catch(error){leave();throw error;}
 }

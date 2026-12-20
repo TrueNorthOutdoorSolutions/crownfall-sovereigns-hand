@@ -1,3 +1,4 @@
+import {modelUrl} from './modelSource';
 import * as T from 'three';
 import { loadFigure, disposeFigure } from './arenaFigures';
 
@@ -5,7 +6,7 @@ import { loadFigure, disposeFigure } from './arenaFigures';
 const poses = new Map<string, Promise<string>>();
 let renderer: T.WebGLRenderer | undefined;
 export function miniature(id:string, star:number) {
-  const key = id + '/' + star;
+  const key = modelUrl(id,star);
   const cached = poses.get(key);
   if (cached) return cached;
   if (poses.size >= 24) poses.delete(poses.keys().next().value!);

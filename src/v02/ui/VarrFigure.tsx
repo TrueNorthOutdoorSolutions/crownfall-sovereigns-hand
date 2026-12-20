@@ -1,3 +1,4 @@
+import {sharedModels,varrThumbnail} from './modelSource';
 import {roster,hasSculpt,swordsman,rankedSculpt} from './courtRoster';
 import {champion} from '../content/cards';
 import {portraitImage} from './cardart';
@@ -26,6 +27,8 @@ export function VarrFigure({id,star=1,action, large=false, close=false, take=0, 
   const ref=useRef<HTMLCanvasElement>(null);
   const angle=useRef(facing);
   const still=useSettings().reduceMotion || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const [missing,setMissing]=useState('');
+  const thumbnail=sharedModels && id==='varr' && !large ? varrThumbnail(star) : '';
   const [status,setStatus]=useState('loading');
   useEffect(()=>{
     let running=true, frame=0;
@@ -62,7 +65,7 @@ export function VarrFigure({id,star=1,action, large=false, close=false, take=0, 
     }
     import('./varrCombat').then(async ({enlist})=>{
       if(!running)return;
-      const {paint,leave}=await enlist(id,star);
+      const {paint,leave}=await enlist(id,star,close,!large);
       if(!running){leave();return;}
       release=leave;
       let elapsed=0,last=0;
@@ -75,7 +78,7 @@ export function VarrFigure({id,star=1,action, large=false, close=false, take=0, 
             elapsed+=dt;
             if(spin && !still && !pointers.size)angle.current+=dt*.74;
           }
-          const t=still ? (action==='Attack' ? .57 : .63) : action==='Ready' ? elapsed : Math.min(1.6,elapsed);
+          const t=still ? (action==='Attack' ? (sharedModels && id==='varr' ? .504 : .57) : .63) : action==='Ready' ? elapsed : Math.min(1.6,elapsed);
           try {
             paint(canvas,action,t,angle.current,close);
           } catch { setStatus('fallback'); return; }
@@ -97,7 +100,9 @@ export function VarrFigure({id,star=1,action, large=false, close=false, take=0, 
     };
   },[id,star,action,close,large,still,take,spin,setZoom]);
   return <span className="varr-live" data-champion={id} data-star={star} data-status={status} data-action={action} data-close={close||undefined}>
-    {status!=='ready' && <EntranceArt id={id} star={star} close={close}/>}
+    {status!=='ready' && (thumbnail && missing!==thumbnail ?
+      <img className="varr-thumbnail" alt="" src={thumbnail} onError={()=>setMissing(thumbnail)}/> :
+      <EntranceArt id={id} star={star} close={close}/>)}
     <canvas aria-hidden="true" ref={ref} width={resolution} height={resolution}/>
     {large && status!=='ready' && <small>{status==='fallback'?'3D unavailable · Artwork':'Preparing 3D…'}</small>}
   </span>;
@@ -138,8 +143,10 @@ export function VarrPractice({initial='varr',initialStar=1,startArt=false,startB
       {!matches.length && <p>No champions found.</p>}
     </div>
   </section>;
-  const rankable=!hasSculpt(id)||rankedSculpt(id);
+  const rankable=sharedModels||!hasSculpt(id)||rankedSculpt(id);
+  const portrait=sharedModels && id==='varr' && close;
   const long=card.name.length>15;
+  const front=id!=='varr' ? .34 : !sharedModels ? -.127 : portrait ? .245 : .055;
   return <div className="champion-hall" style={{backgroundImage:'url('+import.meta.env.BASE_URL+'v02/summons/gallery.webp)'}}>
     <header>
       <button className="court-choose" onClick={()=>setBrowse(true)}>‹ Champion gallery</button>
@@ -161,8 +168,8 @@ export function VarrPractice({initial='varr',initialStar=1,startArt=false,startB
         if(!art)setZoom(z=>clampZoom(z-e.deltaY*.001));
       }} style={{'--zoom':zoom} as React.CSSProperties}>
         {art ? <EntranceArt key={form} id={id} star={star} close={close}/> :
-          <VarrFigure key={form+rear} id={id} star={star} large setZoom={setZoom} action={action} take={take} close={close}
-            facing={rear?Math.PI:id==='varr'?-.127:.34} spin={spin && motion}/>}
+          <VarrFigure key={form+rear+(portrait ? '/portrait' : '')} id={id} star={star} large setZoom={setZoom} action={action} take={take} close={close}
+            facing={rear?Math.PI:front} spin={spin && motion}/>}
       </div>
       {zoom!==1 && <button className="hall-reset" onClick={()=>setZoom(1)}>Reset zoom</button>}
     </div>
