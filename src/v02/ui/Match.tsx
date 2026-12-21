@@ -13,7 +13,7 @@ import { deckLock, prizes } from '../economy/unlocks';
 import { commandChanges, type CommandChange } from './commandReview';
 import { rememberBattle, reviewOf } from './battleHistory';
 import { useConfirm } from './Confirm';
-import { checkpoint, type Resume, type Ticket } from './session';
+import { checkpoint, readCheckpoint, watchCheckpoint, type SaveStatus, type Resume, type Ticket } from './session';
 import { DEV_TOOLS } from '../devtools';
 import { Crest, Sigil } from './Regalia';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -118,7 +118,12 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining, pra
   const moves = useRef(resume?.actions.slice() ?? []);
   const commands = useRef<CommandChange[]>(resume?.commands.slice() ?? []);
   const [review, setReview] = useState<'round' | 'command'>();
-  const [saved, setSaved] = useState(true);
+  const expectedSave = useRef(ticket.expectedSave);
+  const [saveStatus, setSaveStatus] = useState<SaveStatus>('saved');
+  const saved = saveStatus === 'saved';
+  const saveWarning = saveStatus === 'changed'
+    ? 'The saved match changed in another tab. This tab won’t overwrite it.'
+    : 'This device couldn’t save the latest moves.';
   const [step, setStep] = useState(resume?.step ?? 0);
   const [guided, setGuided] = useState(resume?.guided ?? !!training);
   const expected = useMemo(() => guided ? guidedAction(game, lesson[step]) : undefined, [guided, game, step]);
@@ -179,8 +184,15 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining, pra
   const tracked = useRef<FieldTracker>(resume?.tracker ?? {});
   React.useLayoutEffect(() => {
     if (practice) return;
-    setSaved(checkpoint(ticket, { actions: moves.current, step, guided, assisted: assisted.current }, game.phase === 'over'));
-  }, [ticket, game, step, guided]);
+    setSaveStatus(checkpoint(ticket, { actions: moves.current, step, guided, assisted: assisted.current },
+      game.phase === 'over', expectedSave));
+  }, [ticket, game, step, guided, practice]);
+  useEffect(() => {
+    if (practice) return;
+    return watchCheckpoint(() => {
+      if (readCheckpoint() !== expectedSave.current) setSaveStatus('changed');
+    });
+  }, [practice]);
   useEffect(() => { tracked.current = trackField(tracked.current, game, ME); }, [game]);
   useEffect(() => {
     if (training || assisted.current || game.phase !== 'over' || (campaign && !verdict.done)) return;
@@ -606,12 +618,13 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining, pra
           <button type="button" aria-label={fast ? 'Speed: fast' : 'Speed: normal'} title="Toggle game speed" className={`ghost ${fast ? 'on' : ''}`} onClick={() => { setFast(!fast); setSetting('speed', fast ? 'normal' : 'fast'); }}>{fast ? 'Fast' : 'Normal'}</button>
           <button type="button" className="ghost" aria-pressed={settings.muted} onClick={() => setSetting('muted', !settings.muted)}>{settings.muted ? 'Unmute' : 'Mute'}</button>
           {practice ? <button className="ghost" onClick={onExit}>End practice</button> :
-          <button type="button" className="ghost" title={saved ? 'Resume from the main menu on this device' : 'Storage unavailable'} onClick={() => {
-            if (saved) onExit();
-            else ask({ title: 'Leave without saving?', detail: 'This device could not save the match. Leaving will lose your progress.',
+          <button type="button" className="ghost" title={saved ? 'Resume from the main menu on this device' : saveWarning} onClick={() => {
+            if (saved && readCheckpoint() === expectedSave.current) onExit();
+            else ask({ title: 'Leave without saving?', detail: saved ? 'The save changed elsewhere. Leaving will discard this tab’s progress.' : saveWarning + ' Leaving discards unsaved moves.',
               cancel: 'Keep playing', accept: 'Leave match', proceed: onExit });
           }}>{saved ? 'Save & exit' : 'Exit unsaved'}</button>}
         </div>
+        {!practice && !saved && game.phase !== 'over' && <div role="status" className="save-alert">{saveWarning}</div>}
         {campaign && <section className="bout-goal" aria-label="Bout objective">
           <div><strong>Objective</strong>
             {campaign.objective.kind === 'survive'
@@ -696,7 +709,7 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining, pra
             <small className="deal-tip">Select any card to read it before deciding.</small>
             <div className="mull-hand"><CardShelf ids={me.hand} label="Opening hand"/></div>
             <div className="btnrow center"><button type="button" className="primary" onClick={() => act({ type: 'mulligan', redraw: false })}>Keep hand</button>
-              {coaching ? <button className="secondary" onClick={() => { checkpoint(ticket, { actions: [], step, guided }, true); onExit(); }}>Skip training</button> : <button type="button" className="secondary" onClick={() => act({ type: 'mulligan', redraw: true })}>Redraw</button>}</div>
+              {coaching ? <button className="secondary" onClick={() => { checkpoint(ticket, { actions: [], step, guided }, true, expectedSave); onExit(); }}>Skip training</button> : <button type="button" className="secondary" onClick={() => act({ type: 'mulligan', redraw: true })}>Redraw</button>}</div>
           </div>
         </div>
       )}

@@ -20,7 +20,7 @@ import { Match, RulesModal } from './Match';
 import { artUrl } from './cardview';
 import { Collection } from './collect/Collection';
 import { Campaign } from './campaign/Campaign';
-import { loadMatch, setupFor } from './session';
+import { loadMatch, readCheckpoint, setupFor, watchCheckpoint } from './session';
 import type { Resume, Ticket } from './session';
 import { round } from '../rules/engine';
 import { DEV_TOOLS } from '../devtools';
@@ -98,13 +98,20 @@ function Game({replay}:{replay:()=>void}) {
   const [saved, setSaved] = useState(loadMatch);
   const [welcome, setWelcome] = useState(false);
   const newPlayer = !STUDIO && !saved && offerTraining();
-  const begin = (ticket: Ticket) => {
+  const begin = (ticket: Ticket): void => {
     if (!ticket.bout && !canStartDuel(ticket.decks[0])) return;
-    const start = () => { setSaved(null); setMatch(ticket); };
-    if (!saved) return start();
+    const expectedSave = readCheckpoint();
+    const start = () => {
+      if (readCheckpoint() !== expectedSave) return begin(ticket);
+      setSaved(null);
+      setMatch({ ...ticket, expectedSave });
+    };
+    if (!expectedSave) return start();
     ask({
       title: 'Replace saved match?',
-      detail: `Starting a new match will replace your round ${round(saved.resume.game)} save against ${saved.bout?.bout.rival ?? DECKS[saved.decks[1]].name}.`,
+      detail: saved && saved.expectedSave === expectedSave
+        ? `Starting a new match will replace your round ${round(saved.resume.game)} save against ${saved.bout?.bout.rival ?? DECKS[saved.decks[1]].name}.`
+        : 'Another match is saved on this device. Starting a new one replaces that progress.',
       accept: 'Start new match', cancel: 'Keep save', proceed: start,
     });
   };
@@ -114,6 +121,13 @@ function Game({replay}:{replay:()=>void}) {
   const [rivalPick, setRivalPick] = useState(0);
   const [rules, setRules] = useState(false);
   const [screen, setScreen] = useState<'studio' | 'menu' | 'arena' | 'shop' | 'collection' | 'decks' | 'campaign' | 'achievements' | 'challenges' | 'codex' | 'history' | 'settings'>(STUDIO ? 'studio' : 'menu');
+  useEffect(() => {
+    if (match || (screen !== 'menu' && screen !== 'arena')) return;
+    const refresh = () => setSaved(previous =>
+      readCheckpoint() === (previous?.expectedSave ?? null) ? previous : loadMatch());
+    refresh();
+    return watchCheckpoint(refresh);
+  }, [match, screen]);
   useSoundtrack(!!match);
   const { muted } = useSettings();
   const achBadge = useAchievementBadge();
@@ -157,7 +171,7 @@ function Game({replay}:{replay:()=>void}) {
           } : undefined}
           onRematch={(swap) => {
             if (!match.bout && !canStartDuel(match.decks[swap ? 1 : 0])) return;
-            setMatch({ decks: swap && !match.bout ? [match.decks[1], match.decks[0]] : match.decks, seed: newSeed(), bout: match.bout }); }} />
+            begin({ decks: swap && !match.bout ? [match.decks[1], match.decks[0]] : match.decks, seed: newSeed(), bout: match.bout }); }} />
       </Stage>
     );
   }

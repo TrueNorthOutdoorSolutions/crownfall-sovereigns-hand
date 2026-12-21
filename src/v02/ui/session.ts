@@ -18,6 +18,7 @@ const KEY = saveKey('match');
 export interface Ticket {
   decks: [string, string];
   seed: number;
+  expectedSave?: string | null;
   training?: boolean;
   bout?: StartBout;
 }
@@ -37,23 +38,50 @@ const lists = (ids: string[]) => ids.map(id => {
 });
 export const setupFor = (b?: StartBout) => b?.bout.crowning ? b.bout.crowning[b.difficulty].setup : b?.bout.setup;
 
-export function checkpoint(ticket: Ticket, moves: Moves, finished: boolean) {
+export function readCheckpoint() {
+  try { return localStorage.getItem(KEY); } catch { return undefined; }
+}
+
+export function watchCheckpoint(refresh: () => void) {
+  const changed = (e: StorageEvent) => {
+    if (e.key === KEY || e.key === null) refresh();
+  };
+  window.addEventListener('storage', changed);
+  window.addEventListener('pageshow', refresh);
+  return () => {
+    window.removeEventListener('storage', changed);
+    window.removeEventListener('pageshow', refresh);
+  };
+}
+
+export type SaveStatus = 'saved' | 'changed' | 'unavailable';
+
+// A seed alone cannot distinguish two copies of the same guided match.
+// Only update the exact journal we last saved, resumed or agreed to replace.
+export function checkpoint(ticket: Ticket, moves: Moves, finished: boolean,
+  expected: { current: string | null | undefined }): SaveStatus {
   try {
     const { decks, seed, training, bout } = ticket;
+    const current = localStorage.getItem(KEY);
+    if (current !== (expected.current ?? null)) return 'changed';
     if (finished) {
-      if (JSON.parse(localStorage.getItem(KEY) || 'null')?.seed === seed) localStorage.removeItem(KEY);
+      if (current !== null) localStorage.removeItem(KEY);
+      expected.current = null;
     } else {
       const data: Journal = { rules: RULES_VERSION, decks, seed, training, lists: lists(decks),
         campaign: bout && { id: bout.bout.id, difficulty: bout.difficulty }, ...moves };
-      localStorage.setItem(KEY, JSON.stringify(data));
+      const next = JSON.stringify(data);
+      if (next !== current) localStorage.setItem(KEY, next);
+      expected.current = next;
     }
-    return true;
-  } catch { return false; }
+    return 'saved';
+  } catch { return 'unavailable'; }
 }
 
 export function loadMatch(): (Ticket & { resume: Resume }) | null {
   try {
-    const data: Journal | null = JSON.parse(localStorage.getItem(KEY) || 'null');
+    const expectedSave = readCheckpoint();
+    const data: Journal | null = JSON.parse(expectedSave || 'null');
     if (!data || data.rules !== RULES_VERSION) return null;
     const { decks, seed, training, campaign, actions, step, guided } = data;
     if (!Array.isArray(decks) || decks.length !== 2 || !Number.isInteger(seed) ||
@@ -91,7 +119,7 @@ export function loadMatch(): (Ticket & { resume: Resume }) | null {
       tracker = trackField(tracker, game);
     }
     if (game.phase === 'over' || (bout && judge(game, bout.bout.objective).done)) return null;
-    return { decks, seed, training, bout, resume: { game, tracker, commands, actions, step, guided, assisted: data.assisted === true } };
+    return { decks, seed, training, bout, expectedSave, resume: { game, tracker, commands, actions, step, guided, assisted: data.assisted === true } };
   } catch { return null; }
 }
 

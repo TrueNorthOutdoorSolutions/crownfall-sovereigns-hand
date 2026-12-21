@@ -600,3 +600,8 @@ a { color: var(--gold) }
 .spotlight .sp-back { width: 260px; border-radius: 12px }
 @keyframes spot-in { 0% { opacity: 0; transform: translate(-50%, -42%) scale(.85) } 14% { opacity: 1; transform: translate(-50%, -50%) scale(1) } 80% { opacity: 1 } 100% { opacity: 0; transform: translate(-50%, -54%) scale(.96) } }
 @media (prefers-reduced-motion: reduce) { .spotlight { animation: none } }
+
+.match .save-alert {
+  margin:6px 0; padding:8px 10px; border-left:3px solid #f4bb66;
+  background:#382715; color:#ffe3b6; font:600 15px/1.3 var(--ui);
+}
