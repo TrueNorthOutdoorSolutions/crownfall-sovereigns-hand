@@ -34,6 +34,12 @@ function OpeningFilm({done,fallback}:{done:()=>void;fallback:()=>void}){
   const video=useRef<HTMLVideoElement>(null);
   const [muted,setMuted]=useState(true);
   const [paused,setPaused]=useState(false);
+  const [progress,setProgress]=useState(0);
+  const toggle=React.useCallback(()=>{
+    const el=video.current!;
+    if(el.paused)void el.play().catch(()=>setPaused(true));
+    else el.pause();
+  },[]);
   const finish=React.useCallback(()=>{
     try{sessionStorage.setItem(sessionKey,'seen');}catch{/* Storage is optional. */}
     done();
@@ -52,8 +58,23 @@ function OpeningFilm({done,fallback}:{done:()=>void;fallback:()=>void}){
       }
       if(active)setMuted(el.muted);
     };
-    const visibility=()=>{if(document.hidden)el.pause();else void play();};
-    const key=(e:KeyboardEvent)=>{if(e.key==='Escape')finish();};
+    let resumeOnReturn=document.hidden;
+    const visibility=()=>{
+      if(document.hidden){
+        resumeOnReturn=!el.paused;
+        el.pause();
+      }else if(resumeOnReturn){
+        resumeOnReturn=false;
+        void play();
+      }
+    };
+    const key=(e:KeyboardEvent)=>{
+      if(e.key==='Escape')finish();
+      if(e.code==='Space' && !e.repeat && !(e.target instanceof HTMLButtonElement)){
+        e.preventDefault();
+        toggle();
+      }
+    };
     document.addEventListener('visibilitychange',visibility);
     document.addEventListener('keydown',key);
     void play();
@@ -63,12 +84,17 @@ function OpeningFilm({done,fallback}:{done:()=>void;fallback:()=>void}){
       document.removeEventListener('visibilitychange',visibility);
       document.removeEventListener('keydown',key);
     };
-  },[finish]);
+  },[finish,toggle]);
   return <div className="film opening-film" role="region" aria-label="Crownfall, Sovereign’s Hand">
     <video ref={video} playsInline src={movie} onEnded={finish} onError={fallback}
+      onTimeUpdate={e=>{
+        const el=e.currentTarget;
+        if(el.duration)setProgress(el.currentTime/el.duration);
+      }}
       onPlaying={()=>setPaused(false)} onPause={()=>setPaused(true)}/>
     <div className="film-controls">
-      {paused && <button onClick={()=>void video.current?.play().catch(fallback)}>Play intro</button>}
+      <progress aria-label="Intro progress" value={progress}/>
+      <button onClick={toggle}>{paused?'Play intro':'Pause intro'}</button>
       {getSettings().music>0 && <button onClick={()=>{
         const el=video.current!;
         el.muted=!el.muted;
