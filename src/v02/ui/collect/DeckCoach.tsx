@@ -1,3 +1,4 @@
+import { PrintedImage } from '../PrintedImage';
 import { CardReader } from '../CardReader';
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -26,7 +27,7 @@ function Hand({ draft, inspect }: { draft: SavedDeck; inspect: Inspect }) {
         {turn ? 'Second · 6 cards' : 'First · 5 cards'}</button>)}</div>
     <p><b>{chance}%</b> chance to open with a champion costing {second ? '2 Command or less' : '1 Command or less'} before a redraw.</p>
     <button onClick={deal}>{hand.length ? 'Deal again' : 'Deal practice hand'}</button>
-    <div className="coach-draw" aria-live="polite">{hand.map((id,i) => <button key={i} onClick={() => inspect(hand,i)}><img src={imgUrl(basePrinting(id)!)} alt={CARDS[id].name}/></button>)}</div>
+    <div className="coach-draw" aria-live="polite">{hand.map((id,i) => <button key={i} onClick={() => inspect(hand,i)}><PrintedImage id={id} src={imgUrl(basePrinting(id)!)} alt={CARDS[id].name}/></button>)}</div>
   </section>;
 }
 

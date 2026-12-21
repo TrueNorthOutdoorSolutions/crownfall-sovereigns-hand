@@ -192,7 +192,7 @@ export function Decks({ onBack, onPlay, champion }: { champion?: string; onBack:
               const have = owned(p.cardId), used = kindOf(p.cardId) === 'ascension' ? inPile(p.cardId) : inMain(p.cardId);
               return (
                 <div key={p.id} className={`coll-item ${have ? '' : 'missing'}`}>
-                  <FoilCard printing={p.id} width={150} onClick={() => inspect(p.cardId)} />
+                  <FoilCard lazy printing={p.id} width={150} onClick={() => inspect(p.cardId)} />
                   <div className="pool-actions">
                     <button aria-label={'Remove from deck ' + label(p.cardId)} disabled={!used} onClick={() => remove(p.cardId)}>−</button>
                     <span>{used} in deck{!playtest && <small>{have} owned</small>}</span>

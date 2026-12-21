@@ -1,3 +1,4 @@
+import { PrintedImage } from './PrintedImage';
 import { createPortal } from 'react-dom';
 import { VoicePreview } from './VoicePreview';
 import React, { useLayoutEffect, useRef, useState } from 'react';
@@ -65,7 +66,7 @@ export function CardReader({ id, artwork, live, browse, onClose, closeLabel, chi
       </header>
       <div className="reader-layout">
         <div className="reader-face" aria-hidden="true">
-          {artwork ?? (printed && !live ? <img src={printed} alt=""/> : <CardFace id={id} size="lg" live={live}/>)}
+          {artwork ?? (printed && !live ? <PrintedImage id={id} src={printed}/> : <CardFace id={id} size="lg" live={live}/>)}
         </div>
         <div className="reader-copy">
           <div ref={body} tabIndex={0} className="reader-body" aria-live="polite">

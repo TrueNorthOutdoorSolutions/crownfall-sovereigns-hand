@@ -118,7 +118,7 @@ export function Collection({ onBack, recent }: { recent?: boolean; onBack: () =>
           {(['all', 'champion', 'spell', 'edict'] as const).map((k) => <button type="button" key={k} className={`chip ${kind === k ? 'on' : ''}`} onClick={() => setKind(k)}>{k === 'all' ? 'All types' : k === 'champion' ? 'Champions' : k === 'spell' ? 'Tactics & Schemes' : 'Edicts'}</button>)}
           </>}
           <h3>Ownership</h3>
-          {(['all', 'owned', 'missing'] as const).map((k) => <button type="button" key={k} className={`chip ${show === k ? 'on' : ''}`} onClick={() => setShow(k)}>{k === 'all' ? 'Owned + missing' : k === 'owned' ? 'Owned' : 'Missing'}</button>)}
+          {(['all', 'owned', 'missing'] as const).map((k) => <button type="button" key={k} className={`chip ${show === k ? 'on' : ''}`} onClick={() => setShow(k)}>{k === 'all' ? 'All cards' : k === 'owned' ? 'Owned' : 'Not owned'}</button>)}
           <button className="clear-shelf" onClick={() => { setQuery(''); setGroup('base'); setKind('all'); setRarity('all'); setShow('all'); }}>Reset filters</button>
         </aside>
         <div className="coll-grid" aria-label={visible.length + ' matching cards'} key={[group, active, kind, show, query].join('|')}>
@@ -128,9 +128,9 @@ export function Collection({ onBack, recent }: { recent?: boolean; onBack: () =>
             const pull = received(p);
             return (
               <div key={p.id} className={`coll-item ${n ? '' : 'missing'}`}>
-                <FoilCard printing={p.id} finish={cover(p)} width={184} onClick={() => setOpen(p)} />
+                <FoilCard lazy printing={p.id} finish={cover(p)} width={184} onClick={() => setOpen(p)} />
                 {pull?.first && <span className="new-print">New</span>}
-                {pull ? <div className="cnt">{p.no} · Pulled ×{pull.count}</div> : <div className="cnt">{p.no} · {n ? '×' + n : 'Missing'}{foils > 0 && <span className="fo">{foils} foil</span>}</div>}
+                {pull ? <div className="cnt">{p.no} · Pulled ×{pull.count}</div> : <div className="cnt">{p.no} · {n ? '×' + n : 'Not owned'}{foils > 0 && <span className="fo">{foils} foil</span>}</div>}
               </div>
             );
           })}

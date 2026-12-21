@@ -1,3 +1,4 @@
+import { PrintedImage } from './PrintedImage';
 import {inCourt} from './courtRoster';
 import React from 'react';
 import { useSettings } from '../settings';
@@ -59,7 +60,7 @@ export function CardFace({ id, size = 'md', live, img }: { id: string; size?: 's
     const m = champ && live ? live.might : undefined, g = champ && live ? live.guard : undefined;
     return (
       <div className={`cardface cardimg ${size}`} style={deckStyle(c)}>
-        <img src={src} alt={cardText(c)} draggable={false} />
+        <PrintedImage id={id} src={src} live={live} alt={cardText(c)} />
         {champ && m !== undefined && m !== champ.might && <span className={`ci-live m ${m > champ.might ? 'up' : 'down'}`}>⚔ {m}</span>}
         {champ && g !== undefined && g !== champ.guard && <span className={`ci-live g ${g > champ.guard ? 'up' : 'down'}`}>⛨ {g}</span>}
       </div>
@@ -173,7 +174,7 @@ export function ChampionToken({ s, c, selected, targetable, dim, onClick, onHove
             <img className="mini-pose" src={figure} alt="" draggable={false}/>}
           <span className="mini-rank">{'★'.repeat(f.star)}</span>
           <span className="mini-name">{f.name}</span>
-        </> : <img className="tk-card" src={printed} alt="" draggable={false} />}
+        </> : printed && <PrintedImage className="tk-card" id={f.id} src={printed} />}
         {c.shield && <span className="tk-shield tk-shield-printed" title="Shield: the next time it would be defeated, the Shield breaks instead">Shield</span>}
         {c.relic && <div className="tk-relic tk-relic-printed" title={`Relic: ${CARDS[c.relic].name}`}>⚜ {CARDS[c.relic].name}</div>}
         <span className={`tk-live m ${m > f.might ? 'up' : m < f.might ? 'down' : ''}`}>{m}</span>
