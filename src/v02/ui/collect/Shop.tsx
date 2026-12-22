@@ -1,7 +1,7 @@
 import { Sigil } from '../Regalia';
 import React, { useEffect, useState } from 'react';
 import { COMMON_SLOTS, UNCOMMON_SLOTS, BUNDLES, FINISH_NAMES, GUARANTEE_TEXT, PACK_PRICE, PACK_SIZE, RARITIES, RARITY_NAMES, packOdds } from '../../economy/odds';
-import { VALOR_EARN, buyPacks, useProfile } from '../../economy/profile';
+import { VALOR_EARN, buyPacks, getProfile, useProfile } from '../../economy/profile';
 import type { Pack } from '../../economy/packs';
 
 const seed = () => (crypto.getRandomValues(new Uint32Array(1))[0] ^ Date.now()) >>> 0;
@@ -72,6 +72,8 @@ export function Shop({ onBack, onOpened }: { onBack: () => void; onOpened: (pack
   const price = bundle.packs * PACK_PRICE.valor;
   const [odds, setOdds] = useState(false);
   const [pending, review] = useState<typeof BUNDLES[number] | null>(null);
+  const reviewed = React.useRef(profile);
+  const changed = profile !== reviewed.current;
   const [msg, setMsg] = useState('');
   const cancel = React.useRef<HTMLButtonElement>(null);
   const origin = React.useRef<HTMLElement | null>(null);
@@ -88,9 +90,19 @@ export function Shop({ onBack, onOpened }: { onBack: () => void; onOpened: (pack
   const cost = pending ? pending.packs * PACK_PRICE.valor : 0;
   const funds = profile.valor;
   const buy = () => {
-    if (!pending || funds < cost) return;
-    const r = buyPacks(pending.packs, 'valor', seed());
-    if ('error' in r) setMsg(r.error); else onOpened(r.packs);
+    if (!pending || changed || funds < cost) return;
+    const dialog = cancel.current;
+    const confirm = () => {
+      if (!dialog?.isConnected || getProfile() !== profile) return;
+      const r = buyPacks(pending.packs, 'valor', seed());
+      if ('error' in r) setMsg(r.error); else onOpened(r.packs);
+    };
+    // Serialize simultaneous checkouts where supported. Never queue a spend.
+    if (!navigator.locks) return confirm();
+    void navigator.locks.request('sovereigns-hand-pack-checkout', { ifAvailable: true }, lock => {
+      if (lock) confirm();
+      else setMsg('Another purchase is in progress. Check your balance and try again.');
+    }).catch(() => setMsg('Could not confirm the purchase. Check your collection before retrying.'));
   };
   return (
     <div className="screen hall market">
@@ -125,7 +137,7 @@ export function Shop({ onBack, onOpened }: { onBack: () => void; onOpened: (pack
             Resume packs · {(profile.reveal?.index ?? 0) + 1} / {profile.lastOpening.length}
           </button>}
           <button className="checkout" aria-label={`${bundle.packs} ${bundle.packs === 1 ? 'pack' : 'packs'} for ${price.toLocaleString()} Valor`}
-            onClick={() => { setMsg(''); review(bundle); }}>
+            onClick={() => { reviewed.current = profile; setMsg(''); review(bundle); }}>
             Review purchase <ValorGem/>{price.toLocaleString()} Valor
           </button>
           <p>{profile.valor >= price ?
@@ -144,9 +156,10 @@ export function Shop({ onBack, onOpened }: { onBack: () => void; onOpened: (pack
             <dt>Cost</dt><dd>{cost.toLocaleString()} Valor</dd>
             <dt>{funds >= cost ? 'After purchase' : 'Still needed'}</dt><dd>{Math.abs(funds - cost).toLocaleString()} Valor</dd></dl>
           {funds < cost && <p>Play matches or claim achievements to earn Valor.</p>}
-          {msg && <p role="alert">{msg}</p>}
-          <div><button ref={cancel} className="btn" onClick={() => review(null)}>Cancel</button>
-          {funds >= cost && <button className="btn gold" onClick={buy}>Spend {cost.toLocaleString()} Valor</button>}</div>
+          {changed ? <p role="alert">Your collection changed in another tab. Review the new balance before buying.</p>
+            : msg && <p role="alert">{msg}</p>}
+          <div><button ref={cancel} className={changed ? 'btn gold' : 'btn'} onClick={() => review(null)}>{changed ? 'Back to shop' : 'Cancel'}</button>
+          {!changed && funds >= cost && <button className="btn gold" onClick={buy}>Spend {cost.toLocaleString()} Valor</button>}</div>
         </section>
       </div>}
       {odds && <OddsModal onClose={() => setOdds(false)} />}

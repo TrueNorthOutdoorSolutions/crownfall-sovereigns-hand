@@ -105,19 +105,47 @@ const KEY = saveKey('profile');
 const fresh = (): Profile => ({ v: 1, valor: 1500, starstones: 0, owned: {}, packsOpened: 0, lastWinDay: null, decks: [], lastOpening: null, purchases: [] });
 
 const grantEarned = (p: Profile) => grantStarters(p, STARTER_DECKS.filter(d => !deckLock(p, d)));
+let stored: string | null = null;
 let current: Profile = load();
 const listeners = new Set<() => void>();
 function load(): Profile {
   try {
     const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(KEY) : null;
+    stored = raw;
     if (raw) return grantEarned({ ...fresh(), ...JSON.parse(raw) });
   } catch { /* private mode or blocked storage: play on with a fresh profile */ }
   return grantEarned(fresh());
 }
-function save(next: Profile) {
-  current = grantEarned(next);
-  try { localStorage.setItem(KEY, JSON.stringify(current)); } catch { /* storage unavailable: keep in memory */ }
+// Read the latest value, since queued storage events can describe older reveals.
+// Keep object identity on unchanged reads so the active opening can still save.
+function syncProfile() {
+  try {
+    if (localStorage.getItem(KEY) === stored) return false;
+  } catch { return false; }
+  current = load();
+  listeners.forEach(l => l());
+  return true;
+}
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', event => {
+    if (event.key === KEY || event.key === null) syncProfile();
+  });
+  window.addEventListener('pageshow', syncProfile);
+}
+
+function save(next: Profile, requireStorage = false) {
+  const updated = grantEarned(next);
+  try {
+    const raw = JSON.stringify(updated);
+    localStorage.setItem(KEY, raw);
+    stored = raw;
+  } catch {
+    if (requireStorage) return false;
+    // Other features can still work in memory when storage is blocked.
+  }
+  current = updated;
   listeners.forEach((l) => l());
+  return true;
 }
 export const getProfile = () => current;
 export function useProfile(): Profile {
@@ -134,6 +162,8 @@ export function copiesOfCard(p: Profile, cardId: string): number {
 export type Currency = 'valor' | 'starstones';
 export function buyPacks(count: number, currency: Currency, seed: number): { packs: Pack[] } | { error: string } {
   if (currency === 'starstones' && !DEV_TOOLS) return { error: 'Starstone packs are unavailable.' };
+  if (syncProfile()) return { error: 'Your collection changed. Review the balance before buying again.' };
+  if (current.lastOpening && !current.reveal?.paused) return { error: 'Finish opening your packs or pause them from Home first.' };
   const bundle = bundleFor(count);
   const cost = PACK_PRICE[currency] * bundle.packs;
   if (current[currency] < cost) return { error: `Not enough ${currency === 'valor' ? 'Valor' : 'Starstones'}.` };
@@ -151,7 +181,8 @@ export function buyPacks(count: number, currency: Currency, seed: number): { pac
   if (current.lastOpening && current.reveal?.paused) {
     earlierOpenings.unshift({ packs: current.lastOpening, progress: current.reveal });
   }
-  save({ ...current, earlierOpenings, [currency]: current[currency] - cost, owned, packsOpened: current.packsOpened + bundle.packs, lastOpening: packs, reveal: undefined });
+  const saved = save({ ...current, earlierOpenings, [currency]: current[currency] - cost, owned, packsOpened: current.packsOpened + bundle.packs, lastOpening: packs, reveal: undefined }, true);
+  if (!saved) return { error: 'Packs could not be saved. Check browser storage and try again. No Valor spent.' };
   record(packDelta(packs, currency, currency === 'valor' ? cost : 0));
   return { packs };
 }
@@ -230,11 +261,12 @@ export function saveDeck(deck: SavedDeck) {
 }
 export function deleteDeck(id: string) { save({ ...current, decks: current.decks.filter((d) => d.id !== id) }); }
 export function saveReveal(packs: Pack[], reveal: Profile['reveal']) {
-  if (current.lastOpening === packs) save({ ...current, reveal });
+  if (!syncProfile() && current.lastOpening === packs) save({ ...current, reveal });
 }
-export function clearLastOpening() {
+export function clearLastOpening(packs: Pack[]) {
+  if (syncProfile() || current.lastOpening !== packs) return;
   const [next, ...earlierOpenings] = current.earlierOpenings ?? [];
-  if (!current.lastOpening) return;
+
   const recent: NonNullable<Profile['recent']> = {};
   for (const pack of current.lastOpening) for (const pull of pack) {
     const entry = recent[pull.printing] ??= { count: 0, first: !!pull.newPrinting, finishes: {} };

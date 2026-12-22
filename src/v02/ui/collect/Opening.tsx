@@ -90,7 +90,7 @@ export function Opening({ packs, onLeave, sandbox = false }: {
   const leave = (destination: 'menu' | 'collection' | 'shop') => {
     if (sandbox) return onLeave(destination);
     if (revealing) saveReveal(packs, { ...progress, paused: true });
-    else clearLastOpening();
+    else clearLastOpening(packs);
     onLeave(destination);
   };
   const results = () => update({ ...progress, summary: true });

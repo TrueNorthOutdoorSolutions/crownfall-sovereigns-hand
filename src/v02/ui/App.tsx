@@ -31,7 +31,7 @@ import { Shop, Wallet } from './collect/Shop';
 import './collect/collect.css';
 import './phone.css';
 import { AscendFx } from './AscendFx';
-import { getProfile } from '../economy/profile';
+import { getProfile, useProfile } from '../economy/profile';
 import type { Pack } from '../economy/packs';
 import { Achievements, Challenges, AchievementToast, useAchievementBadge, useChallengeBadge } from './progress';
 import { Codex } from './codex/Codex';
@@ -133,7 +133,7 @@ function Game({replay}:{replay:()=>void}) {
   const achBadge = useAchievementBadge();
   const chBadge = useChallengeBadge();
   // A pack opening interrupted by a refresh resumes where it left off.
-  const { lastOpening, reveal } = getProfile();
+  const { lastOpening, reveal } = useProfile();
   const [recent, showRecent] = useState(false);
   const [opening, setOpening] = useState<Pack[] | null>(() => reveal?.paused ? null : lastOpening);
   // The AI plays another starter deck of the same set: its partner first (Banner/Ember, Iron/Veil, Vault/Brood),
