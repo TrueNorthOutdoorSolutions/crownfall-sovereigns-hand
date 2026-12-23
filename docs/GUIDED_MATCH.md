@@ -12,7 +12,7 @@ Follow the gold highlights. Don't block Fen (the lesson explains Breakthrough), 
 
 ## Launching the games together
 
-Each game runs independently. Switching games from the home menu navigates in the same tab. Saves remain separate. Both builds must be served.
+Each game runs independently. The home menu checks the paired Arena player first and opens it in the same tab. Serve its HTML directly with a title containing “Arena of Ascension” or “Vesper” and a script tag. If unavailable, an external VITE_ARENA_URL can open in a separate tab after confirmation. This keeps the current game available through private sign-in. Without an external URL, the player can retry or stay. Saves remain separate.
 
 - Serve the Vesper player at `/vesper/` and Sovereign’s Hand at `/sovereigns-hand/`. Build the latter with `npx vite build --base /sovereigns-hand/`. Route both paths before any catch-all. Keep the two build directories separate.
 - For another host or port, set `VITE_ARENA_URL` in an untracked `.env.local` before starting Vite or building. Include the full Vesper path and trailing slash. Keep temporary preview addresses out of Git. The URL is visible in the browser.

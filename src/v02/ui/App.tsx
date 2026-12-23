@@ -75,8 +75,64 @@ function FullScreen() {
 }
 
 function ArenaLink() {
-  return <button className="court-link other-game" aria-label="Play our other game, Crownfall Arena of Ascension" onClick={() => location.assign(import.meta.env.VITE_ARENA_URL?.trim() || '/vesper/')}>
-    <Crest/><span><small>Play our other game</small>Arena of Ascension</span><Sigil name="next"/>
+  const ask = useConfirm();
+  const [checking, setChecking] = useState(false);
+  const pending = React.useRef<AbortController | null>(null);
+  useEffect(() => () => {
+    pending.current?.abort();
+    pending.current = null;
+  }, []);
+
+  const visit = async () => {
+    if (pending.current) return;
+    const controller = new AbortController();
+    pending.current = controller;
+    setChecking(true);
+    const timeout = window.setTimeout(() => controller.abort(), 4000);
+    let paired: URL | undefined;
+    let remote: URL | undefined;
+    try {
+      const target = new URL(import.meta.env.VITE_ARENA_URL?.trim() || '/vesper/', location.href);
+      if (!['https:', 'http:'].includes(target.protocol) || target.username || target.password) throw new Error();
+      if (target.origin !== location.origin) remote = target;
+      const local = remote ? new URL('/vesper/', location.origin) : target;
+      // Static hosts sometimes return our own index or a directory listing for a missing game.
+      const response = await fetch(local, { signal: controller.signal, cache: 'no-store', redirect: 'error' });
+      if (response.ok && response.headers.get('content-type')?.includes('text/html')) {
+        const html = await response.text();
+        const title = html.match(/<title[^>]*>([^<]*)<\/title>/i)?.[1] ?? '';
+        if (!controller.signal.aborted && /Arena of Ascension|Vesper/i.test(title) && /<script\b/i.test(html)) {
+          paired = local;
+        }
+      }
+    } catch { /* The paired player may be offline or unavailable on this host. */ }
+    finally {
+      window.clearTimeout(timeout);
+    }
+    if (pending.current !== controller) return;
+    pending.current = null;
+    setChecking(false);
+    if (paired) return location.assign(paired.href);
+    if (remote) {
+      const url = remote.href;
+      ask({
+        title: 'Arena of Ascension',
+        detail: 'The private Arena preview opens in another tab and may ask you to sign in. Return to this tab to continue Sovereign’s Hand.',
+        accept: 'Open Arena', cancel: 'Stay here',
+        proceed: () => window.open(url, '_blank', 'noopener,noreferrer'),
+      });
+    } else {
+      ask({
+        title: 'Arena unavailable',
+        detail: 'We couldn’t reach Arena of Ascension. You can keep playing here or try again.',
+        accept: 'Try again', cancel: 'Stay here', proceed: visit,
+      });
+    }
+  };
+
+  return <button className="court-link other-game" aria-label="Play our other game, Crownfall Arena of Ascension"
+    aria-busy={checking} disabled={checking} onClick={visit}>
+    <Crest/><span><small>{checking ? 'Connecting…' : 'Play our other game'}</small>Arena of Ascension</span><Sigil name="next"/>
   </button>;
 }
 
