@@ -116,9 +116,12 @@ function load(): Profile {
   } catch { /* private mode or blocked storage: play on with a fresh profile */ }
   return grantEarned(fresh());
 }
+// Share one browser lock with pack checkout, including older tabs.
+export const COLLECTION_LOCK = 'sovereigns-hand-pack-checkout';
+
 // Read the latest value, since queued storage events can describe older reveals.
 // Keep object identity on unchanged reads so the active opening can still save.
-function syncProfile() {
+export function syncProfile() {
   try {
     if (localStorage.getItem(KEY) === stored) return false;
   } catch { return false; }
@@ -187,6 +190,13 @@ export function buyPacks(count: number, currency: Currency, seed: number): { pac
   return { packs };
 }
 
+// Browser exchanges must be durable before we report success or record progress.
+// Headless simulations have only an in-memory profile.
+function saveExchange(next: Profile) {
+  return save(next, typeof window !== 'undefined');
+}
+const exchangeError = 'Could not save. Check browser storage and retry. Cards and balance unchanged.';
+
 export function forge(printing: string, finish: Finish = 'normal', currency: Currency = 'valor'): string | null {
   const p = PRINT[printing];
   if (!p || p.kind !== 'base') return 'Only standard numbered cards can be forged.';
@@ -194,7 +204,7 @@ export function forge(printing: string, finish: Finish = 'normal', currency: Cur
   const cost = currency === 'valor' ? price.valor : price.starstones;
   if (current[currency] < cost) return currency === 'valor' ? 'Not enough Valor.' : 'Not enough Starstones.';
   const k = ownKey(printing, finish);
-  save({ ...current, [currency]: current[currency] - cost, owned: { ...current.owned, [k]: (current.owned[k] ?? 0) + 1 } });
+  if (!saveExchange({ ...current, [currency]: current[currency] - cost, owned: { ...current.owned, [k]: (current.owned[k] ?? 0) + 1 } })) return exchangeError;
   record({ sum: { forged: 1, ...(currency === 'valor' ? { valor_spent: cost } : {}) } });
   return null;
 }
@@ -206,7 +216,7 @@ export function salvageOne(printing: string, finish: Finish): number | string {
   const k = ownKey(printing, finish);
   if (!(current.owned[k] > 0)) return 'You do not own that copy.';
   const gained = salvageValue(p.rarity, finish);
-  save({ ...current, valor: current.valor + gained, owned: { ...current.owned, [k]: current.owned[k] - 1 } });
+  if (!saveExchange({ ...current, valor: current.valor + gained, owned: { ...current.owned, [k]: current.owned[k] - 1 } })) return exchangeError;
   record({ sum: { salvage_valor: gained, valor_earned: gained } });
   return gained;
 }
@@ -225,10 +235,10 @@ export function extraSalvagePlan() {
   }
   return { gained, count, owned };
 }
-export function salvageExtras(): number {
+export function salvageExtras(): number | string {
   const { gained, owned } = extraSalvagePlan();
   if (gained) {
-    save({ ...current, valor: current.valor + gained, owned });
+    if (!saveExchange({ ...current, valor: current.valor + gained, owned })) return exchangeError;
     record({ sum: { salvage_valor: gained, valor_earned: gained } });
   }
   return gained;

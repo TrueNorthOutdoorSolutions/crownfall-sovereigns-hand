@@ -1,7 +1,7 @@
 import { Sigil } from '../Regalia';
 import React, { useEffect, useState } from 'react';
 import { COMMON_SLOTS, UNCOMMON_SLOTS, BUNDLES, FINISH_NAMES, GUARANTEE_TEXT, PACK_PRICE, PACK_SIZE, RARITIES, RARITY_NAMES, packOdds } from '../../economy/odds';
-import { VALOR_EARN, buyPacks, getProfile, useProfile } from '../../economy/profile';
+import { COLLECTION_LOCK, VALOR_EARN, buyPacks, getProfile, useProfile } from '../../economy/profile';
 import type { Pack } from '../../economy/packs';
 
 const seed = () => (crypto.getRandomValues(new Uint32Array(1))[0] ^ Date.now()) >>> 0;
@@ -99,7 +99,7 @@ export function Shop({ onBack, onOpened }: { onBack: () => void; onOpened: (pack
     };
     // Serialize simultaneous checkouts where supported. Never queue a spend.
     if (!navigator.locks) return confirm();
-    void navigator.locks.request('sovereigns-hand-pack-checkout', { ifAvailable: true }, lock => {
+    void navigator.locks.request(COLLECTION_LOCK, { ifAvailable: true }, lock => {
       if (lock) confirm();
       else setMsg('Another purchase is in progress. Check your balance and try again.');
     }).catch(() => setMsg('Could not confirm the purchase. Check your collection before retrying.'));

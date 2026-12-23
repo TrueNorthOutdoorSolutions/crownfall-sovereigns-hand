@@ -339,3 +339,28 @@
   .stage .pool .chip { font-size:14px; padding:7px }
   .stage .pool-actions button { height:42px; width:39px }
 }
+
+.hall-collection .exchange-info {
+  display: grid; gap: 5px; color: #d4c6ad; font-size: 14px; line-height: 1.35;
+  grid-template-rows: auto minmax(52px,auto); align-items: center;
+}
+.hall-collection .exchange-info strong { color: #ffdd94 }
+.hall-collection .exchange-feedback {
+  padding: 5px 9px; border-radius: 8px;
+  background: #092228; color: #cbfff3; border: 1px solid #57bfb0;
+  font-size: 14px; line-height: 1.35; text-align: center;
+}
+.hall-collection .exchange-feedback[role="alert"] { background: #311b1a; color: #ffe1cf; border-color: #eea275 }
+.hall-collection > .exchange-feedback {
+  position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); width: min(92%, 460px); z-index: 50;
+}
+/* Keep cost and currency together, even for the most expensive finishes. */
+.hall-collection .forge-table .btn { white-space: nowrap; padding-inline: 6px }
+@media (max-width: 480px) {
+  .stage .hall-collection .forge-table :is(th, td) { padding-inline: 2px }
+  .stage .hall-collection .forge-table .btn { padding-inline: 4px; min-height: 36px }
+}
+@media (max-width: 374px) {
+  .stage .hall-collection .fg-buy { flex-direction: column }
+  .stage .hall-collection .forge-table { font-size: 12px }
+}

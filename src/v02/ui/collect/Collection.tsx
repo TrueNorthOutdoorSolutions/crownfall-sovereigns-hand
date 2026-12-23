@@ -8,7 +8,7 @@ import { CARDS, isChampionCard, isEdictCard } from '../../content/cards';
 import type { Printing, Rarity } from '../../content/printings';
 import { FINISH_NAMES, RARITIES, RARITY_NAMES } from '../../economy/odds';
 import type { Finish } from '../../economy/odds';
-import { copiesOfCard, extraSalvagePlan, PLAYSET, forge, forgePrice, ownKey, salvageExtras, salvageOne, salvageValue, useProfile } from '../../economy/profile';
+import { COLLECTION_LOCK, copiesOfCard, extraSalvagePlan, PLAYSET, forge, forgePrice, getProfile, syncProfile, ownKey, salvageExtras, salvageOne, salvageValue, useProfile } from '../../economy/profile';
 import { PRINTINGS } from '../cardart';
 import { FoilCard } from './FoilCard';
 import { Wallet } from './Shop';
@@ -28,9 +28,25 @@ export function Collection({ onBack, recent }: { recent?: boolean; onBack: () =>
   const [kind, setKind] = useState<'all' | 'champion' | 'spell' | 'edict'>('all');
   const [show, setShow] = useState<'all' | 'owned' | 'missing'>('all');
   const [open, setOpen] = useState<Printing | null>(null);
-  const [msg, setMsg] = useState<string | null>(null);
-  useEffect(() => { if (!msg) return; const t = setTimeout(() => setMsg(null), 2600); return () => clearTimeout(t); }, [msg]);
+  const [msg, notify] = useState<{ text: string; error: boolean } | null>(null);
+  const setMsg = (text: string, error = false) => notify({ text, error });
+  const exchange = (action: () => void) => {
+    const confirm = () => {
+      // The confirmation may describe a different quantity or deck impact now.
+      if (syncProfile() || profile !== getProfile()) {
+        return setMsg('Collection changed in another tab. Review your cards and try again.', true);
+      }
+      action();
+    };
+    if (!navigator.locks) return confirm();
+    void navigator.locks.request(COLLECTION_LOCK, { ifAvailable: true }, lock => {
+      if (lock) confirm();
+      else setMsg('Another exchange is in progress. Please try again.', true);
+    }).catch(() => setMsg('Check your balance before trying again.', true));
+  };
+  useEffect(() => { if (!msg) return; const t = setTimeout(() => notify(null), msg.error ? 7500 : 3000); return () => clearTimeout(t); }, [msg]);
 
+  const feedback = msg && <div className="exchange-feedback" role={msg.error ? 'alert' : 'status'}>{msg.text}</div>;
   const reviewExtras = () => {
     const { gained, count } = extraSalvagePlan();
     if (!count) return setMsg('No extra copies to salvage.');
@@ -38,7 +54,11 @@ export function Collection({ onBack, recent }: { recent?: boolean; onBack: () =>
       title: 'Salvage extra copies?',
       detail: `Exchange ${count} standard ${count === 1 ? 'copy' : 'copies'} for ${gained.toLocaleString()} Valor. Keep two of each, all foils and all special editions.`,
       accept: 'Salvage extras', cancel: 'Keep cards',
-      proceed: () => setMsg(`Salvaged extras for ${salvageExtras().toLocaleString()} Valor.`),
+      proceed: () => exchange(() => {
+        const result = salvageExtras();
+        if (typeof result === 'string') return setMsg(result, true);
+        setMsg(`Salvaged extras for ${result.toLocaleString()} Valor.`);
+      }),
     });
   };
   const reviewCopy = (p: Printing, finish: Finish) => {
@@ -54,10 +74,10 @@ export function Collection({ onBack, recent }: { recent?: boolean; onBack: () =>
       title: affected.length ? 'Used in a saved deck' : 'Salvage this copy?',
       detail: `Exchange one ${FINISH_NAMES[finish]} ${name} (#${p.no}) for ${amount} Valor. You’ll have ${left} left across all finishes and editions.${warning}`,
       accept: 'Salvage for ' + amount + ' Valor', cancel: 'Keep card',
-      proceed: () => {
+      proceed: () => exchange(() => {
         const result = salvageOne(p.id, finish);
-        setMsg(typeof result === 'number' ? `Salvaged ${FINISH_NAMES[finish]} ${name} for ${result.toLocaleString()} Valor.` : result);
-      },
+        setMsg(typeof result === 'number' ? `Salvaged ${FINISH_NAMES[finish]} ${name} for ${result.toLocaleString()} Valor.` : result, typeof result === 'string');
+      }),
     });
   };
 
@@ -128,7 +148,7 @@ export function Collection({ onBack, recent }: { recent?: boolean; onBack: () =>
             const pull = received(p);
             return (
               <div key={p.id} className={`coll-item ${n ? '' : 'missing'}`}>
-                <FoilCard lazy printing={p.id} finish={cover(p)} width={184} onClick={() => setOpen(p)} />
+                <FoilCard lazy printing={p.id} finish={cover(p)} width={184} onClick={() => { notify(null); setOpen(p); }} />
                 {pull?.first && <span className="new-print">New</span>}
                 {pull ? <div className="cnt">{p.no} · Pulled ×{pull.count}</div> : <div className="cnt">{p.no} · {n ? '×' + n : 'Not owned'}{foils > 0 && <span className="fo">{foils} foil</span>}</div>}
               </div>
@@ -137,7 +157,7 @@ export function Collection({ onBack, recent }: { recent?: boolean; onBack: () =>
         </div>
       </div>
       {open && (
-        <div className="modal-back" onClick={() => setOpen(null)}>
+        <div className="modal-back" onClick={() => { notify(null); setOpen(null); }}>
           <div className="detail" onClick={(e) => e.stopPropagation()} role="dialog" aria-label={CARDS[open.cardId].name}>
             <FoilCard printing={open.id} finish={cover(open)} width={380} />
             <div className="info">
@@ -153,7 +173,10 @@ export function Collection({ onBack, recent }: { recent?: boolean; onBack: () =>
               </div>}
               {open.kind === 'base' && (
                 <>
-                  <p className="note">Forge any finish directly, or salvage a copy back into Valor. Decks use up to {PLAYSET} copies of a card.</p>
+                  <div className="exchange-info">
+                    <strong>{profile.valor.toLocaleString()} Valor · {profile.starstones.toLocaleString()} Starstones</strong>
+                    {feedback ?? <span>Forge a finish or salvage a copy for Valor. Decks use up to {PLAYSET} copies of a card.</span>}
+                  </div>
                   <table className="forge-table">
                     <thead><tr><th>Finish</th><th>Owned</th><th>Forge</th><th>Salvage</th></tr></thead>
                     <tbody>
@@ -164,8 +187,16 @@ export function Collection({ onBack, recent }: { recent?: boolean; onBack: () =>
                             <td><b>{FINISH_NAMES[f]}</b></td>
                             <td>×{n}</td>
                             <td className="fg-buy">
-                              <button type="button" className="btn gold" disabled={profile.valor < pr.valor} onClick={() => { const e = forge(open.id, f, 'valor'); setMsg(e ?? `Forged ${FINISH_NAMES[f]} ${name}.`); }}>✧ {pr.valor.toLocaleString()}</button>
-                              <button type="button" className="btn stone" disabled={profile.starstones < pr.starstones} onClick={() => { const e = forge(open.id, f, 'starstones'); setMsg(e ?? `Forged ${FINISH_NAMES[f]} ${name}.`); }}>✦ {pr.starstones.toLocaleString()}</button>
+                              <button type="button" className="btn gold" disabled={profile.valor < pr.valor} aria-label={`Forge ${FINISH_NAMES[f]} ${name} for ${pr.valor} Valor`}
+                                onClick={() => exchange(() => {
+                                  const error = forge(open.id, f, 'valor');
+                                  setMsg(error ?? `Forged ${FINISH_NAMES[f]} ${name}.`, !!error);
+                                })}>✧ {pr.valor.toLocaleString()}</button>
+                              <button type="button" className="btn stone" disabled={profile.starstones < pr.starstones} aria-label={`Forge ${FINISH_NAMES[f]} ${name} for ${pr.starstones} Starstones`}
+                                onClick={() => exchange(() => {
+                                  const error = forge(open.id, f, 'starstones');
+                                  setMsg(error ?? `Forged ${FINISH_NAMES[f]} ${name}.`, !!error);
+                                })}>✦ {pr.starstones.toLocaleString()}</button>
                             </td>
                             <td><button type="button" className="btn" disabled={n === 0} title={`Turn one ${FINISH_NAMES[f]} copy into Valor`} aria-label={`Salvage ${FINISH_NAMES[f]} ${name}`} onClick={() => reviewCopy(open, f)}>+✧ {salvageValue(open.rarity, f).toLocaleString()}</button></td>
                           </tr>
@@ -175,12 +206,12 @@ export function Collection({ onBack, recent }: { recent?: boolean; onBack: () =>
                   </table>
                 </>
               )}
-              <button type="button" className="btn" onClick={() => setOpen(null)}>Close</button>
+              <button type="button" className="btn" onClick={() => { notify(null); setOpen(null); }}>Close</button>
             </div>
           </div>
         </div>
       )}
-      {msg && <div className="toast" role="status">{msg}</div>}
+      {!open && feedback}
     </div>
   );
 }
