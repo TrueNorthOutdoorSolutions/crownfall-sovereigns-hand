@@ -265,11 +265,21 @@ export function buyStarstones(offerId: string): string | null {
   return null;
 }
 
-export function saveDeck(deck: SavedDeck) {
-  save({ ...current, decks: [...current.decks.filter((d) => d.id !== deck.id), { ...deck, updated: Date.now() }] });
-  record({ sum: { decks_saved: 1 } });
+// Compare the reviewed deck, not the whole profile. Unrelated wallet updates
+// should survive a save, while a newer edit in another tab must never be lost.
+function writeDeck(id: string, expected: SavedDeck | undefined, next?: SavedDeck) {
+  syncProfile();
+  const latest = current.decks.find(deck => deck.id === id);
+  if (JSON.stringify(latest) !== JSON.stringify(expected)) return 'changed';
+  const decks = current.decks.filter(deck => deck.id !== id);
+  if (next) decks.push({ ...next, updated: Date.now() });
+  if (!save({ ...current, decks }, true)) return 'storage';
+  if (next) record({ sum: { decks_saved: 1 } });
+  return 'saved';
 }
-export function deleteDeck(id: string) { save({ ...current, decks: current.decks.filter((d) => d.id !== id) }); }
+
+export const saveDeck = (deck: SavedDeck, expected: SavedDeck | undefined) => writeDeck(deck.id, expected, deck);
+export const deleteDeck = (deck: SavedDeck) => writeDeck(deck.id, deck);
 export function saveReveal(packs: Pack[], reveal: Profile['reveal']) {
   if (!syncProfile() && current.lastOpening === packs) save({ ...current, reveal });
 }

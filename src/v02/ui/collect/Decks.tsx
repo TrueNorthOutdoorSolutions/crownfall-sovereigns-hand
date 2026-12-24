@@ -10,7 +10,7 @@ import { CARDS, DECKS, STARTER_DECK_IDS, isChampionCard, isEdictCard } from '../
 import type { Rarity } from '../../content/printings';
 import { ASCENSION_MAX, ASCENSION_COPIES, MAX_COPIES, DECK_SIZE, checkDeck, fromStarter, registerDeck } from '../../economy/decks';
 import { RARITIES, RARITY_NAMES } from '../../economy/odds';
-import { copiesOfCard, deleteDeck, saveDeck, useProfile } from '../../economy/profile';
+import { COLLECTION_LOCK, copiesOfCard, deleteDeck, getProfile, saveDeck, useProfile } from '../../economy/profile';
 import type { SavedDeck } from '../../economy/profile';
 import { portraitImage, PRINTINGS } from '../cardart';
 import { FoilCard } from './FoilCard';
@@ -36,11 +36,14 @@ export function Decks({ onBack, onPlay, champion }: { champion?: string; onBack:
     return { id:newId(), name:CARDS[champion].name, main:[[champion,1]], ascension, updated:Date.now() };
   });
   const original = React.useRef<SavedDeck | null>(edit);
+  const savedVersion = React.useRef<SavedDeck | undefined>(undefined);
+  const screen = React.useRef<HTMLDivElement>(null);
   const [coach, setCoach] = useState(false);
   const [undo, setUndo] = useState<SavedDeck>();
   const [listView, showList] = useState(false);
   const openDeck = (deck: SavedDeck) => {
     setUndo(undefined);
+    savedVersion.current = profile.decks.find(d => d.id === deck.id);
     original.current = deck;
     showList(false);
     setKind('all');
@@ -72,9 +75,31 @@ export function Decks({ onBack, onPlay, champion }: { champion?: string; onBack:
     .filter((p) => rarity === 'all' || p.rarity === rarity)
     .filter((p) => !search || CARDS[p.cardId].name.toLowerCase().includes(search.toLowerCase())), [kind, rarity, search, source, inventory]);
 
+  const changeDeck = (action: () => void) => {
+    if (!navigator.locks) return action();
+    const page = screen.current;
+    void navigator.locks.request(COLLECTION_LOCK, { ifAvailable: true }, lock => {
+      if (!page?.isConnected || screen.current !== page) return;
+      if (lock) action();
+      else ask({ title: 'Collection busy', detail: 'Another update is in progress. Please try again.',
+        cancel: 'Go back', accept: 'Try again', proceed: () => changeDeck(action) });
+    });
+  };
+
+  const removeSavedDeck = (deck: SavedDeck) => changeDeck(() => {
+    const result = deleteDeck(deck);
+    if (result === 'changed') {
+      ask({ title: 'Deck changed', detail: 'Another tab updated your decks. Review the latest list before removing a deck.',
+        cancel: 'Stay here', accept: 'Review decks', proceed: () => {} });
+    } else if (result === 'storage') {
+      ask({ title: 'Deck kept', detail: 'The change could not be saved. Check browser storage and try again.',
+        cancel: 'Keep deck', accept: 'Retry removal', proceed: () => removeSavedDeck(deck) });
+    }
+  });
+
   if (!edit) {
     return (
-      <div className="screen hall hall-decks">
+      <div ref={screen} className="screen hall hall-decks">
         <div className="screen-top"><button type="button" className="btn" onClick={onBack}>← Menu</button><h2><Sigil name="decks"/>Decks</h2><div className="spacer" /><Wallet /></div>
         <div className="screen-body">
           <div className="section-h" style={{ marginTop: 0 }}>Your decks</div>
@@ -91,7 +116,7 @@ export function Decks({ onBack, onPlay, champion }: { champion?: string; onBack:
                   <button type="button" className="btn" onClick={() => openDeck(d)}>Edit</button>
                   <button type="button" className="btn" onClick={() => ask({
                     title: 'Delete deck?', detail: `Remove “${d.name}” from this device? The cards stay in your collection.`,
-                    cancel: 'Keep deck', accept: 'Delete deck', proceed: () => deleteDeck(d.id),
+                    cancel: 'Keep deck', accept: 'Delete deck', proceed: () => removeSavedDeck(d),
                   })}>Delete</button>
                 </div>
               );
@@ -114,6 +139,25 @@ export function Decks({ onBack, onPlay, champion }: { champion?: string; onBack:
     );
   }
 
+  const store = (deck: SavedDeck, play: boolean, expected: SavedDeck | undefined) => changeDeck(() => {
+    const result = saveDeck(deck, expected);
+    if (result === 'changed') {
+      ask({ title: 'Deck changed in another tab',
+        detail: 'Your draft is still here. Save it as a separate deck to keep both versions.',
+        cancel: 'Keep editing', accept: 'Save a copy',
+        proceed: () => store({ ...deck, id: newId(), name: deck.name.slice(0, 33) + ' (copy)' }, false, undefined) });
+      return;
+    }
+    if (result === 'storage') {
+      ask({ title: 'Deck not saved', detail: 'Your draft is still open. Check browser storage before retrying. Refreshing now will lose your edits.',
+        cancel: 'Keep editing', accept: 'Try again', proceed: () => store(deck, play, expected) });
+      return;
+    }
+    setEdit(null);
+    if (play && checkDeck(deck.main, deck.ascension, playtest ? undefined : id => copiesOfCard(getProfile(), id)).ok) {
+      onPlay(registerDeck(deck), opp);
+    }
+  });
   const chk = checkDeck(edit.main, edit.ascension, playtest ? undefined : owned);
   const inMain = (id: string) => edit.main.find(([c]) => c === id)?.[1] ?? 0;
   const inPile = (id: string) => edit.ascension.filter((c) => c === id).length;
@@ -138,7 +182,7 @@ export function Decks({ onBack, onPlay, champion }: { champion?: string; onBack:
   const pile = Object.entries(edit.ascension.reduce<Record<string, number>>((m, id) => ({ ...m, [id]: (m[id] ?? 0) + 1 }), {})) as [string, number][];
 
   return (
-    <div className="screen hall hall-decks editing">
+    <div ref={screen} className="screen hall hall-decks editing">
       <div className="screen-top">
         <button type="button" className="btn" onClick={() => {
           if (JSON.stringify(edit) === JSON.stringify(original.current)) setEdit(null);
@@ -151,7 +195,7 @@ export function Decks({ onBack, onPlay, champion }: { champion?: string; onBack:
           <input type="checkbox" checked={playtest} onChange={(e) => { setPlaytest(e.target.checked); setSource(e.target.checked ? 'all' : 'owned'); }} /> Playtest: all cards
         </label>}
         <button type="button" className="btn" onClick={() => setCoach(true)}>Deck coach</button>
-        <button type="button" className="btn gold" onClick={() => { saveDeck(edit); setEdit(null); }}>Save deck</button>
+        <button type="button" className="btn gold" onClick={() => store(edit, false, savedVersion.current)}>Save deck</button>
       </div>
       {coach && <DeckCoach deck={edit} owned={id => inventory.counts.get(id) ?? 0}
         close={() => setCoach(false)} apply={draft => {
@@ -223,7 +267,7 @@ export function Decks({ onBack, onPlay, champion }: { champion?: string; onBack:
             {chk.warnings.map((w) => <div key={w} className="warn">! {w}</div>)}
             {chk.ok && <div className="okmsg">✓ Legal deck</div>}
           </div>
-          <button type="button" className="btn gold" disabled={!chk.ok} onClick={() => { saveDeck(edit); onPlay(registerDeck(edit), opp); }}>Save and play vs {DECKS[opp].name}</button>
+          <button type="button" className="btn gold" disabled={!chk.ok} onClick={() => store(edit, true, savedVersion.current)}>Save and play vs {DECKS[opp].name}</button>
         </div>
       </div>
     </div>
