@@ -13,6 +13,7 @@ const retired = new Set([
 
 export default defineConfig({
   server: { proxy: {
+    "/vesper/": "http://127.0.0.1:3242",
     "/crownfall-models/": { target: "http://127.0.0.1:3241", rewrite: path => path.replace(/^\/crownfall-models\//, "/") },
   } },
   build: { copyPublicDir: false },
