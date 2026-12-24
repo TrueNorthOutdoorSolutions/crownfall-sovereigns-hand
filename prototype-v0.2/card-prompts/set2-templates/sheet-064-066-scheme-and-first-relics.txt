@@ -10,7 +10,7 @@ Card number: S2-064 (064)
 Cost: 1 (GREEN gem)
 Name: The Tide Will Turn, with SCHEME in small caps underneath
 Top-right: the gold ◈ Scheme symbol. Type band: deep PURPLE laurel "SCHEME • Set face-down for free • spring on your rival's turn"
-Trait bar: left empty, right the rarity word COMMON (plain label)
+Trait bar: left empty, right side EMPTY: no rarity word, no arrow
 Text box: Spring when a rival champion attacks your Crown: if you have fewer shards than your rival, **draw 2 cards**.
 Flavour: “The tide will turn.”
 No Might/Guard shields

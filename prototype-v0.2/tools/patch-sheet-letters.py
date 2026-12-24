@@ -61,6 +61,9 @@ def card_boxes(im):
 
 def main():
     check = "--check" in sys.argv
+    if not check:  # owner rule 2026-12-24: no card prints a rarity word
+        raise SystemExit("Stopped: this tool rebuilds from the original prints, which still show COMMON / RARE / EPIC / EXALTED. "
+                         "The current Card Sheets already have the right footer letters and no rarity word.")
     todo = pr.letters_to_patch(1)
     os.makedirs(ORIGINALS, exist_ok=True)
     changed = 0

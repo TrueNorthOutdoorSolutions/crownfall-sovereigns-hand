@@ -9,7 +9,7 @@ CARD 1 (left)
 Card number: S2-055 (055)
 Cost: 2
 Name: Crown Hex: Creation
-Trait bar: left the Creation Crown school icon (cyan cross-flower) + "Creation Crown"; right the rarity word COMMON (plain label)
+Trait bar: left the Creation Crown school icon (cyan cross-flower) + "Creation Crown"; right side EMPTY: no rarity word, no arrow
 Text box: **Summon two Crownlings.**
 Flavour: “From the hex, small crowns rise.”
 Footer: 055/266 · C · Northern Summit Studios · Art: Jerian Latawiec
@@ -19,7 +19,7 @@ CARD 2 (middle)
 Card number: S2-056 (056)
 Cost: 1
 Name: Something Stirs Beneath the Arena
-Trait bar: left empty (no school); right the rarity word COMMON (plain label)
+Trait bar: left empty (no school); right side EMPTY: no rarity word, no arrow
 Text box, line by line:
 1. Return a ★ champion from your Fallen pile to your hand.
 2. **Draw a card.**
@@ -31,7 +31,7 @@ CARD 3 (right)
 Card number: S2-057 (057)
 Cost: 1
 Name: Its Treasure Is Yours
-Trait bar: left empty (no school); right the rarity word COMMON (plain label)
+Trait bar: left empty (no school); right side EMPTY: no rarity word, no arrow
 Text box, line by line:
 1. Return a Relic from your Fallen pile to your hand.
 2. **Draw a card.**

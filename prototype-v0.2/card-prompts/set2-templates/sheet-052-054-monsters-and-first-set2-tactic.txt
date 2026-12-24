@@ -41,7 +41,7 @@ Name: Crown Hex: War, with TACTIC in small caps underneath
 Top-right: the gold ✦ Tactic symbol (no stars)
 Art: TALLER than champion art (no Might/Guard shields on spells)
 Type band: dark green with gold laurels: TACTIC • Cast on your turn
-Trait bar: left the War Crown school icon (red sword) + "War Crown"; right the rarity word COMMON (plain label)
+Trait bar: left the War Crown school icon (red sword) + "War Crown"; right side EMPTY: no rarity word, no arrow
 Keywords: none
 Text box: Your champions get **+2 Might** this turn.
 Thin divider, then italic centred flavour: “When the hex burns red, the whole line charges.”

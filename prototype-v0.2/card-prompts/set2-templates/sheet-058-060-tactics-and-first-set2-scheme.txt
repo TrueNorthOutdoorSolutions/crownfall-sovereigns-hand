@@ -10,7 +10,7 @@ Card number: S2-058 (058)
 Cost: 1
 Name: The Vault Remembers, with TACTIC in small caps underneath
 Top-right: gold ✦ Tactic symbol. Type band: dark green laurel "TACTIC • Cast on your turn"
-Trait bar: left empty (no school); right the rarity word COMMON (plain label)
+Trait bar: left empty (no school); right side EMPTY: no rarity word, no arrow
 Keywords: Shardfall *(If this breaks from your Crown, cast or set it for free.)*
 Text box, line by line:
 1. Shardfall *(If this breaks from your Crown, cast or set it for free.)*
@@ -24,7 +24,7 @@ Card number: S2-059 (059)
 Cost: 1
 Name: The Wounded Choose First, with TACTIC in small caps underneath
 Top-right: gold ✦ Tactic symbol. Type band: dark green laurel "TACTIC • Cast on your turn"
-Trait bar: left empty (no school); right the rarity word COMMON (plain label)
+Trait bar: left empty (no school); right side EMPTY: no rarity word, no arrow
 Keywords: Shardfall *(If this breaks from your Crown, cast or set it for free.)*
 Text box, line by line:
 1. Shardfall *(If this breaks from your Crown, cast or set it for free.)*
@@ -39,7 +39,7 @@ Cost: 1
 Name: Steel Will Answer, with SCHEME in small caps underneath
 Top-right: the gold ◈ Scheme symbol (no stars)
 Type band: deep PURPLE with gold laurels: SCHEME • Set face-down for free • spring on your rival's turn
-Trait bar: left empty (no school); right the rarity word COMMON (plain label)
+Trait bar: left empty (no school); right side EMPTY: no rarity word, no arrow
 Keywords: none
 Text box: Spring when a rival champion attacks: it gets **−3 Might** this turn.
 Flavour: “Steel will answer.”

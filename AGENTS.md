@@ -125,14 +125,14 @@ Reference: `spell-template.jpg` (Set 1 cards 166 Sharpened Steel, 170 First Ligh
 | Top-right | Gold type symbol instead of stars: ✦ Tactic, ⚡ Swift Tactic, ◈ Scheme. |
 | Art | **Taller** than champion art (no Might/Guard shields on spells). |
 | Type band under the art | Same shape and laurels as the Ascension band. Tactic = dark green "TACTIC • Cast on your turn"; Swift Tactic = deep blue "SWIFT TACTIC • Cast on your turn or in a fight"; Scheme = deep purple "SCHEME • Set face-down for free • spring on your rival's turn". |
-| Trait bar | Left: Crown Power school icon + name (empty if the spell has no school). Right: RARITY word (COMMON / RARE / EPIC / EXALTED). Never repeat the card type here. |
+| Trait bar | Crown Power school icon + name on the left (empty plain bar if the spell has no school). **No rarity word, no arrow and no yellow divider** (owner rule 2026-12-24). Never repeat the card type here. |
 | Text box | Keyword chips (e.g. Shardfall) with reminder text if any, rules text, thin divider, italic centred flavour in curly quotes. |
 | Stats | None. |
 | Footer | `###/248 · rarity letter · Northern Summit Studios · Art: Jerian Latawiec`. |
 
 Crown Power school icons: War Crown = red sword (⚔) · Fortune Crown = gold coin (◉) · Evolution Crown = green sparkle (✧) · Chaos Crown = pink burst (✺) · Creation Crown = cyan cross-flower (✥) · Void Crown = violet crescent (☾).
 
-Spell rarity: the canon Crown Power rarity; non-canon spells are COMMON. Rarity label colours (locked): COMMON plain, RARE blue, EPIC purple, EXALTED gold with dark text. Footer letter (PROPOSED): Common C · Rare R · Epic P · Exalted X.
+**Rarity shows ONLY as the footer letter, bottom left (owner rule 2026-12-24, every set and every card type).** No card ever prints the words Common, Uncommon, Rare, Elite, Epic, Mythic or Exalted. This replaces the old coloured rarity label on Tactics, Schemes and Edicts. Footer letters: C Common, U Uncommon, E Elite, P Epic, M Mythic, from the rarity rubric.
 
 Shardfall reminder: *(If this breaks from your Crown, cast or set it for free.)*
 
@@ -140,7 +140,7 @@ Spell flavour lines have no canon source; they are written by Claude and marked 
 
 ## Edict card template (LOCKED 2026-10-10)
 
-Reference: `edict-template.jpg` (right-hand card, 243 Crown's Bounty). Same frame as the spell template, with: green cost gem; gold ♛ crown top-right; "EDICT" under the name; a ROYAL GOLD type band with laurels and dark text "EDICT • Stays in play for both players"; trait bar left "Proclaimed by <host champion>", right the rarity (Edicts are RARE, footer R); rules text, then the small italic reminder "(A new Edict replaces this one.)"; flavour = the canonical Crownfall Edict proclamation; art = the host champion proclaiming the Edict.
+Reference: `edict-template.jpg` (right-hand card, 243 Crown's Bounty). Same frame as the spell template, with: green cost gem; gold ♛ crown top-right; "EDICT" under the name; a ROYAL GOLD type band with laurels and dark text "EDICT • Stays in play for both players"; trait bar left "Proclaimed by <host champion>" and nothing on the right (no rarity word; the footer letter shows the rarity); rules text, then the small italic reminder "(A new Edict replaces this one.)"; flavour = the canonical Crownfall Edict proclamation; art = the host champion proclaiming the Edict.
 
 ## Token card template (LOCKED 2026-10-10)
 
