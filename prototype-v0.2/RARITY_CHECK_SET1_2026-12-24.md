@@ -1,6 +1,13 @@
 # Set 1 rarity check, card by card (2026-12-24)
 
-Jerian asked for every Set 1 card to be checked again, rarity by rarity: is any lower-rarity card better than a higher-rarity one? Everything under "Proposed" is **PROPOSED**. No stats, rules or rarities have been changed.
+**STATUS: APPLIED 2026-12-24 (approved by Jerian).** Set 1 is now 85 Common, 75 Uncommon, 51 Elite, 25 Epic, 12 Mythic.
+- Stats: Rask ★★ 7/6, Grizz ★★ 8/8, Grizz ★★★ 12/11, Solenne Ash ★★★ 12/9, Pyrax ★ 6/4.
+- To Uncommon: 092, 180, 185, 188, 224 (from Common) and 199 (from Elite).
+- To Elite: 018, 038, 093, 116, 138, 148 (from Uncommon) and 232, 233 (from Common).
+- To Common: 192, 196 (from Uncommon).
+- Not applied: Shade ★, Solenne Ash ★ and Seren ★★ (withdrawn after re-testing).
+
+Jerian asked for every Set 1 card to be checked again, rarity by rarity: is any lower-rarity card better than a higher-rarity one? What follows is the original proposal, kept for the record; the list above is what was applied.
 
 ## Update, same day: re-tested with a smarter computer player
 

@@ -35,7 +35,7 @@ Go wide, protect your champions with Shields, and rebuild from the Fallen pile. 
 | Kael ★★ | ↑0 | 6 / 5 | Attack: Scorch 1 each rival champion. |
 | Kael ★★★ | ↑1 | 10 / 8 | Ascend: Scorch 1 each rival champion. Attack: Scorch 1 each rival champion. Breaks 2 shards. |
 | Solenne Ash ★★ | ↑1 | 6 / 6 | Charge Ascend: Scorch 2 a rival champion. |
-| Solenne Ash ★★★ | ↑2 | 10 / 9 | Charge Ascend: Scorch 2 each rival champion. Breaks 2 shards. |
+| Solenne Ash ★★★ | ↑2 | 12 / 9 | Charge Ascend: Scorch 2 each rival champion. Breaks 2 shards. |
 | Aurelia ★★ | ↑1 | 6 / 7 | Your other champions have +1 Might. |
 | Aurelia ★★★ | ↑2 | 9 / 10 | Your other champions have +1 Might and +1 Guard. Breaks 2 shards. |
 | Sol ★★ | ↑2 | 8 / 10 | Ascendant, Flight Ascend: Shield each champion you control. |
@@ -52,7 +52,7 @@ Scorch blockers, hit hard, and get stronger when you fall behind. Aurex is your 
 | 2 | Mirella — Voice of the Tides | ★ Champion · Tier II | 2 | 1 / 3 | Arrival: Shield another champion you control. |
 | 2 | Grizz — The Mountain That Walks | ★ Champion · Tier II | 3 | 4 / 4 | +2 Might while blocking. |
 | 2 | Ignara — The Living Pyre | ★ Champion · Tier III | 3 | 3 / 4 | Block: Scorch 2 the attacker. |
-| 2 | Pyrax — Dragon-Blooded | ★ Champion · Tier IV | 4 | 5 / 4 |  |
+| 2 | Pyrax — Dragon-Blooded | ★ Champion · Tier IV | 4 | 6 / 4 |  |
 | 1 | Aurex — The Last Dragon | ★ Champion · Tier V | 6 | 7 / 8 | Ascendant Arrival: Scorch 2 each rival champion. |
 | 2 | Firebolt | Tactic | 1 |  | Scorch 2 a rival champion. |
 | 2 | Wildfire | Tactic | 2 |  | Scorch 1 each rival champion. Draw a card. |

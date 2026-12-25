@@ -135,7 +135,7 @@ Rules version 0.2-paper-1. Generated from the game's card data and Crownfall com
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | S1-040 | ★ | 3 | 3 / 3 | **Charge** | "Solenne swore to burn away every shadow in the Crownfall. She has started a list." | A flame knight in rose-gold plate. | Starter deck: Banner of the Realm |
 | S1-041 | ★★ | ↑1 | 6 / 6 | **Charge** · *Solar Charge* · Ascend: Scorch 2 a rival champion. | "The dawn burns brighter!" | Her plume becomes fire; her blade glows white-hot. | Starter deck: Banner of the Realm |
-| S1-042 | ★★★ | ↑2 | 10 / 9 | **Charge** · *Solar Charge* · Ascend: Scorch 2 each rival champion. · ♛2 | "Cleansed." | Sun-forged armour, blazing wings and a trail of dawnfire. | Starter deck: Banner of the Realm |
+| S1-042 | ★★★ | ↑2 | 12 / 9 | **Charge** · *Solar Charge* · Ascend: Scorch 2 each rival champion. · ♛2 | "Cleansed." | Sun-forged armour, blazing wings and a trail of dawnfire. | Starter deck: Banner of the Realm |
 
 ### Grizz, The Mountain That Walks
 *Tier II · Uncommon · Wildkin · Bruiser*
@@ -143,8 +143,8 @@ Rules version 0.2-paper-1. Generated from the game's card data and Crownfall com
 | No. | Form | Cost | Might / Guard | Rules text | Flavour | Art brief | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | S1-043 | ★ | 3 | 4 / 4 | *Maul* · +2 Might while blocking. | "Grizz does not understand the Crown. He understands that everyone wants it, and he likes a crowd." | An enormous bear warrior with iron-shod claws. | Starter deck: Blood & Ember |
-| S1-044 | ★★ | ↑1 | 7 / 7 | *Maul* · +2 Might while blocking. Attack: Scorch 1 the defender. | "BIGGER GRAHH!" | War-paint and a pauldron made from a mountain troll's skull. | Draft |
-| S1-045 | ★★★ | ↑2 | 11 / 10 | *Maul* · +3 Might while blocking. Attack: Scorch 2 the defender. · ♛2 | "Nap time." | A primal bear-titan whose roar shakes the arena floor. | Draft |
+| S1-044 | ★★ | ↑1 | 8 / 8 | *Maul* · +2 Might while blocking. Attack: Scorch 1 the defender. | "BIGGER GRAHH!" | War-paint and a pauldron made from a mountain troll's skull. | Draft |
+| S1-045 | ★★★ | ↑2 | 12 / 11 | *Maul* · +3 Might while blocking. Attack: Scorch 2 the defender. · ♛2 | "Nap time." | A primal bear-titan whose roar shakes the arena floor. | Draft |
 
 ### Gearwick-9, Siege Calculator
 *Tier II · Uncommon · Gearbound · Artillerist*
@@ -224,7 +224,7 @@ Rules version 0.2-paper-1. Generated from the game's card data and Crownfall com
 | No. | Form | Cost | Might / Guard | Rules text | Flavour | Art brief | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | S1-070 | ★ | 2 | 3 / 2 | *Predator's Rhythm* · +1 Might while you have fewer shards than your rival. | "Rask counts in threes. So do his opponents, briefly." | A reptilian gladiator with a notched gladius. | Draft |
-| S1-071 | ★★ | ↑1 | 6 / 5 | *Predator's Rhythm* · +1 Might while you have fewer shards than your rival. Once per turn, when Rask defeats a champion on your turn, ready Rask. | "The crowd chants my name." | Gilded arena armour and a trophy belt. | Draft |
+| S1-071 | ★★ | ↑1 | 7 / 6 | *Predator's Rhythm* · +1 Might while you have fewer shards than your rival. Once per turn, when Rask defeats a champion on your turn, ready Rask. | "The crowd chants my name." | Gilded arena armour and a trophy belt. | Draft |
 | S1-072 | ★★★ | ↑2 | 10 / 8 | **Ambush** · *Predator's Rhythm* · +1 Might while you have fewer shards than your rival. Once per turn, when Rask defeats a champion on your turn, ready Rask. · ♛2 | "Undefeated." | The undefeated: golden scales and a cloak of every champion he has bested. | Draft |
 
 ### HEX-3, Arcane Prototype
@@ -376,7 +376,7 @@ Rules version 0.2-paper-1. Generated from the game's card data and Crownfall com
 
 | No. | Form | Cost | Might / Guard | Rules text | Flavour | Art brief | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| S1-121 | ★ | 4 | 5 / 4 | — | "Pyrax's grandmother was a dragon. Pyrax intends to be one too." | A dragon-blooded warrior with ember scales on her arms. | Starter deck: Blood & Ember |
+| S1-121 | ★ | 4 | 6 / 4 | — | "Pyrax's grandmother was a dragon. Pyrax intends to be one too." | A dragon-blooded warrior with ember scales on her arms. | Starter deck: Blood & Ember |
 | S1-122 | ★★ | ↑1 | 8 / 8 | *Dragonheart* · Ascend: Scorch 1 each rival champion. | "The dragon wakes." | Horns and a burning tail; half her body is scaled. | Starter deck: Blood & Ember |
 | S1-123 | ★★★ | ↑2 | 11 / 11 | *Dragonheart* · Ascend: Scorch 2 each rival champion. Attack: Scorch 2 the defender. · ♛2 | "Breathe fire!" | She becomes a dragon in all but wings, and the wings are coming. | Starter deck: Blood & Ember |
 

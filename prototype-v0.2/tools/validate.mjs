@@ -108,9 +108,11 @@ for (const [id, d] of s1Starters) for (const c of [...d.main.map(([x]) => x), ..
   seenIn[c] ??= id;
 }
 const rules = (x) => ({ kind: x.kind, cost: x.cost, might: x.might, guard: x.guard, text: x.text, keywords: x.keywords ?? [], swift: !!x.swift, shardfall: !!x.shardfall, when: x.when ?? null });
+// Owner-approved stat changes since the paper test (Jerian, 2026-12-24; see RARITY_CHECK_SET1_2026-12-24.md).
+const APPROVED_SINCE_PAPER = { 'solenne-3': { might: 12 }, pyrax: { might: 6 } };
 for (const id of inSet1Decks) {
   check(!!R[id], `parity: ${id} exists in the paper-tested card set`);
-  if (R[id]) check(same(rules(CARDS[id]), rules(R[id])), `parity: ${id} rules identical to the paper-tested card${CARDS[id].name !== R[id].name ? ` (renamed "${R[id].name}" → "${CARDS[id].name}")` : ''}`);
+  if (R[id]) check(same(rules(CARDS[id]), { ...rules(R[id]), ...APPROVED_SINCE_PAPER[id] }), `parity: ${id} rules identical to the paper-tested card${CARDS[id].name !== R[id].name ? ` (renamed "${R[id].name}" → "${CARDS[id].name}")` : ''}`);
 }
 check(Object.keys(R).every((id) => inSet1Decks.has(id)), 'parity: every paper-tested card is still in a paper-tested Set 1 starter deck');
 

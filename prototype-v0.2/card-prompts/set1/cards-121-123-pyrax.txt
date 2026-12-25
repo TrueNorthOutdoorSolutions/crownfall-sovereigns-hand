@@ -20,7 +20,7 @@ No ability name is listed; start with the first rules line below. Do not invent 
 Text box, line by line:
 Flavour: “Pyrax's grandmother was a dragon. Pyrax intends to be one too.”
 Crown 2: none
-Might | Guard: 5 | 4
+Might | Guard: 6 | 4
 Footer: 121/248 · P · Northern Summit Studios · Art: Jerian Latawiec
 Art brief: A dragon-blooded warrior with ember scales on her arms.
 
