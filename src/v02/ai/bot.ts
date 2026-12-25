@@ -51,6 +51,35 @@ function bestAttackValue(s: GameState, a: ChampionInPlay): number {
   return best;
 }
 
+/** What the best attack open to this champion is worth right now (the same scale battleAction uses). */
+function attackValue(s: GameState, a: ChampionInPlay): number {
+  const them = s.players[rival(a.owner)];
+  const blockers = them.field.filter((b) => !b.exhausted && canBlock(b, a));
+  if (!blockers.length) return Math.max(top(a).crown * 10 + (them.crown.length <= top(a).crown ? 1000 : 0), bestAttackValue(s, a));
+  const attackers = s.players[a.owner].field.filter((c) => canAttack(s, c));
+  return Math.max(attackers.length > blockers.length ? top(a).crown * 6 : 0, bestAttackValue(s, a));
+}
+
+/** What an Ascend effect gains by happening BEFORE battle instead of after it. Shields, cards, Mend, tokens and
+ *  returned champions are worth the same either way; only effects that help this turn's attacks count. */
+function earlyAscendValue(s: GameState, c: ChampionInPlay, next: ChampionCard): number {
+  const them = s.players[rival(c.owner)];
+  const others = s.players[c.owner].field.filter((x) => x.uid !== c.uid && canAttack(s, x));
+  const effects = next.ascend ?? [];
+  if (effects.some((e) => e.op === 'readySelf')) return 1000; // it can still attack, in its stronger form
+  if (effects.some((e) => e.op === 'stopOthersAttacking')) return 0;
+  const reach = Math.max(0, ...others.map((x) => might(s, x)));
+  const opened = (n: number) => them.field.filter((t) => !t.shield && reach > 0 && reach < guard(s, t) && reach >= guard(s, t) - n).map(val);
+  let gain = 0;
+  for (const e of effects) {
+    if (e.op === 'scorchAll') gain += opened(e.n).slice(0, others.length).reduce((x, y) => x + y, 0);
+    else if (e.op === 'scorch') gain += Math.max(0, ...opened(e.n));
+    else if (e.op === 'defeatGuardAtMost' && others.length) gain += 6 * them.field.filter((t) => !t.exhausted && guard(s, t) <= e.n).length;
+    else if (e.op === 'readyOther') gain += Math.max(0, ...s.players[c.owner].field.filter((x) => x.uid !== c.uid && x.exhausted).map((x) => top(x).crown * 6));
+  }
+  return gain;
+}
+
 function mainAction(s: GameState, p: PlayerIndex): Action {
   const me = s.players[p], them = s.players[rival(p)];
   const play = handPlayability(s, p);
@@ -74,16 +103,16 @@ function mainAction(s: GameState, p: PlayerIndex): Action {
     const holder = me.field.filter((c) => !c.relic).sort((a, b) => val(b) - val(a))[0];
     if (holder) return { type: 'equip', handIndex: relicIdx, uid: holder.uid };
   }
-  // 4. Greedy value per Command over deploys and one pre-battle Ascend (only when its Ascend effect helps now).
+  // 4. Greedy value per Command over deploys and one pre-battle Ascend. Ascending turns the champion sideways, so one that
+  //    could attack only Ascends now when its effect is worth more this turn than the attack; otherwise after battle.
   const reserve = me.schemes.some((x) => spell(x.card).cost > 0) && me.commandMax >= 4 ? 1 : 0;
   const options: { act: Action; cost: number; value: number }[] = [];
-  const openCrown = them.field.filter((b) => !b.exhausted).length === 0;
   for (const c of me.field) {
     if (ascendBlockReason(s, c)) continue;
     const next = nextAscension(s, c)!;
-    if (!(next.ascend?.length && them.field.length > 0) && canAttack(s, c)) continue; // leave it for after battle
+    const early = canAttack(s, c) ? earlyAscendValue(s, c, next) - attackValue(s, c) : 0;
+    if (early < 0 || (canAttack(s, c) && early === 0)) continue; // leave it for after battle
     let value = baseVal(next) - baseVal(top(c)) + (next.ascend ? 3 : 0);
-    if (canAttack(s, c)) value -= openCrown ? top(c).crown * 5 : bestAttackValue(s, c);
     if (them.field.length) value -= me.crown.length <= 2 ? 6 : 2;
     if (value > 0) options.push({ act: { type: 'ascend', uid: c.uid }, cost: next.cost, value });
   }

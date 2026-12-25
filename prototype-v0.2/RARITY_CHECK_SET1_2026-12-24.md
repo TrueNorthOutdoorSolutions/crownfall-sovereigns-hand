@@ -2,6 +2,22 @@
 
 Jerian asked for every Set 1 card to be checked again, rarity by rarity: is any lower-rarity card better than a higher-rarity one? Everything under "Proposed" is **PROPOSED**. No stats, rules or rarities have been changed.
 
+## Update, same day: re-tested with a smarter computer player
+
+The computer player was fixed on branch `claude/smarter-ascends` so it no longer wastes attacks by Ascending too early. The new version beat the old one in 54.1% of 3,600 games. Re-testing changed three suggestions. **Where this section and the tables below disagree, this section wins.**
+
+- **Withdrawn: Shade ★ to 4/2.** Veil of Knives rose to 55.5%.
+- **Withdrawn: Solenne Ash ★ to 3/4.** Vault Delvers fell to 43.8%.
+- **Withdrawn: Seren ★★ to Uncommon.** It now scores like an ordinary Common.
+- **Added: 138 Lady Volt ★★★, Uncommon to Elite.** It is now the top-scoring Uncommon ★★★ and can attack again after a kill.
+
+| 15,000 games each | Banner | Ember | Iron | Veil | Vault | Brood |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Today's cards | 51.0% | 49.4% | 53.9% | 52.0% | 45.1% | 48.6% |
+| With Pyrax ★ 6/4 and Solenne Ash ★★★ 12/9 | 50.9% | 50.5% | 53.7% | 51.7% | 44.9% | 48.3% |
+
+The Rask and Grizz changes are not in any starter deck, so they don't affect this table. Vault Delvers sits right at the 45% floor even with today's cards.
+
 ## What the last review missed
 
 The 2026-12-19 review said no better card sat at a lower rarity, but it only compared champions **without abilities**. This check compares all 248 cards, abilities and spells included.
