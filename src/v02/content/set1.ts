@@ -162,7 +162,7 @@ export const SET1_LINES: ChampionLine[] = [
     forms: [
       { star: 1, cost: 2, might: 3, guard: 2, keywords: [], ability: "Predator's Rhythm",
         text: '+1 Might while you have fewer shards than your rival.', statics: { mightIfBehind: 1 } },
-      { star: 2, cost: 1, might: 6, guard: 5, keywords: [], ability: "Predator's Rhythm",
+      { star: 2, cost: 1, might: 7, guard: 6, keywords: [], ability: "Predator's Rhythm",
         text: `+1 Might while you have fewer shards than your rival. ${again('Rask')}`, statics: { mightIfBehind: 1 }, defeats: [ready] },
       { star: 3, cost: 2, might: 10, guard: 8, keywords: ['Ambush'], ability: "Predator's Rhythm",
         text: `+1 Might while you have fewer shards than your rival. ${again('Rask')}`, statics: { mightIfBehind: 1 }, defeats: [ready] },

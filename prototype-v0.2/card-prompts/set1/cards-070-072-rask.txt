@@ -40,7 +40,7 @@ Text box, line by line:
 3. Once per turn, when Rask defeats a champion on your turn, ready Rask.
 Flavour: “The crowd chants my name.”
 Crown 2: none
-Might | Guard: 6 | 5
+Might | Guard: 7 | 6
 Footer: 071/248 · U · Northern Summit Studios · Art: Jerian Latawiec
 Art brief: Gilded arena armour and a trophy belt.
 

@@ -311,7 +311,7 @@ export const CHAMPION_LINES: ChampionLine[] = [
       { star: 1, cost: 3, might: 3, guard: 3, keywords: ['Charge'], text: '' },
       { star: 2, cost: 1, might: 6, guard: 6, keywords: ['Charge'], ability: 'Solar Charge',
         text: 'Ascend: Scorch 2 a rival champion.', ascend: [{ op: 'scorch', n: 2, target: 'chooseRival' }] },
-      { star: 3, cost: 2, might: 10, guard: 9, keywords: ['Charge'], ability: 'Solar Charge',
+      { star: 3, cost: 2, might: 12, guard: 9, keywords: ['Charge'], ability: 'Solar Charge',
         text: 'Ascend: Scorch 2 each rival champion.', ascend: [scorchRivals(2)] },
     ],
   },
@@ -391,10 +391,10 @@ export const CHAMPION_LINES: ChampionLine[] = [
     forms: [
       { star: 1, cost: 3, might: 4, guard: 4, keywords: [], ability: 'Maul',
         text: '+2 Might while blocking.', statics: { mightWhileBlocking: 2 } },
-      { star: 2, cost: 1, might: 7, guard: 7, keywords: [], ability: 'Maul',
+      { star: 2, cost: 1, might: 8, guard: 8, keywords: [], ability: 'Maul',
         text: '+2 Might while blocking. Attack: Scorch 1 the defender.', statics: { mightWhileBlocking: 2 },
         attack: [{ op: 'scorch', n: 1, target: 'defender' }] },
-      { star: 3, cost: 2, might: 11, guard: 10, keywords: [], ability: 'Maul',
+      { star: 3, cost: 2, might: 12, guard: 11, keywords: [], ability: 'Maul',
         text: '+3 Might while blocking. Attack: Scorch 2 the defender.', statics: { mightWhileBlocking: 3 },
         attack: [{ op: 'scorch', n: 2, target: 'defender' }] },
     ],
@@ -414,7 +414,7 @@ export const CHAMPION_LINES: ChampionLine[] = [
   {
     canonId: 'pyrax', name: 'Pyrax', title: 'Dragon-Blooded', tier: 4, origins: ['elemental'], classes: ['bruiser'],
     forms: [
-      { star: 1, cost: 4, might: 5, guard: 4, keywords: [], text: '' },
+      { star: 1, cost: 4, might: 6, guard: 4, keywords: [], text: '' },
       { star: 2, cost: 1, might: 8, guard: 8, keywords: [], ability: 'Dragonheart',
         text: 'Ascend: Scorch 1 each rival champion.', ascend: [scorchRivals(1)] },
       { star: 3, cost: 2, might: 11, guard: 11, keywords: [], ability: 'Dragonheart',

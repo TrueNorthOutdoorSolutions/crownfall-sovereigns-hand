@@ -231,7 +231,7 @@ describe('Ascension', () => {
     const g = put(s, 1, ['grizz']);
     const t = ok(s, 0, { type: 'ascend', uid: so });
     expect(guard(t, find(t, g)!)).toBe(2);
-    expect(might(t, find(t, so)!)).toBe(10);
+    expect(might(t, find(t, so)!)).toBe(12);
   });
 });
 
