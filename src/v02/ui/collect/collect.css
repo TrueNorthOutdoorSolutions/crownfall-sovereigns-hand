@@ -364,3 +364,29 @@
   .stage .hall-collection .fg-buy { flex-direction: column }
   .stage .hall-collection .forge-table { font-size: 12px }
 }
+
+/* Keep navigation in view while the card and forge table scroll together. */
+.card-browser {
+  display: flex; flex-direction: column; max-height: 94%; max-width: 96%;
+  background: #0b1c2c; color: #ffe9b4; border: 1px solid #a78b58;
+  border-radius: 14px; overflow: hidden; box-shadow: 0 18px 64px #0009;
+}
+.card-browser .browse-actions {
+  display: flex; align-items: center; gap: 8px; padding: 8px 12px;
+  background: linear-gradient(110deg,#143948,#0b192c); border-bottom: 1px solid #937745;
+}
+.browse-actions span { text-align:center; font:600 16px var(--ui); min-width:112px; font-variant-numeric:tabular-nums }
+.browse-actions button {
+  border: 1px solid #997e50; border-radius: 6px; color: inherit; background: #091a29;
+  min-width: 44px; height: 44px; font: 600 28px/1 var(--ui); cursor: pointer;
+}
+.browse-actions button:last-child { margin-left:auto; padding:0 14px; font-size:16px }
+.browse-actions button:disabled { opacity:.4; cursor:default }
+.browse-actions button:enabled:hover { background:#235262 }
+.browse-actions button:focus-visible, .hall-collection .foilcard:focus-visible { outline:2px solid #9df6ea; outline-offset:2px }
+.stage .card-browser .detail { min-height:0; overflow:auto; overscroll-behavior:contain; border:0; border-radius:0; max-width:100% }
+@media (max-width: 940px), (orientation: portrait) and (max-width: 1200px) {
+  .stage .card-browser { width:min(96%, 470px); max-height:94dvh }
+  .card-browser .browse-actions { gap:5px; padding:6px }
+  .browse-actions span { min-width:0; flex:1; font-size:14px }
+}

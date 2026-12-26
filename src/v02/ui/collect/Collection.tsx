@@ -98,6 +98,44 @@ export function Collection({ onBack, recent }: { recent?: boolean; onBack: () =>
   const category = (p: Printing) => group === 'special' ? p.kind : p.rarity;
   const active = group === 'special' ? special : rarity;
   const visible = matches.filter(p => active === 'all' || category(p) === active);
+  const grid = React.useRef<HTMLDivElement>(null);
+  const closeButton = React.useRef<HTMLButtonElement>(null);
+  const detail = React.useRef<HTMLDivElement>(null);
+  const index = visible.findIndex(p => p.id === open?.id);
+  const returning = React.useRef<number | null>(null);
+  const close = () => {
+    returning.current = Math.max(0, index);
+    notify(null);
+    setOpen(null);
+  };
+  const move = (step: number) => {
+    const next = visible[index + step];
+    if (index < 0 || !next) return;
+    notify(null);
+    setOpen(next);
+  };
+  React.useLayoutEffect(() => {
+    if (open) {
+      detail.current?.scrollTo(0, 0);
+      closeButton.current?.focus({ preventScroll: true });
+    } else if (returning.current !== null) {
+      const cards = grid.current?.querySelectorAll<HTMLElement>('.foilcard');
+      const card = cards?.[Math.min(returning.current, cards.length - 1)];
+      const target = card ?? grid.current;
+      target?.focus({ preventScroll: true });
+      target?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      returning.current = null;
+    }
+  }, [open]);
+  const navigate = (e: React.KeyboardEvent) => {
+    if (e.altKey || e.metaKey || e.ctrlKey || e.defaultPrevented) return;
+    if (e.key === 'Escape') close();
+    else if (e.key === 'ArrowLeft') move(-1);
+    else if (e.key === 'ArrowRight') move(1);
+    else return;
+    e.preventDefault();
+    e.stopPropagation();
+  };
   const count = (key: string) => <span className="pool-count" aria-hidden="true">
     {matches.filter(p => category(p) === key).length}
   </span>;
@@ -108,13 +146,13 @@ export function Collection({ onBack, recent }: { recent?: boolean; onBack: () =>
   if (preview) return <SetPreview back={() => setPreview(false)}/>;
   return (
     <div className="screen hall hall-collection">
-      <div className="screen-top">
+      <div className="screen-top" inert={!!open}>
         <button type="button" className="btn" onClick={onBack}>← Menu</button><h2><Sigil name="collection"/>Collection</h2><div className="spacer" />
         <button className="btn gold" onClick={() => setPreview(true)}>Set 2 preview</button>
         <button type="button" className="btn" title={`Turn standard copies beyond ${PLAYSET} of a card into Valor`} onClick={reviewExtras}>Salvage extras</button>
         <Wallet />
       </div>
-      <div className="screen-body">
+      <div className="screen-body" inert={!!open}>
         <aside className="shelves">
           <input type="search" placeholder="Card name or number" aria-label="Find a card" value={query} onChange={e => setQuery(e.target.value)} />
           <span className="coll-stats">{latest
@@ -141,7 +179,7 @@ export function Collection({ onBack, recent }: { recent?: boolean; onBack: () =>
           {(['all', 'owned', 'missing'] as const).map((k) => <button type="button" key={k} className={`chip ${show === k ? 'on' : ''}`} onClick={() => setShow(k)}>{k === 'all' ? 'All cards' : k === 'owned' ? 'Owned' : 'Not owned'}</button>)}
           <button className="clear-shelf" onClick={() => { setQuery(''); setGroup('base'); setKind('all'); setRarity('all'); setShow('all'); }}>Reset filters</button>
         </aside>
-        <div className="coll-grid" aria-label={visible.length + ' matching cards'} key={[group, active, kind, show, query].join('|')}>
+        <div ref={grid} tabIndex={-1} className="coll-grid" aria-label={visible.length + ' matching cards'} key={[group, active, kind, show, query].join('|')}>
           {!visible.length && <p className="note">No cards match these filters.</p>}
           {visible.map((p) => {
             const n = owned(p), foils = n - owned(p, 'normal');
@@ -157,58 +195,68 @@ export function Collection({ onBack, recent }: { recent?: boolean; onBack: () =>
         </div>
       </div>
       {open && (
-        <div className="modal-back" onClick={() => { notify(null); setOpen(null); }}>
-          <div className="detail" onClick={(e) => e.stopPropagation()} role="dialog" aria-label={CARDS[open.cardId].name}>
-            <FoilCard printing={open.id} finish={cover(open)} width={380} />
-            <div className="info">
-              <h3>{CARDS[open.cardId].name}</h3>
-              <VoicePreview ids={[open.cardId]}/>
-              {latest && <p className="receipt-note">Last opening · {FINISHES.filter(f => received(open)?.finishes[f])
-                .map(f => FINISH_NAMES[f] + ' ×' + received(open)?.finishes[f]).join(' · ')}</p>}
-              <div className="note">{open.no}{open.kind === 'base' ? '/248' : ''}{open.kind === 'base' ? ' · ' + RARITY_NAMES[open.rarity] : open.kind === 'alt' ? ' · Base rarity · ' + RARITY_NAMES[open.rarity] : ''}{open.kind === 'alt' ? ' · Alternate Art' : open.kind === 'masterwork' ? ' · Masterwork' : open.kind === 'omega' ? ' · Omega Masterwork' : ''}</div>
-              {open.kind !== 'base' && <div className="finishes">
-                {FINISHES.filter((f) => (open.kind === 'masterwork' || open.kind === 'omega' ? f === 'gilded' : true)).map((f) => (
-                  <span key={f} className="chip" style={{ cursor: 'default' }}>{FINISH_NAMES[f]} ×{owned(open, f)}</span>
-                ))}
-              </div>}
-              {open.kind === 'base' && (
-                <>
-                  <div className="exchange-info">
-                    <strong>{profile.valor.toLocaleString()} Valor · {profile.starstones.toLocaleString()} Starstones</strong>
-                    {feedback ?? <span>Forge a finish or salvage a copy for Valor. Decks use up to {PLAYSET} copies of a card.</span>}
-                  </div>
-                  <table className="forge-table">
-                    <thead><tr><th>Finish</th><th>Owned</th><th>Forge</th><th>Salvage</th></tr></thead>
-                    <tbody>
-                      {FINISHES.map((f) => {
-                        const pr = forgePrice(open.rarity, f), n = owned(open, f), name = CARDS[open.cardId].name;
-                        return (
-                          <tr key={f}>
-                            <td><b>{FINISH_NAMES[f]}</b></td>
-                            <td>×{n}</td>
-                            <td className="fg-buy">
-                              <button type="button" className="btn gold" disabled={profile.valor < pr.valor} aria-label={`Forge ${FINISH_NAMES[f]} ${name} for ${pr.valor} Valor`}
-                                onClick={() => exchange(() => {
-                                  const error = forge(open.id, f, 'valor');
-                                  setMsg(error ?? `Forged ${FINISH_NAMES[f]} ${name}.`, !!error);
-                                })}>✧ {pr.valor.toLocaleString()}</button>
-                              <button type="button" className="btn stone" disabled={profile.starstones < pr.starstones} aria-label={`Forge ${FINISH_NAMES[f]} ${name} for ${pr.starstones} Starstones`}
-                                onClick={() => exchange(() => {
-                                  const error = forge(open.id, f, 'starstones');
-                                  setMsg(error ?? `Forged ${FINISH_NAMES[f]} ${name}.`, !!error);
-                                })}>✦ {pr.starstones.toLocaleString()}</button>
-                            </td>
-                            <td><button type="button" className="btn" disabled={n === 0} title={`Turn one ${FINISH_NAMES[f]} copy into Valor`} aria-label={`Salvage ${FINISH_NAMES[f]} ${name}`} onClick={() => reviewCopy(open, f)}>+✧ {salvageValue(open.rarity, f).toLocaleString()}</button></td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </>
-              )}
-              <button type="button" className="btn" onClick={() => { notify(null); setOpen(null); }}>Close</button>
+        <div className="modal-back" onClick={close}>
+          <section className="card-browser" tabIndex={-1} role="dialog" aria-modal="true" aria-label={CARDS[open.cardId].name}
+            onKeyDown={navigate} onClick={e => e.stopPropagation()}>
+            <div className="browse-actions">
+              <button type="button" disabled={index <= 0} onClick={() => move(-1)} aria-label="Previous card">‹</button>
+              <span aria-live="polite" aria-atomic="true">
+                {index >= 0 ? `${index + 1} / ${visible.length}` : 'Outside filter'} · {open.no}
+              </span>
+              <button type="button" disabled={index < 0 || index + 1 >= visible.length} onClick={() => move(1)} aria-label="Next card">›</button>
+              <button ref={closeButton} type="button" onClick={close}>Close</button>
             </div>
-          </div>
+            <div ref={detail} className="detail">
+              <FoilCard key={open.id} printing={open.id} finish={cover(open)} width={380} />
+              <div className="info">
+                <h3>{CARDS[open.cardId].name}</h3>
+                <VoicePreview ids={[open.cardId]}/>
+                {latest && <p className="receipt-note">Last opening · {FINISHES.filter(f => received(open)?.finishes[f])
+                  .map(f => FINISH_NAMES[f] + ' ×' + received(open)?.finishes[f]).join(' · ')}</p>}
+                <div className="note">{open.no}{open.kind === 'base' ? '/248' : ''}{open.kind === 'base' ? ' · ' + RARITY_NAMES[open.rarity] : open.kind === 'alt' ? ' · Base rarity · ' + RARITY_NAMES[open.rarity] : ''}{open.kind === 'alt' ? ' · Alternate Art' : open.kind === 'masterwork' ? ' · Masterwork' : open.kind === 'omega' ? ' · Omega Masterwork' : ''}</div>
+                {open.kind !== 'base' && <div className="finishes">
+                  {FINISHES.filter((f) => (open.kind === 'masterwork' || open.kind === 'omega' ? f === 'gilded' : true)).map((f) => (
+                    <span key={f} className="chip" style={{ cursor: 'default' }}>{FINISH_NAMES[f]} ×{owned(open, f)}</span>
+                  ))}
+                </div>}
+                {open.kind === 'base' && (
+                  <>
+                    <div className="exchange-info">
+                      <strong>{profile.valor.toLocaleString()} Valor · {profile.starstones.toLocaleString()} Starstones</strong>
+                      {feedback ?? <span>Forge a finish or salvage a copy for Valor. Decks use up to {PLAYSET} copies of a card.</span>}
+                    </div>
+                    <table className="forge-table">
+                      <thead><tr><th>Finish</th><th>Owned</th><th>Forge</th><th>Salvage</th></tr></thead>
+                      <tbody>
+                        {FINISHES.map((f) => {
+                          const pr = forgePrice(open.rarity, f), n = owned(open, f), name = CARDS[open.cardId].name;
+                          return (
+                            <tr key={f}>
+                              <td><b>{FINISH_NAMES[f]}</b></td>
+                              <td>×{n}</td>
+                              <td className="fg-buy">
+                                <button type="button" className="btn gold" disabled={profile.valor < pr.valor} aria-label={`Forge ${FINISH_NAMES[f]} ${name} for ${pr.valor} Valor`}
+                                  onClick={() => exchange(() => {
+                                    const error = forge(open.id, f, 'valor');
+                                    setMsg(error ?? `Forged ${FINISH_NAMES[f]} ${name}.`, !!error);
+                                  })}>✧ {pr.valor.toLocaleString()}</button>
+                                <button type="button" className="btn stone" disabled={profile.starstones < pr.starstones} aria-label={`Forge ${FINISH_NAMES[f]} ${name} for ${pr.starstones} Starstones`}
+                                  onClick={() => exchange(() => {
+                                    const error = forge(open.id, f, 'starstones');
+                                    setMsg(error ?? `Forged ${FINISH_NAMES[f]} ${name}.`, !!error);
+                                  })}>✦ {pr.starstones.toLocaleString()}</button>
+                              </td>
+                              <td><button type="button" className="btn" disabled={n === 0} title={`Turn one ${FINISH_NAMES[f]} copy into Valor`} aria-label={`Salvage ${FINISH_NAMES[f]} ${name}`} onClick={() => reviewCopy(open, f)}>+✧ {salvageValue(open.rarity, f).toLocaleString()}</button></td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </>
+                )}
+              </div>
+            </div>
+          </section>
         </div>
       )}
       {!open && feedback}
