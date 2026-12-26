@@ -1,0 +1,160 @@
+.varr-live { position:absolute; inset:0; display:block; pointer-events:none }
+.varr-live canvas { width:100%; height:100%; display:block }
+.varr-live small { position:absolute; bottom:2%; left:0; right:0; color:#ffe5ab; text-shadow:0 2px 3px black }
+.match .miniature .varr-live { inset:4% -13% 7% }
+.match .impact .fighter .varr-stage { width:min(100%,182px); margin:auto; border-radius:8px }
+.match .impact .fighter .varr-live img { width:auto; height:80%; border:0; mask:none }
+@media(max-height:580px) {
+  .match .impact .fighter .varr-stage { width:19vh }
+}
+.entrance-art { display:block; position:absolute; inset:0; pointer-events:none; overflow:hidden }
+.varr-stage .entrance-art img {
+  position:absolute; top:5%; left:47%; height:80%; width:auto; max-width:none;
+  transform:translateX(-50%);
+}
+.varr-stage .entrance-art[data-detail] img { height:206%; top:1%; left:43% }
+/* The two full figures share a transparent sheet. Isolate each half even at portrait zoom. */
+.varr-stage .entrance-art[data-hero=solara] img { left:50%; transform:translateX(-25%); clip-path:inset(0 50% 0 0) }
+.varr-stage .entrance-art[data-hero=rowan] img { left:50%; transform:translateX(-75%); clip-path:inset(0 0 0 50%) }
+.varr-stage .entrance-art[data-hero=solara][data-detail] img { transform:translateX(-27%) }
+.varr-stage .entrance-art[data-hero=rowan][data-detail] img { transform:translateX(-73.3%) }
+@media (prefers-reduced-motion:no-preference) {
+  html:not(.reduce-motion) .deploy-preview .varr-stage > .entrance-art { animation:varr-arrive 1.3s ease-out both }
+}
+
+.court-portrait { position:absolute; inset:0; overflow:hidden; display:grid; place-items:center; background:#081323 }
+.varr-stage .court-portrait img, .match .varr-live .court-portrait img {
+  width:100%; height:100%; object-fit:cover; object-position:center 30%; border:0; max-width:none;
+}
+.court-portrait[data-detail] img { transform:scale(1.48); transform-origin:50% 30% }
+.court-browser {
+  box-sizing:border-box; width:min(100vw,1080px); height:100dvh; margin:auto; padding:clamp(10px,3vw,32px);
+  display:flex; flex-direction:column; gap:12px; color:#ffdfa2; background:linear-gradient(#112234,#050e18);
+}
+.court-browser header { display:flex; align-items:center; justify-content:space-between }
+.court-browser h2 { margin:0; font:600 clamp(19px,3vw,28px) var(--display) }
+.court-browser input { background:#07121f; color:#fff0cc; font-size:16px; border:1px solid #94754a; border-radius:6px; padding:12px }
+.court-browser > div { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(136px,43%),1fr)); gap:10px; overflow:auto; align-content:start; padding:3px }
+.court-browser > div button {
+  cursor:pointer; position:relative; border:1px solid #756040; border-radius:8px; overflow:hidden;
+  background:#0b1723; color:#ffedc6; font:600 15px var(--display); padding:0; min-height:116px;
+}
+.court-browser > div button:is(:hover,:focus-visible,[aria-pressed=true]) { outline:2px solid #ffd379 }
+.court-browser img { width:100%; height:100%; object-fit:cover; position:absolute; inset:0; object-position:center 26% }
+.court-browser span { position:absolute; inset:auto 0 0; background:linear-gradient(transparent,#07101bed 60%); padding:28px 2px 7px }
+.varr-stage .entrance-art[data-hero=aurelia] img { left:49%; transform:translateX(-25%); clip-path:inset(0 50% 0 0) }
+.varr-stage .entrance-art[data-hero=kael] img { left:50%; transform:translateX(-75%); clip-path:inset(0 0 0 50%) }
+.varr-stage .entrance-art[data-hero=kael][data-detail] img { transform:translateX(-77%) }
+.varr-stage .entrance-art[data-hero=elara] img { left:50% }
+.varr-stage .entrance-art[data-hero=elara][data-detail] img { left:41%; height:226%; top:2% }
+.varr-stage .entrance-art[data-hero=seren] img { left:50%; height:84%; top:1% }
+.varr-stage .entrance-art[data-hero=seren][data-detail] img { left:39%; height:202%; top:-11% }
+
+.champion-hall {
+  position:relative; isolation:isolate; width:100%; height:100dvh; overflow:hidden; flex:none;
+  background:#0a1421 center/cover; color:#fff1d3; font:500 16px var(--ui);
+}
+.champion-hall::before {
+  content:""; position:absolute; inset:0; z-index:-1; backdrop-filter:blur(4px);
+  background:linear-gradient(90deg,#050b15e6,#080f1c9e 31%,#10192b25 60%,#020711a8),
+    linear-gradient(#040b16ca,transparent 33%,#0409132e 74%,#050d1aeb);
+}
+.champion-hall button {
+  font:600 clamp(14px,1.17vw,20px) var(--ui); color:#e6d8bd; padding:.65em .85em;
+  border:0; background:transparent; cursor:pointer; text-shadow:0 2px 6px #030714;
+}
+.champion-hall button:hover,.champion-hall button:focus-visible { color:#ffe299; background:#ae854126 }
+.champion-hall header {
+  position:absolute; inset:0 2.6% auto; height:10%; display:grid; align-items:center; grid-template-columns:1fr auto 1fr;
+  border-bottom:1px solid #dfbd7e47; z-index:3;
+}
+.champion-hall header button:first-child { justify-self:start }
+.champion-hall header button:last-child { justify-self:end }
+.champion-hall header strong { font:700 clamp(17px,1.8vw,34px) var(--display); color:#f8d798; letter-spacing:.22em }
+.hall-platform {
+  position:absolute; left:61%; top:51%; width:min(90dvh,68vw); transform:translate(-50%,-50%);
+}
+.champion-hall .varr-stage { background:none; overflow:hidden; width:100%; border:none }
+.champion-hall .varr-stage::before { background:radial-gradient(ellipse 29% 3.2% at 50% 89%,#030714,transparent) }
+.champion-hall .varr-stage::after { display:none }
+.champion-hall .varr-live { pointer-events:auto; transform:scale(var(--zoom)) }
+.hall-platform:not([data-focus]) .varr-live[data-status=ready] { transform-origin:50% 10% }
+.champion-hall canvas { touch-action:none; cursor:grab }
+.champion-hall canvas:active { cursor:grabbing }
+.hall-platform[data-focus] .varr-stage,.hall-platform .court-portrait {
+  mask-image:radial-gradient(ellipse closest-side,#000 67%,transparent);
+}
+.hall-platform .court-portrait { inset:9% }
+.hall-label { position:absolute; z-index:2; top:49%; left:5%; width:32%; transform:translateY(-50%); text-shadow:0 3px 19px #01040d }
+.hall-label small { color:#ecc27a; font:700 clamp(11px,.94vw,18px) var(--ui); text-transform:uppercase; letter-spacing:.16em }
+.hall-label h1 { font:700 min(6vw,10vh)/1 var(--display); margin:.29em 0; letter-spacing:-.045em; text-wrap:balance }
+.hall-label h1[data-long] { font-size:min(4vw,8vh) }
+.hall-label p { font:600 clamp(16px,1.72vw,32px) var(--display); color:#f4cc87; margin:0 0 1.2em; letter-spacing:.055em }
+.hall-ranks,.hall-actions { display:flex; width:max-content; border:1px solid #c0985a80; background:#081424cf }
+.hall-ranks button { width:clamp(58px,4.8vw,92px); padding:.6em 0 }
+.hall-label .voice-samples button { padding-left:0 }
+.champion-hall nav button[aria-pressed=true] { background:linear-gradient(135deg,#fff0c8,#d8a457); text-shadow:none; color:#271807 }
+.hall-views { position:absolute; top:51%; right:3%; transform:translateY(-50%); border-right:1px solid #deb87577; display:grid }
+.hall-views button { text-align:right; padding:.74em .96em }
+.champion-hall footer { position:absolute; bottom:2%; left:50%; transform:translateX(-50%); display:grid; justify-items:center }
+.hall-cycle { display:flex; align-items:center; gap:14px; font:600 11px var(--ui); text-transform:uppercase; letter-spacing:.2em; white-space:nowrap }
+.hall-cycle button { font:24px Georgia; padding:3px 16px }
+.hall-actions button { font:600 clamp(14px,1.25vw,22px) var(--display); padding:.7em 1.48em }
+@media (max-height:600px) and (orientation:landscape) {
+  .champion-hall header { height:12% }
+  .hall-label { left:3%; top:50% }
+  .hall-label p { margin-bottom:6px; font-size:14px }
+  .hall-label h1 { font-size:min(5vw,9vh) }
+  .hall-platform { width:min(81dvh,56vw); left:59%; top:47% }
+  .champion-hall button { padding:6px 9px; font-size:13px }
+  .hall-cycle span { display:none }
+  .hall-cycle { position:absolute; width:calc(100% + 92px); justify-content:space-between; pointer-events:none }
+  .hall-cycle button { font:20px Georgia; pointer-events:auto }
+  .hall-label .voice-samples { margin:2px 0 }
+  .hall-views { right:1% }
+}
+@media (max-aspect-ratio: 10/11), (max-width:670px) and (orientation:portrait) {
+  .champion-hall header { height:7%; inset-inline:3%; grid-template-columns:1fr auto }
+  .champion-hall header strong,.hall-cycle span { display:none }
+  .champion-hall button { font-size:14px; padding:8px }
+  .hall-label { left:0; width:100%; top:8%; text-align:center; transform:none }
+  .hall-label small { font-size:10px }
+  .hall-label h1,.hall-label h1[data-long] { margin:.1em auto; font-size:min(7vw,4.3vh) }
+  .hall-label p { font-size:min(4vw,2.1vh); margin:0 }
+  .hall-label .voice-samples { display:inline-flex; margin:0 0 0 4px }
+  .hall-label .voice-samples button { font-size:12px }
+  .hall-ranks { display:inline-flex; vertical-align:middle }
+  .hall-ranks button { width:50px; padding:6px 0 }
+  .hall-platform { top:54%; left:50%; width:min(110vw,60dvh) }
+  .hall-views { display:flex; justify-content:center; width:100%; right:0; top:auto; bottom:10%; transform:none; border:0; background:#06101db8 }
+  .hall-views button { font-size:clamp(11px,3.2vw,15px); padding:12px 6px }
+  .champion-hall footer { bottom:2% }
+  .hall-actions button { width:19vw; font-size:clamp(12px,3.4vw,16px); padding:10px 0 }
+  .hall-cycle { position:absolute; display:flex; width:98vw; justify-content:space-between; pointer-events:none }
+  .hall-cycle button { pointer-events:auto; padding:5px 2vw; font:26px Georgia }
+}
+@media (max-width:440px) {
+  .hall-views button { padding-inline:4px; font-size:clamp(10px,3.1vw,14px) }
+}
+.champion-hall .hall-reset {
+  position:absolute; left:50%; bottom:12%; transform:translateX(-50%);
+  border:1px solid #d2ad708c; background:#081424ed; padding:9px 16px;
+  font-size:14px; white-space:nowrap;
+}
+@media (pointer:coarse) and (orientation:portrait) {
+  .hall-ranks button,.hall-views button,.hall-actions button { min-height:40px }
+  .hall-cycle button { width:11vw; min-height:44px; padding:0 }
+  .hall-views button { flex:1 0 auto; text-align:center }
+  .hall-views { bottom:max(10%,58px) }
+}
+.varr-live > .varr-thumbnail { position:absolute; inset:0; width:100%; height:100%; object-fit:contain }
+
+/* Keep the silhouette readable against the court without tinting the live stats. */
+.match .miniature .varr-live:is([data-champion="varr"],[data-champion="kael"]) {
+  background:
+    radial-gradient(ellipse 30% 6% at 50% 89%,#010610e6,transparent),
+    radial-gradient(ellipse at 54% 35%,#13284473,#051123dd 80%);
+}
+.match .miniature .varr-live:is([data-champion="varr"],[data-champion="kael"]) canvas {
+  filter:drop-shadow(0 2px 2px #010716);
+}

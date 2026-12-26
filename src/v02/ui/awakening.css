@@ -1,0 +1,80 @@
+dialog.awakening.afx3 {
+  position:fixed; inset:0; width:100%; height:100dvh; max-width:none; max-height:none; border:0; padding:0;
+  margin:0; overflow:hidden; animation:none; color:#ffebc5; background:#030b18; font-family:var(--ui);
+}
+.awakening::backdrop { background:#040912 }
+.aw-stage { height:100%; display:flex; flex-direction:column; justify-content:center; align-items:center; isolation:isolate; padding-bottom:4dvh; text-align:center }
+.aw-scene,.aw-scene::before,.aw-scene::after { position:absolute; inset:0; content:''; pointer-events:none }
+.aw-scene { z-index:-1; overflow:hidden; background:radial-gradient(ellipse at 50% 36%,color-mix(in srgb,var(--aura) 42%,#061120),#030915 77%) }
+.aw-scene::before { background:var(--painting) center 32%/cover; opacity:.26; filter:blur(5px); mask-image:linear-gradient(#000,transparent 84%) }
+.aw-scene::after { background:repeating-conic-gradient(from 12deg at 50% 38%,transparent 0 6deg,#fff1bd0c 7deg,transparent 12deg); border-block:clamp(6px,3vh,38px) solid #020610 }
+.aw-focus { position:relative; width:min(72vw,68dvh,670px); aspect-ratio:1.63; container-type:inline-size; margin-bottom:clamp(26px,5dvh,55px); isolation:isolate }
+.aw-wheel { position:absolute; width:155%; height:auto; top:50%; left:50%; translate:-50% -50%; color:var(--aura); filter:drop-shadow(0 0 7px var(--aura)); mask-image:linear-gradient(#000 53%,transparent 84%) }
+.aw-window { position:absolute; inset:0; background:linear-gradient(135deg,var(--aura),#fff8c4 36%,#a76f30 64%,#fff3bc); clip-path:polygon(12% 0,88% 0,100% 20%,100% 80%,88% 100%,12% 100%,0 80%,0 20%) }
+.aw-window img { position:absolute; inset:3px; width:calc(100% - 6px); height:calc(100% - 6px); object-fit:cover; clip-path:inherit }
+.aw-window::after { content:''; position:absolute; inset:3px; clip-path:inherit; background:linear-gradient(transparent 59%,#040e1ae0); box-shadow:inset 0 0 25px #0509108a }
+.aw-stars { position:absolute; bottom:-7%; left:0; right:0; display:flex; justify-content:center; align-items:center; gap:2cqw; color:#ffe297; font:10cqw/1 Georgia,serif; text-shadow:0 2px 4px #321605,0 0 15px #ffa928,0 0 32px #ffc64c }
+.aw-stars span:nth-child(2) { font-size:14cqw; color:#fff7c1; translate:0 -13% }
+.aw-dust i { position:absolute; left:50%; top:50%; width:1.2cqw; height:3.2cqw; opacity:0; background:linear-gradient(white,var(--aura)); clip-path:polygon(50% 0,100% 60%,50% 100%,0 60%) }
+.aw-caption { position:relative; padding:0 12px; text-shadow:0 2px 6px #000,0 0 28px #010916 }
+.aw-caption small { color:var(--aura); letter-spacing:.18em; text-transform:uppercase; font:600 clamp(11px,1.65dvh,17px) var(--ui) }
+.aw-caption h2 { margin:.13em 0 0; color:#fff0ce; font:600 min(7vw,7dvh,78px)/1.1 var(--display) }
+.aw-caption p { margin:.28em 0 .76em; font:italic min(5vw,3.15dvh,32px) Georgia,serif; color:#f2dcae }
+.aw-caption strong { color:#ffe4a0; font:600 min(4.4vw,2.5dvh,27px) var(--display); letter-spacing:.09em }
+.aw-caption strong:before,.aw-caption strong:after { display:inline-block; vertical-align:middle; content:''; height:1px; width:min(8vw,90px); background:linear-gradient(90deg,transparent,#dfac58); margin:0 12px }
+.aw-caption strong:after { transform:scaleX(-1) }
+.aw-foot { position:absolute; bottom:max(4.5dvh,env(safe-area-inset-bottom)); display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:8px 20px; color:#c1d4da }
+.aw-foot button,.hall .aw-play { background:#0b1e2dee; border:1px solid #af8d51; border-radius:6px; color:#ffdea2; font:600 16px var(--ui); padding:9px 18px; cursor:pointer }
+.aw-foot button:focus-visible,.hall .aw-play:hover { outline:2px solid var(--aura,#ffdfa2); outline-offset:2px }
+.hall .aw-replays { display:flex; flex-wrap:wrap; gap:8px }
+@media (max-height:540px) and (orientation:landscape) {
+  .aw-stage { flex-direction:row; gap:5vw; padding:0 3vw 11dvh }
+  .aw-focus { width:min(44vw,84dvh); margin:0; flex:none }
+  .aw-caption { max-width:44vw }
+  .aw-caption h2 { font-size:4.2vw }
+  .aw-caption p { font-size:2.6vw }
+  .aw-caption strong { font-size:2vw }
+  .aw-caption strong:before,.aw-caption strong:after { display:none }
+}
+@media (prefers-reduced-motion:no-preference) {
+  html:not(.reduce-motion) .awakening {
+    .aw-wheel { animation:seal-turn var(--duration) cubic-bezier(.19,.68,.42,1) both }
+    .aw-window { animation:seal-open var(--duration) both }
+    .aw-window img { animation:painting-enter var(--duration) both }
+    .aw-dust i { animation:sigil-burst calc(var(--duration)*.5) calc(var(--duration)*(.19 + var(--lag))) ease-out both }
+    .aw-stars span { animation:star-lock calc(var(--duration)*.12) calc(var(--duration)*.09) both }
+    .aw-stars span:last-child { animation-delay:calc(var(--duration)*.15) }
+    .aw-stars span:nth-child(2) { animation-delay:calc(var(--duration)*.21) }
+    .aw-caption { animation:aw-caption calc(var(--duration)*.14) calc(var(--duration)*.16) both }
+  }
+}
+@keyframes seal-turn { from { opacity:0; transform:rotate(calc(-1 * var(--sweep))) scale(.53) } 25% { opacity:1 } to { transform:rotate(var(--sweep)) } }
+@keyframes seal-open { from { transform:scale(.58); opacity:0 } 18% { opacity:1; transform:scale(1.04) } 26% { transform:scale(1) } }
+@keyframes painting-enter { from { transform:scale(1.25) } to { transform:scale(1) } }
+@keyframes sigil-burst { from { transform:rotate(var(--bearing)) translateY(18cqw); opacity:0 } 12% { opacity:1 } to { transform:rotate(var(--bearing)) translateY(var(--distance)) scale(.15); opacity:0 } }
+@keyframes star-lock { from { transform:scale(2.4); opacity:0 } 72% { transform:scale(.86); opacity:1 } to { transform:scale(1) } }
+@keyframes aw-caption { from { opacity:0; transform:translateY(16px) } }
+.afx2 .afx-ring { border-color:var(--aura) }
+.afx2 .afx-sparks i { background:linear-gradient(white,var(--aura)) }
+.awakening .aw-window img { object-position:center 28%; transform-origin:50% 28% }
+.awakening .aw-stage { overflow:clip }
+.awakening:is([data-mark=bolt],[data-mark=claw],[data-mark=blade],[data-mark=arrow]) { --motion:aw-strike }
+.awakening:is([data-mark=thorn],[data-mark=wing],[data-mark=leaf],[data-mark=flame],[data-mark=tide]) { --motion:aw-bloom }
+@media(prefers-reduced-motion:no-preference) {
+  html:not(.reduce-motion) .aw-mark { animation:var(--motion,aw-inscribe) calc(var(--duration)*.43) calc(var(--duration)*var(--phase)) ease-out both }
+}
+@keyframes aw-strike {
+  from { transform:translateY(70px); opacity:0 }
+  44% { transform:translateY(-36px); opacity:1; fill-opacity:.66 }
+  68% { transform:translateY(6px) }
+  to { transform:translateY(0) }
+}
+@keyframes aw-bloom {
+  from { transform:scale(.1) rotate(-42deg); opacity:0 }
+  60% { transform:scale(1.1) rotate(7deg); opacity:1 }
+  to { transform:scale(1) }
+}
+@keyframes aw-inscribe {
+  from { stroke-dasharray:680; stroke-dashoffset:680; fill-opacity:0 }
+  to { stroke-dasharray:680; stroke-dashoffset:0; fill-opacity:.15 }
+}

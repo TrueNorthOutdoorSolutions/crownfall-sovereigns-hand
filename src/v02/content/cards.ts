@@ -18,17 +18,19 @@ export type Keyword = 'Charge' | 'Bulwark' | 'Ambush' | 'Flight' | 'Reach' | 'As
 export type SetId = 1 | 2;
 
 /** Who an effect points at. `choose*` targets are picked by the controlling player when the effect resolves.
- *  Any effect may carry `when: 'behind' | 'ahead'` (only resolves if you have fewer / more shards than your rival). */
-export type Effect = EffectBody & { when?: 'behind' | 'ahead' };
+ *  Any effect may carry `when: 'behind' | 'ahead'` (only resolves if you have fewer / more shards than your rival)
+ *  or `when: 'vsChampion'` (only resolves while its champion is attacking a champion, not a Crown). */
+export type Effect = EffectBody & { when?: 'behind' | 'ahead' | 'vsChampion' };
 type EffectBody =
   | { op: 'scorch'; n: number; target: 'chooseRival' | 'attacker' | 'defender' }
-  | { op: 'scorchAll'; n: number }
+  /** `trait` limits it to rival champions with that trait (see hasTrait: 'prey' = Monsters, Guardians and ★★/★★★; 'flight'). */
+  | { op: 'scorchAll'; n: number; trait?: string }
   | { op: 'shield'; target: 'chooseOwn' | 'chooseOwnOther' | 'self'; optional?: boolean }
   | { op: 'shieldAll' }
   | { op: 'buffAll'; might: number; guard?: number; extraIfBehind?: number; maxField?: number }
   | { op: 'buffTrait'; trait: string; might: number; guard?: number }
   | { op: 'selfShard'; n: number }
-  | { op: 'ascendNow'; maxStar?: 1 | 2; stayReady?: boolean }
+  | { op: 'ascendNow'; maxStar?: 1 | 2; minStar?: 1 | 2; stayReady?: boolean }
   | { op: 'extraZone'; n: number }
   | { op: 'coinFlip'; heads: Effect[]; tails: Effect[] }
   | { op: 'tuck' }
@@ -36,7 +38,8 @@ type EffectBody =
   | { op: 'buff'; might: number; guard: number; target: 'chooseAny' | 'chooseRival' | 'attacker' | 'defender' }
   | { op: 'draw'; n: number; who?: 'self' | 'rival' }
   | { op: 'command'; n: number; who?: 'self' | 'rival' }
-  | { op: 'summon'; token: string; count: number }
+  /** `block`: the first token summoned blocks the attack in progress (a Scheme that springs on an unblocked Crown attack). */
+  | { op: 'summon'; token: string; count: number; block?: boolean }
   | { op: 'buffRivals'; might: number; guard?: number }
   | { op: 'unequip' }
   | { op: 'returnFallen'; optional: boolean; what?: 'champion' | 'relic' }
@@ -46,11 +49,26 @@ type EffectBody =
   | { op: 'readyOther' }
   | { op: 'readySelf' }
   | { op: 'mend' }
-  | { op: 'defeatGuardAtMost'; n: number }
+  | { op: 'defeatGuardAtMost'; n: number; trait?: string }
   | { op: 'stopOthersAttacking' }
   | { op: 'readyOncePerTurn' }
   | { op: 'gateBlock' }
-  | { op: 'cancelAttack' };
+  | { op: 'cancelAttack' }
+  // Set 2 (Season 1 remix, owner-approved 2026-10-11)
+  // `orElse` (audit 2026-10-12, PROPOSED): what happens instead when there is nothing to break or take.
+  | { op: 'breakRelic'; orElse?: Effect[] }
+  /** Breaks one of the rival's face-down Schemes at random. */
+  | { op: 'breakScheme'; orElse?: Effect[] }
+  /** Take a Relic from a rival champion and attach it to this champion (its own Relic, if any, returns to its owner's hand). */
+  | { op: 'stealRelic'; orElse?: Effect[] }
+  /** Scheme: take the attacking champion's Relic and attach it to one of your champions. */
+  | { op: 'seizeRelic'; orElse?: Effect[] }
+  | { op: 'rivalDiscard'; n: number }
+  /** Defeat one chosen rival champion with Guard n or less (Set 2 Mythic). */
+  | { op: 'defeatOne'; n: number }
+  /** Break every rival champion's Relic / every rival face-down Scheme (Set 2 Mythic). */
+  | { op: 'breakAllRelics' }
+  | { op: 'breakAllSchemes' };
 
 export interface Statics {
   mightIfBehind?: number;
@@ -62,7 +80,25 @@ export interface Statics {
   /** While this champion holds a Relic. */
   mightIfRelic?: number;
   guardIfRelic?: number;
+  // Set 2 class mechanics (owner-approved 2026-10-11)
+  /** Hunter: +Might while fighting a Monster, a Guardian or an Ascended (★★/★★★) champion. */
+  huntMight?: number;
+  /** Gladiator: +Might while it attacks a champion. */
+  duelMight?: number;
+  /** Sentinel: rival champions attacking your Crown get −Might. */
+  crownWard?: number;
+  /** Binder: your tokens have +Might/+Guard. */
+  tokenAura?: { might?: number; guard?: number };
+  /** Seer: your Schemes cost less to spring (minimum 0). */
+  schemeDiscount?: number;
+  /** Artificer: your Relics cost less to attach (minimum 0). */
+  relicDiscount?: number;
+  /** Seer Mythic: your Schemes can be sprung on the turn they are set. */
+  schemeHaste?: boolean;
 }
+
+/** Collector rarity (owner rule 2026-10-11; rubric adopted 2026-10-12, see prototype-v0.2/RARITY_RUBRIC.md). */
+export type CardRarity = 'common' | 'uncommon' | 'elite' | 'epic' | 'mythic';
 
 export interface ChampionForm {
   star: 1 | 2 | 3;
@@ -83,7 +119,11 @@ export interface ChampionForm {
   defeated?: Effect[];
   /** At the start of its controller's turn. */
   rise?: Effect[];
+  /** Channeler: whenever its controller casts a Tactic (Swift included). */
+  cast?: Effect[];
   statics?: Statics;
+  /** Set 2+: this card's own rarity (owner rule 2026-10-11: rarity is per card, by impact, not by tier). */
+  rarity?: CardRarity;
 }
 
 export interface ChampionLine {
@@ -99,8 +139,16 @@ export interface ChampionLine {
   title: string;
   /** Set 2 epithets are new text awaiting approval. */
   epithetProposed?: boolean;
+  /** Set 2 ability names are new (they preview Crownfall's mid-season patch) and await approval. */
+  abilityProposed?: boolean;
   /** PROPOSED art setting for a new version (Set 2), combined with each form's canonical look. */
   scene?: string;
+  /** Set 2+: PROPOSED new pose and action for the card art (the character keeps its Crownfall appearance). */
+  look?: string;
+  /** Set 2+: PROPOSED cinematic scene for each star form [★, ★★, ★★★]; preferred over `look`. */
+  scenes?: [string, string, string];
+  /** Set 2+: PROPOSED flavour per star form where no unused Crownfall line exists. */
+  flavour?: Partial<Record<1 | 2 | 3, string>>;
   tier: 1 | 2 | 3 | 4 | 5;
   origins: string[];
   classes: string[];
@@ -132,8 +180,22 @@ export interface RelicDef {
   defeats?: Effect[];
   defeated?: Effect[];
   rise?: Effect[];
+  /** Whenever its controller casts a Tactic (Channeler rules apply, including the two-per-turn cap). */
+  cast?: Effect[];
   statics?: Statics;
   legendary?: boolean;
+  /** Mythic Relic rules (audit 2026-10-12, PROPOSED). Its controller may Ascend twice each turn. */
+  extraAscend?: boolean;
+  /** An unblocked attack on its controller's Crown breaks at most this many shards. */
+  crownCap?: number;
+  /** The holder's unblocked attacks on a Crown break this many more shards. */
+  extraCrown?: number;
+  /** Scorch has no effect on the holder. */
+  scorchProof?: boolean;
+  /** When the holder is defeated, this Relic returns to its owner's hand instead of the Fallen pile. */
+  returnsToHand?: boolean;
+  /** Set 2+: collector rarity (set explicitly per card). */
+  rarity?: CardRarity;
   deck?: DeckId;
   /** PROPOSED art brief. */
   art?: string;
@@ -164,6 +226,8 @@ export interface EdictDef {
   rule: EdictRule;
   deck?: DeckId;
   art?: string;
+  /** Set 2+: collector rarity (Edicts are Uncommon by the rubric: they affect both players). */
+  rarity?: CardRarity;
 }
 
 export type SchemeTrigger = 'rivalAttacks' | 'crownAttacked' | 'crownUnblocked' | 'clash';
@@ -185,6 +249,8 @@ export interface SpellDef {
   /** PROPOSED art brief; flavour from a canonical announcer line when the name comes from one. */
   art?: string;
   flavour?: string;
+  /** Set 2+: collector rarity (set explicitly per card). */
+  rarity?: CardRarity;
 }
 
 export type DeckId = string;
@@ -245,7 +311,7 @@ export const CHAMPION_LINES: ChampionLine[] = [
       { star: 1, cost: 3, might: 3, guard: 3, keywords: ['Charge'], text: '' },
       { star: 2, cost: 1, might: 6, guard: 6, keywords: ['Charge'], ability: 'Solar Charge',
         text: 'Ascend: Scorch 2 a rival champion.', ascend: [{ op: 'scorch', n: 2, target: 'chooseRival' }] },
-      { star: 3, cost: 2, might: 10, guard: 9, keywords: ['Charge'], ability: 'Solar Charge',
+      { star: 3, cost: 2, might: 12, guard: 9, keywords: ['Charge'], ability: 'Solar Charge',
         text: 'Ascend: Scorch 2 each rival champion.', ascend: [scorchRivals(2)] },
     ],
   },
@@ -325,10 +391,10 @@ export const CHAMPION_LINES: ChampionLine[] = [
     forms: [
       { star: 1, cost: 3, might: 4, guard: 4, keywords: [], ability: 'Maul',
         text: '+2 Might while blocking.', statics: { mightWhileBlocking: 2 } },
-      { star: 2, cost: 1, might: 7, guard: 7, keywords: [], ability: 'Maul',
+      { star: 2, cost: 1, might: 8, guard: 8, keywords: [], ability: 'Maul',
         text: '+2 Might while blocking. Attack: Scorch 1 the defender.', statics: { mightWhileBlocking: 2 },
         attack: [{ op: 'scorch', n: 1, target: 'defender' }] },
-      { star: 3, cost: 2, might: 11, guard: 10, keywords: [], ability: 'Maul',
+      { star: 3, cost: 2, might: 12, guard: 11, keywords: [], ability: 'Maul',
         text: '+3 Might while blocking. Attack: Scorch 2 the defender.', statics: { mightWhileBlocking: 3 },
         attack: [{ op: 'scorch', n: 2, target: 'defender' }] },
     ],
@@ -348,7 +414,7 @@ export const CHAMPION_LINES: ChampionLine[] = [
   {
     canonId: 'pyrax', name: 'Pyrax', title: 'Dragon-Blooded', tier: 4, origins: ['elemental'], classes: ['bruiser'],
     forms: [
-      { star: 1, cost: 4, might: 5, guard: 4, keywords: [], text: '' },
+      { star: 1, cost: 4, might: 6, guard: 4, keywords: [], text: '' },
       { star: 2, cost: 1, might: 8, guard: 8, keywords: [], ability: 'Dragonheart',
         text: 'Ascend: Scorch 1 each rival champion.', ascend: [scorchRivals(1)] },
       { star: 3, cost: 2, might: 11, guard: 11, keywords: [], ability: 'Dragonheart',
@@ -435,6 +501,10 @@ export interface DeckDef {
   ascension: string[];
 }
 
+/** The playable starter decks (campaign and saved decks are also registered in DECKS at run time). */
+export const STARTER_DECK_IDS = ['banner', 'ember', 'iron', 'veil', 'vault', 'brood'];
+/** The two original Set 1 starters, whose cards were paper-playtested (research/cards.mjs keeps their rules frozen). */
+export const PAPER_TESTED_DECK_IDS = ['banner', 'ember'];
 export const DECKS: Record<DeckId, DeckDef> = {
   banner: {
     name: 'Banner of the Realm', origins: 'Kingdom · Dawnforged', color: '#3d6fd8', accent: '#d9a92c',
@@ -452,15 +522,34 @@ export const DECKS: Record<DeckId, DeckDef> = {
       ['bloodscent', 2], ['ember-trap', 2], ['cinder-veil', 2]],
     ascension: ['fen-2', 'fen-3', 'ignara-2', 'ignara-3', 'pyrax-2', 'pyrax-3', 'aurex-2', 'aurex-3'],
   },
+  // ── Set 1 starters 3 and 4 (owner request 2026-10-14; names PROPOSED). Built only from Set 1 cards that are in no other
+  //    starter deck (no card shared with Banner, Ember or each other) and balanced in the AI simulator (scripts/v02-sim.ts --set 1).
+  iron: {
+    name: 'Iron Requiem', origins: 'Gearbound · Hollow', color: '#56606e', accent: '#8fd6bd',
+    pitch: 'Siege engines and turrets hold the line while the dead keep rising. The Unwritten King is your Ascendant.',
+    main: [['pip', 2], ['grimm', 2], ['hex3', 2], ['morrow', 2], ['gearwick', 2], ['spark', 2], ['dreadmouth', 1], ['titanrho', 1], ['unwritten', 1],
+      ['crest_gearbound', 2], ['forge_masters_favor', 2], ['mirror_shard', 1], ['training_dummy', 2], ['crowns_favor', 1], ['steady_coffers', 2],
+      ['coin_flip', 1], ['studious', 2], ['last_stand', 2]],
+    ascension: ['grimm-2', 'grimm-3', 'morrow-2', 'morrow-3', 'gearwick-2', 'gearwick-3', 'unwritten-2', 'unwritten-3'],
+  },
+  veil: {
+    name: 'Veil of Knives', origins: 'Umbral · Riftborn', color: '#4b2a7a', accent: '#ff5ae0',
+    pitch: 'Strike from the shadows with Ambush and Flight, and pay in shards for power. Noctara is your Ascendant.',
+    main: [['nyx', 2], ['shade', 2], ['dax', 2], ['zyrak', 2], ['vespera', 2], ['blacktide', 1], ['veilwalker', 1], ['noctara', 1],
+      ['royal_treasury', 1], ['golden_parting', 2], ['victors_spoils', 1], ['back_doctrine', 2], ['executioner', 2], ['crest_riftborn', 2],
+      ['opening_salvo', 2], ['dark_bargain', 1], ['soul_tax', 1], ['void_pact', 1], ['abyssal_hunger', 2]],
+    ascension: ['nyx-2', 'nyx-3', 'zyrak-2', 'zyrak-3', 'vespera-2', 'vespera-3', 'noctara-2', 'noctara-3'],
+  },
   // ── Set 2 starter decks (DRAFT, simulator-balanced only) ──
   vault: {
     set: 2, name: 'Vault Delvers', origins: 'Kingdom · Gearbound · Titanborn', color: '#c9a36b', accent: '#5b8cff',
     pitch: 'Arm your champions with Relics from the Vault and hold the line with the Crystal Golem. ATLAS-Ω is your Ascendant.',
     main: [['kael@2', 2], ['rowan@2', 2], ['gearwick@2', 2], ['borin@2', 2], ['aurelia@2', 2], ['varr@2', 1], ['atlas@2', 1], ['guardian-golem', 1],
-      ['spark@2', 2], ['knuckle@2', 1], ['titanrho@2', 1],
-      ['relic-blade', 2], ['relic-plate', 1], ['relic-colossus_edge', 1], ['relic-crownsworn', 1], ['relic-kingdom_emblem', 1], ['relic-aegis_codex', 1], ['relic-fallen_kings_blade', 1],
-      ['treasure_is_yours', 1], ['vault_remembers', 1], ['hex_war', 1], ['steel_will_answer', 1], ['unbinding_charm', 1]],
-    ascension: ['kael@2-2', 'kael@2-3', 'aurelia@2-2', 'aurelia@2-3', 'borin@2-2', 'borin@2-3', 'atlas@2-2', 'atlas@2-3'],
+      ['spark@2', 2], ['knuckle@2', 2], // 2026-10-16: was Knuckle 1 + Titan Rho 1 (Vault 46.1% -> 48.1%)
+      ['bolt@2', 2], // tuned 2026-10-11 for the Set 2 remix (was Crownsworn + Aegis Codex): Vault 37% -> 52% in simulation
+      ['relic-blade', 2], ['relic-plate', 1], ['relic-colossus_edge', 1], ['relic-kingdom_emblem', 1], ['relic-fallen_kings_blade', 1],
+      ['treasure_is_yours', 1], ['vault_remembers', 1], ['hex_war', 2], ['steel_will_answer', 1]], // 2026-10-16: 2nd Crown Hex: War replaces Unbinding Charm
+    ascension: ['gearwick@2-2', 'gearwick@2-3', 'varr@2-2', 'varr@2-3', 'borin@2-2', 'borin@2-3', 'atlas@2-2', 'atlas@2-3'],
   },
   brood: {
     set: 2, name: "Guardians' Brood", origins: 'Monsters · Hollow · Umbral', color: '#6a3fa0', accent: '#8fd6bd',

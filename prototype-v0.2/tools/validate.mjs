@@ -1,15 +1,17 @@
-// Validation for Sovereign's Hand V0.2 — both sets, all four starter decks, print kit and digital engine
+// Validation for Sovereign's Hand V0.2 — both sets, all six starter decks, print kit and digital engine
 // (they all share src/v02/content/cards.ts).
 // Usage: npx tsx prototype-v0.2/tools/validate.mjs   (exit code 1 on any failure)
 import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ALL_LINES, SPELLS, EXTRA_SPELLS, RELICS, EDICTS, DECKS, CARDS } from '../../src/v02/content/cards.ts';
+import { ALL_LINES, SPELLS, EXTRA_SPELLS, RELICS, EDICTS, DECKS, CARDS, PAPER_TESTED_DECK_IDS } from '../../src/v02/content/cards.ts';
 import { newGame, cardsInZones } from '../../src/v02/rules/engine.ts';
 import { playOut } from '../../src/v02/ai/bot.ts';
 import { cardIndex as researchIndex } from '../research/cards.mjs';
+import { AUDIT_PROPOSED_2026_10_12 } from '../../src/v02/content/set2.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const printed2 = JSON.parse(readFileSync(join(root, 'data', 'set2-printed.json'), 'utf8')).cards;
 const canon = JSON.parse(readFileSync(join(root, 'data', 'canon-snapshot.json'), 'utf8'));
 const extras = JSON.parse(readFileSync(join(root, 'data', 'canon-extras.json'), 'utf8'));
 const fails = [];
@@ -28,8 +30,17 @@ for (const l of champLines) {
   if (l.set === 2) check(l.epithetProposed === true && l.title !== c.title && !!l.scene, `canon: ${tag} carries a new epithet marked PROPOSED and an art setting`);
   else check(c.title === l.title, `canon: ${tag} title matches ("${c.title}")`);
   check(c.tier === l.tier, `canon: ${tag} tier ${l.tier} matches`);
-  check(same(c.origins, l.origins) && same(c.classes, l.classes), `canon: ${tag} Origins/Classes match`);
-  for (const f of l.forms) if (f.ability) check(f.ability === c.ability, `canon: ${tag} ★${f.star} ability name "${f.ability}" is canonical`);
+  if (l.set === 2) {
+    // Season 1 mid-season remix (owner-approved 2026-10-11): Origin stays, the class is one of the 12 Season 1.5 classes
+    // (Ascendant stays on Tier V as the one-per-deck rule). See prototype-v0.2/SET2_SEASON_REMIX.md.
+    const S15 = ['sharpshooter', 'hunter', 'artificer', 'sentinel', 'delver', 'gladiator', 'seer', 'binder', 'channeler', 'restorer', 'sapper', 'rogue'];
+    check(same(c.origins, l.origins), `canon: ${tag} Origins match`);
+    const own = l.classes.filter((k) => k !== 'ascendant');
+    check(own.every((k) => S15.includes(k)) && (l.tier === 5 ? l.classes.includes('ascendant') : own.length === 1) && !own.some((k) => c.classes.includes(k)),
+      `remix: ${tag} has a new Season 1.5 class (${l.classes.join(', ')})`);
+  } else check(same(c.origins, l.origins) && same(c.classes, l.classes), `canon: ${tag} Origins/Classes match`);
+  if (l.abilityProposed) check(l.forms.every((f) => !f.text || !!f.ability), `remix: ${tag} prints its PROPOSED Set 2 ability name`);
+  else for (const f of l.forms) if (f.ability) check(f.ability === c.ability, `canon: ${tag} ★${f.star} ability name "${f.ability}" is canonical`);
   check(l.forms.every((f) => f.keywords.includes('Ascendant') === (l.tier === 5)), `rules: only Tier V ${tag} carries Ascendant`);
   check(l.forms.length === 3 && l.forms.map((f) => f.star).join() === '1,2,3', `set: ${tag} has ★, ★★ and ★★★ forms`);
   for (const f of l.forms) if (f.star > 1) check(f.might > l.forms[f.star - 2].might && f.guard > l.forms[f.star - 2].guard, `set: ${tag} ★${f.star} is stronger than ★${f.star - 1}`);
@@ -83,19 +94,29 @@ try {
   for (const v of Object.values(m.guardianLines ?? {})) manifestLines.add(v);
 } catch { /* covered below */ }
 
-// 2. Parity: every Set 1 starter-deck card keeps the rules that were balance-tested (research/cards.mjs).
-//    Names may now be canonical Crown Power names instead of the old working names.
+// 2. Parity: every card in the two paper-tested Set 1 starters (Banner, Ember) keeps the rules that were balance-tested
+//    (research/cards.mjs). Names may now be canonical Crown Power names instead of the old working names.
+//    Set 1 starters 3 and 4 (Iron Requiem, Veil of Knives) were balanced in the AI simulator only, so they are not in this check.
 const R = researchIndex();
-const set1Decks = Object.entries(DECKS).filter(([, d]) => (d.set ?? 1) === 1);
+const set1Decks = PAPER_TESTED_DECK_IDS.map((id) => [id, DECKS[id]]);
 const inSet1Decks = new Set(set1Decks.flatMap(([, d]) => [...d.main.map(([id]) => id), ...d.ascension]));
+// No card is shared between Set 1 starter decks (owner request 2026-10-14).
+const s1Starters = Object.entries(DECKS).filter(([, d]) => (d.set ?? 1) === 1);
+const seenIn = {};
+for (const [id, d] of s1Starters) for (const c of [...d.main.map(([x]) => x), ...d.ascension]) {
+  check(!seenIn[c] || seenIn[c] === id, `decks: ${c} is in only one Set 1 starter deck (${seenIn[c] ?? id}${seenIn[c] && seenIn[c] !== id ? `, ${id}` : ''})`);
+  seenIn[c] ??= id;
+}
 const rules = (x) => ({ kind: x.kind, cost: x.cost, might: x.might, guard: x.guard, text: x.text, keywords: x.keywords ?? [], swift: !!x.swift, shardfall: !!x.shardfall, when: x.when ?? null });
+// Owner-approved stat changes since the paper test (Jerian, 2026-12-24; see RARITY_CHECK_SET1_2026-12-24.md).
+const APPROVED_SINCE_PAPER = { 'solenne-3': { might: 12 }, pyrax: { might: 6 } };
 for (const id of inSet1Decks) {
   check(!!R[id], `parity: ${id} exists in the paper-tested card set`);
-  if (R[id]) check(same(rules(CARDS[id]), rules(R[id])), `parity: ${id} rules identical to the paper-tested card${CARDS[id].name !== R[id].name ? ` (renamed "${R[id].name}" → "${CARDS[id].name}")` : ''}`);
+  if (R[id]) check(same(rules(CARDS[id]), { ...rules(R[id]), ...APPROVED_SINCE_PAPER[id] }), `parity: ${id} rules identical to the paper-tested card${CARDS[id].name !== R[id].name ? ` (renamed "${R[id].name}" → "${CARDS[id].name}")` : ''}`);
 }
-check(Object.keys(R).every((id) => inSet1Decks.has(id)), 'parity: every paper-tested card is still in a Set 1 starter deck');
+check(Object.keys(R).every((id) => inSet1Decks.has(id)), 'parity: every paper-tested card is still in a paper-tested Set 1 starter deck');
 
-// 3. Deck legality (all four starter decks).
+// 3. Deck legality (every starter deck).
 for (const [id, d] of Object.entries(DECKS)) {
   const total = d.main.reduce((n, [, k]) => n + k, 0);
   check(total === 30, `deck ${id}: main deck is exactly 30 (${total})`);
@@ -118,13 +139,17 @@ for (const [id, d] of Object.entries(DECKS)) {
 // 4. Card text truth: every printed trigger and effect is implemented, and every implemented effect is printed.
 const words = (t) => (t.match(/\S+/g) ?? []).length;
 const PHRASE = {
-  scorch: /Scorch \d/, scorchAll: /Scorch \d each rival champion/, shield: /Shield/, shieldAll: /Shield each champion/, draw: /draw|Draw/,
+  scorch: /Scorch \d/, scorchAll: /Scorch \d each rival (champion|Monster)/, shield: /Shield/, shieldAll: /Shield each champion/, draw: /draw|Draw/,
   returnFallen: /Return/i, deployFree: /Deploy (a|up to two) (★ champion|Monster)s? costing \d or less from your hand/, deployFromFallen: /Deploy (a|up to two) ★ champions? costing \d or less from your Fallen pile/,
-  mend: /Mend 1/, defeatGuardAtMost: /Defeat each rival champion with Guard \d or less/, stopOthersAttacking: /can’t attack this turn/,
+  mend: /Mend 1/, defeatGuardAtMost: /[Dd]efeat each rival (champion|Monster, Guardian and ★★\/★★★ champion) with Guard \d or less/, stopOthersAttacking: /can’t attack this turn/,
   readyOncePerTurn: /ready /, readyOther: /Ready another champion/, readySelf: /Ready \w/, buffAll: /Might|Guard/, buffOthers: /Might/, buff: /Might|Guard/,
   gateBlock: /blocks/, cancelAttack: /attack ends/, command: /Command/, summon: /Summon/, buffRivals: /Each rival champion gets|every rival champion gets/i, unequip: /Relic/,
   buffTrait: /Might/, selfShard: /Break (one|two) of your own shards|break one of your own shards/, ascendNow: /Ascend/, extraZone: /Champion Zone/, coinFlip: /Flip a coin/,
   tuck: /bottom of your deck/, equipFree: /Attach a Relic costing \d or less/,
+  breakRelic: /Break a rival champion.s Relic/, breakScheme: /Break one of your rival.s face-down Schemes/, stealRelic: /Take a Relic from a rival champion/,
+  seizeRelic: /take its Relic and attach it/,
+  rivalDiscard: /discards a card at random/,
+  defeatOne: /Defeat a rival champion with Guard \d or less/, breakAllRelics: /Break every rival champion.s Relic/, breakAllSchemes: /every face-down Scheme your rival has/,
 };
 for (const c of Object.values(CARDS)) {
   const t = c.text ?? '';
@@ -132,18 +157,36 @@ for (const c of Object.values(CARDS)) {
   const trig = c.kind === 'champion' || c.kind === 'ascension' || c.kind === 'token' || c.kind === 'relic';
   const effects = trig ? [c.arrive, c.ascend, c.attack, c.block, c.attacked, c.defeats, c.defeated, c.rise].flat().filter(Boolean)
     : c.kind === 'edict' ? [] : c.effects;
-  const flat = effects.flatMap((e) => (e.op === 'coinFlip' ? [e, ...e.heads, ...e.tails] : [e]));
+  const flat = effects.flatMap((e) => (e.op === 'coinFlip' ? [e, ...e.heads, ...e.tails] : e.orElse ? [e, ...e.orElse] : [e]));
   for (const e of flat) check(PHRASE[e.op]?.test(t), `truth: ${c.id} prints its "${e.op}" effect`);
+  // Fallbacks (audit 2026-10-12): "If you can't, …" is printed exactly when an effect has one.
+  check(/If you can’t/.test(t) === effects.some((e) => e.orElse?.length), `truth: ${c.id} "If you can’t" text ⇔ fallback`);
+  // Engine breaks a face-down Scheme at random: unprinted Set 2 cards say so.
+  if (c.set === 2 && !printed2[c.id] && effects.some((e) => e.op === 'breakScheme')) check(/face-down Schemes at random/.test(t), `truth: ${c.id} says the Scheme breaks "at random"`);
+  if (c.kind === 'relic') {
+    check(/is defeated/.test(t) === !!(c.defeated?.length || c.returnsToHand), `truth: ${c.id} Relic "is defeated" text ⇔ effect`);
+    check(/Ascend twice/.test(t) === !!c.extraAscend, `truth: ${c.id} "Ascend twice" text ⇔ rule`);
+    check(/breaks only 1 shard/.test(t) === !!c.crownCap, `truth: ${c.id} Crown cap text ⇔ rule`);
+    check(/breaks 1 more shard/.test(t) === !!c.extraCrown, `truth: ${c.id} extra shard text ⇔ rule`);
+    check(/Scorch has no effect on the holder/.test(t) === !!c.scorchProof, `truth: ${c.id} Scorch-proof text ⇔ rule`);
+  }
   if (trig) {
     check(/Arrival:/.test(t) === !!c.arrive?.length, `truth: ${c.id} "Arrival:" text ⇔ arrival effect`);
     check(/Ascend:/.test(t) === !!c.ascend?.length, `truth: ${c.id} "Ascend:" text ⇔ ascend effect`);
     check(/Attack:/.test(t) === !!c.attack?.length, `truth: ${c.id} "Attack:" text ⇔ attack effect`);
     check(/Block:/.test(t) === !!c.block?.length, `truth: ${c.id} "Block:" text ⇔ block effect`);
     check(/At the start of your turn/.test(t) === !!c.rise?.length, `truth: ${c.id} start-of-turn text ⇔ effect`);
-    check(/is defeated/.test(t) === !!c.defeated?.length, `truth: ${c.id} "is defeated" text ⇔ effect`);
+    if (c.kind !== 'relic') check(/is defeated/.test(t) === !!c.defeated?.length, `truth: ${c.id} "is defeated" text ⇔ effect`);
     check(/defeats a champion on your turn/i.test(t) === !!c.defeats?.length, `truth: ${c.id} defeat trigger text ⇔ effect`);
     const st = c.statics ?? {};
-    check(/have \+\d/.test(t) === !!(st.auraMight || st.auraGuard || st.originAura), `truth: ${c.id} aura text ⇔ aura effect`);
+    check(/(champions|Monsters) have \+\d/.test(t) === !!(st.auraMight || st.auraGuard || st.originAura), `truth: ${c.id} aura text ⇔ aura effect`);
+    check(/tokens have \+\d/.test(t) === !!st.tokenAura, `truth: ${c.id} token aura text ⇔ effect`);
+    check(/while fighting a Monster/.test(t) === !!st.huntMight, `truth: ${c.id} Hunter text ⇔ effect`);
+    check(/while attacking a champion/.test(t) === !!st.duelMight, `truth: ${c.id} Gladiator text ⇔ effect`);
+    check(/attacking your Crown get −\d Might/.test(t) === !!st.crownWard, `truth: ${c.id} Sentinel text ⇔ effect`);
+    check(/Schemes cost (\d less|nothing)/.test(t) === !!st.schemeDiscount, `truth: ${c.id} Seer text ⇔ effect`);
+    check(/Relics cost \d less/.test(t) === !!st.relicDiscount, `truth: ${c.id} Artificer text ⇔ effect`);
+    check(/Whenever you cast a Tactic/.test(t) === !!c.cast?.length, `truth: ${c.id} Channeler text ⇔ effect`);
     check(/fewer shards than your rival\./.test(t.replace(/, or \+\d if you have fewer shards than your rival/, '')) === !!st.mightIfBehind || /Might while you have fewer shards/.test(t) === !!st.mightIfBehind, `truth: ${c.id} "fewer shards" text ⇔ effect`);
     check(/while blocking/.test(t) === !!st.mightWhileBlocking, `truth: ${c.id} "while blocking" text ⇔ effect`);
     check(/holds a Relic/.test(t) === !!(st.mightIfRelic || st.guardIfRelic), `truth: ${c.id} "holds a Relic" text ⇔ effect`);
@@ -162,13 +205,43 @@ for (const c of Object.values(CARDS)) {
 }
 check(allSpells.every((s) => !champLines.some((l) => s.name === l.name)), 'names: no Tactic/Scheme shares a champion’s name');
 
+// 4b. Rarity and numbering (rarity rubric adopted 2026-10-12, prototype-v0.2/RARITY_RUBRIC.md).
+const RANKS = ['common', 'uncommon', 'elite', 'epic', 'mythic'];
+const set2Numbered = Object.values(CARDS).filter((c) => c.set === 2 && c.kind !== 'token');
+for (const c of set2Numbered) check(RANKS.includes(c.rarity), `rarity: Set 2 ${c.id} has its own rarity`);
+check(set2Numbered.length === 266, `set 2: exactly 266 numbered cards (printed footers say /266): ${set2Numbered.length}`);
+const s2csv = readFileSync(join(root, 'master-card-list-set2.csv'), 'utf8').split(/\r?\n/).slice(1).filter(Boolean)
+  .map((l) => l.match(/"((?:[^"]|"")*)"/g).map((x) => x.slice(1, -1).replace(/""/g, '"')));
+const s2rows = s2csv.filter((r) => /^S2-\d{3}$/.test(r[0])).map((r) => ({ no: Number(r[0].slice(3)), id: r[1], rarity: r[r.length - 1] }));
+check(s2rows.length === 266, `numbering: master list numbers 266 Set 2 cards (${s2rows.length})`);
+check(s2rows.every((r, k) => r.no === k + 1), 'numbering: Set 2 numbers run 001–266 with no gaps');
+check(s2rows.every((r, k) => !k || RANKS.indexOf(r.rarity) >= RANKS.indexOf(s2rows[k - 1].rarity)), 'numbering: Set 2 rarity blocks are in order (Common, Uncommon, Elite, Epic, Mythic)');
+for (const r of s2rows) check(r.rarity === CARDS[r.id]?.rarity, `numbering: master list rarity of ${r.id} matches the card data`);
+// Printed Set 2 cards are frozen: number, rarity, text, stats, keywords, ability name and flavour.
+for (const [id, p] of Object.entries(printed2)) {
+  const c = CARDS[id], row = s2rows.find((r) => r.id === id);
+  const cost = c.kind === 'ascension' ? `↑${c.cost}` : String(c.cost);
+  check(!!c && row?.no === p.no, `frozen: printed ${id} keeps number ${String(p.no).padStart(3, '0')}`);
+  check(c?.rarity === p.rarity, `frozen: printed ${id} keeps rarity ${p.rarity}`);
+  const s = (v) => (v === undefined || v === null ? '' : String(v));
+  check(c?.text === p.text && cost === p.cost && s(c.might) === p.might.replace(/^\+/, '') && s(c.guard) === p.guard.replace(/^\+/, '') && [...(c.keywords ?? []), ...(c.shardfall && !(c.keywords ?? []).includes('Shardfall') ? ['Shardfall'] : [])].join(', ') === p.keywords && (c.text && c.ability ? c.ability : '') === p.ability,
+    `frozen: printed ${id} keeps its text, stats, keywords and ability name`);
+  const fl = c.line ? c.line.flavour?.[c.star] : c.flavour;
+  if (fl) check(fl === p.flavour, `frozen: printed ${id} keeps its flavour`);
+}
+// Set 2 art restarted 2026-10-18: audit-changed cards may now be among the drawn (frozen) cards; they only have to exist.
+for (const id of AUDIT_PROPOSED_2026_10_12) check(!!CARDS[id], `frozen: audit change ${id} is a Set 2 card`);
+// Set 2 ability names never reuse a Set 1 ability name (audit 2026-10-12).
+const s1Abilities = new Set(champLines.filter((l) => (l.set ?? 1) === 1).flatMap((l) => l.forms.map((f) => f.ability)).filter(Boolean));
+for (const l of champLines.filter((x) => x.set === 2)) for (const f of l.forms) if (f.ability) check(!s1Abilities.has(f.ability), `names: Set 2 ${l.name} ability "${f.ability}" is not a Set 1 ability name`);
+
 // 5. Engine determinism and conservation across every starter-deck pairing.
 const ids = Object.keys(DECKS);
 const pairs = ids.flatMap((a, i) => ids.slice(i).map((b) => [a, b]));
 const run = () => pairs.flatMap(([a, b], j) => Array.from({ length: 12 }, (_, k) => playOut(newGame({ seed: 777 + j * 100 + k, first: k % 2, decks: k % 2 ? [b, a] : [a, b] }))));
 const A = run(), B = run();
 check(JSON.stringify(A) === JSON.stringify(B), `engine: ${A.length} seeded AI games across all deck pairings replay identically`);
-check(A.every((s) => s.players.every((p) => cardsInZones(p) === 30 + DECKS[p.deckId].ascension.length)), 'engine: every card is conserved in every game');
+check(A.every((s) => s.players.every((p, i) => cardsInZones(p, i, s.players) === 30 + DECKS[p.deckId].ascension.length)), 'engine: every card is conserved in every game');
 check(A.every((s) => s.phase === 'over' && s.winner !== null), 'engine: every game finishes with a winner');
 
 console.log(`${passes.length} checks passed, ${fails.length} failed`);

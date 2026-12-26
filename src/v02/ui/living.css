@@ -1,0 +1,68 @@
+.match .attack-path { position:absolute; inset:0; width:100%; height:100%; z-index:10; color:#ffcd6e; pointer-events:none; overflow:hidden }
+.attack-path[data-block=true] { color:#72ffe1 }
+.attack-path g { filter:drop-shadow(0 0 4px #010814) }
+.strike-light { stroke-dasharray:13 87; opacity:0 }
+.match .crest-orbit { position:relative; color:var(--team); border-color:#b18a50; outline-color:#e3b36999 }
+.match .crest-orbit .crown-glass { position:absolute; inset:-1px; width:calc(100% + 2px); height:auto; fill:none; stroke-width:3; filter:drop-shadow(0 0 3px currentColor) }
+.crown-glass path { stroke:#ffda97; stroke-width:1.5; filter:drop-shadow(1px 1px 1px #220403) }
+.match [data-shards="1"] .crest-orbit { background:radial-gradient(#57241a,#1a0e1c 85%); box-shadow:0 0 26px #ff73379c }
+.match [data-shards="1"] .crown-count { color:#ffbc91 }
+.match .crown[data-shards="1"]:not(.targetable) { background:#561d21; border-color:#ef8f64; color:#ffd1ab }
+.match .arena-bg::before { content:''; position:absolute; inset:0; z-index:1; pointer-events:none; transition:box-shadow .7s; box-shadow:inset 0 0 100px #ffbc470c }
+.match[data-pressure=cracked] .arena-bg::before { box-shadow:inset 0 0 135px #010611bb }
+.match[data-pressure=last] .arena-bg::before { box-shadow:inset 0 -42px 112px #b1342154,inset 0 0 90px #080711cf }
+.match .fallen-crown { position:relative; margin:0 auto 5px; width:92px; height:66px; pointer-events:none; color:#ffcd70; filter:drop-shadow(0 0 10px #ffa3336b) }
+.fallen-crown[data-owner=mine] { color:#f48b71; filter:drop-shadow(0 0 9px #bb5338aa) }
+.fallen-crown span,.fallen-crown .regal-crest { display:block; position:absolute; inset:0; width:100%; height:100% }
+.fallen-crown span:first-child { --split:-1; clip-path:polygon(0 0,54% 0,47% 39%,55% 57%,45% 100%,0 100%) }
+.fallen-crown span:nth-child(2) { --split:1; clip-path:polygon(54% 0,100% 0,100% 100%,45% 100%,55% 57%,47% 39%) }
+.fallen-crown span { transform:translateX(calc(var(--split)*9%)) rotate(calc(var(--split)*11deg)) }
+.fallen-crown i { position:absolute; inset:45% auto auto 48%; opacity:0; width:6px; height:13px; clip-path:polygon(10% 0,100% 32%,60% 100%); background:linear-gradient(45deg,currentColor,#fff8ce) }
+.match .impact .vs { position:relative; isolation:isolate }
+.match .impact .vs:before { content:''; position:absolute; inset:-65%; background:radial-gradient(ellipse,#fffad1 2%,#ffc66480 17%,transparent 68%); opacity:0; z-index:-1 }
+.match .impact[data-guard=held] .vs { color:#99ffdb }
+.match .impact[data-guard=held] .vs:before { background:radial-gradient(ellipse,#c6fff8,#4cecc650 38%,transparent 68%) }
+.match .impact[data-guard=broken] .block-outcome { color:#ffca91 }
+@media (max-height:700px),(max-width:720px) {
+  .match .fallen-crown { width:63px; height:45px }
+}
+@media (prefers-reduced-motion:no-preference) {
+  html:not(.reduce-motion) .match:not([data-effects=off]) {
+    .strike-light { opacity:.95; animation:travel-light .86s linear infinite }
+    [data-shards="1"] :is(.crest-orbit,.lit),.crown[data-shards="1"] b { animation:last-beat 1.42s ease-out infinite }
+    .impact[data-motion=true] .vs:before { animation:contact-burst .54s ease-out }
+    .fallen-crown span { animation:crown-fracture var(--break-time,1.22s) cubic-bezier(.16,.75,.32,1) both }
+    .fallen-crown i { animation:royal-fragments var(--break-time,1.22s) ease-out both }
+    .crownfan .facets .lost { animation:crystal-out .54s ease-out }
+  }
+  .match[data-effects=short],.match[data-speed=fast] { --break-time:.54s }
+}
+@keyframes travel-light { from { stroke-dashoffset:13 } to { stroke-dashoffset:-87 } }
+@keyframes last-beat { 0%,28%,100% { filter:none } 10%,22% { filter:drop-shadow(0 0 7px #ff995a) brightness(1.45) } 16% { filter:brightness(1.08) } }
+@keyframes contact-burst { 0%,24% { opacity:0; transform:scale(.2) } 42% { opacity:.96 } 100% { transform:scale(1.7); opacity:0 } }
+@keyframes crown-fracture { 0%,19% { transform:scale(1.15) } 26% { filter:brightness(2); transform:scale(.96) } 52% { transform:translate(calc(23% * var(--split)),-9%) rotate(calc(19deg * var(--split))) } }
+@keyframes royal-fragments { 0%,22% { opacity:0; transform:rotate(var(--ray)) translateY(0) } 30% { opacity:1 } 100% { opacity:0; transform:rotate(var(--ray)) translateY(var(--reach)) rotate(170deg) scale(.2) } }
+@keyframes crystal-out { from { filter:brightness(3); transform:scale(1.1) } 50% { transform:scale(.64) rotate(15deg) } }
+@media (max-width:940px),(max-width:1100px) and (max-height:550px),(orientation:portrait) and (max-width:1200px) {
+  .match .battlefield { position:relative }
+  .stage .match .battlefield .attack-path { position:absolute; height:100%; width:100% }
+}
+.stage:has(>.match) { overflow:clip }
+.match .incoming { display:none }
+@media (max-width:940px),(max-width:1100px) and (max-height:550px),(orientation:portrait) and (max-width:1200px) {
+  .match .ctx .incoming {
+    display:flex; align-items:center; gap:7px; margin:4px 0 8px; padding:5px 9px 5px 5px;
+    border:1px solid #56858e; border-radius:6px; background:linear-gradient(105deg,#392324,#071729 50%,#11414a);
+    font:600 15px var(--ui); color:#ffe3ab
+  }
+  .match .incoming[data-critical=true] { border-color:#e68965; background:linear-gradient(105deg,#271c24,#601f19) }
+  .incoming img { width:38px; height:38px; object-fit:cover; object-position:50% 27%; border-radius:4px }
+  .incoming span+span { margin-left:auto; font-size:19px }
+  .incoming svg { width:25px; flex:none }
+  .incoming strong { font-size:14px; color:#fff0cc; white-space:nowrap }
+}
+.match[data-effects=off] .crownfan .facets .lost,
+.match[data-effects=off] .crown .shard.cracking { animation:none }
+@media (prefers-reduced-motion:reduce) {
+  .match .crownfan .facets .lost,.match .crown .shard.cracking { animation:none }
+}
