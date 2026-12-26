@@ -38,7 +38,7 @@ function PrintRequest({id, src, alt = '', className, lazy, live}: Props) {
 
   const url = attempt ? src + (src.includes('?') ? '&' : '?') + 'retry=' + attempt : src;
   // Use only this exact printing's separate portrait, never a different edition.
-  const number = (attempt || status === 'failed') && src.match(/\/cards\/s1\/(\d{3})\.webp$/)?.[1];
+  const number = (attempt || status === 'failed') && src.split('?', 1)[0].match(/\/cards\/s1\/(\d{3})\.webp$/)?.[1];
   const portrait = number ? `${import.meta.env.BASE_URL}v02/portraits/${number}.webp` : undefined;
   return <>
     <img src={url} alt={alt} draggable={false} className={className}

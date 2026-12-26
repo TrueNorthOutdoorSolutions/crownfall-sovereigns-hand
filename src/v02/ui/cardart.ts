@@ -10,7 +10,9 @@ const BASE_BY_CARD: Record<string, Printing> = Object.fromEntries(
   PRINTINGS.filter((p) => p.kind === 'base' || p.kind === 'token').map((p) => [p.cardId, p]),
 );
 
-export const imgUrl = (p: Printing) => `${import.meta.env.BASE_URL}${p.img}`;
+// Public card faces keep their filenames. Bump this when approved prints change.
+const PRINT_REVISION = 'a340c4d';
+export const imgUrl = (p: Printing) => `${import.meta.env.BASE_URL}${p.img}?v=${PRINT_REVISION}`;
 export const cardBackUrl = `${import.meta.env.BASE_URL}v02/cards/back.webp`;
 export const basePrinting = (cardId: string): Printing | undefined => BASE_BY_CARD[cardId];
 export const cardImage = (cardId: string): string | undefined => {
