@@ -185,6 +185,25 @@
   .stage .opening .controls { position:sticky; bottom:0; z-index:3; background:#061421; padding:8px }
   .stage .detail .foilcard { max-width:100% }
 }
+@media (max-height:550px) and (min-width:550px) and (max-width:1100px) {
+  .match .modal.opening-deal { width:min(96%,780px); padding:8px 14px; scroll-padding-bottom:60px }
+  .match .opening-deal .regal-crest { display:none }
+  .match .opening-deal .deal-names { margin:0 0 4px; font-size:15px }
+  .match .opening-deal h2 { margin:0 0 4px; font-size:22px }
+  .match .opening-deal .deal-tip { margin-top:4px; font-size:15px }
+  .match .opening-deal .mull-hand { margin:6px 0 }
+  .match .opening-deal .btnrow {
+    position:sticky; bottom:-8px; z-index:3; padding:6px 0 8px;
+    background:linear-gradient(transparent,#081522 12%);
+  }
+}
+@media (max-height:350px) and (min-width:550px) and (max-width:1100px) {
+  .match .opening-deal .mull-hand { margin:2px 0; gap:5px }
+  .match .opening-deal .mull-hand .cardface { zoom:.48 }
+  .match .opening-deal .deal-names { margin:0; font-size:13px }
+  .match .opening-deal h2 { font-size:19px }
+  .match .opening-deal p { font-size:14px; margin:2px }
+}
 @media (max-height:550px) and (min-width:660px) and (max-width:1100px) {
   .match-scroll { display:grid }
   .match-scroll .battlefield,.match-scroll .side { min-width:0; height:100%; width:100%; overflow:auto }

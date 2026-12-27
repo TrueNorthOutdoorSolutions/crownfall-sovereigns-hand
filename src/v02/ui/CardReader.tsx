@@ -32,6 +32,8 @@ type ReaderProps = {
 /** Keep navigation outside the play controls. Browsing never executes a hand action. */
 export function CardReader({ id, artwork, live, browse, onClose, closeLabel, children }: ReaderProps) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const layout = useRef<HTMLDivElement>(null);
+  const swipe = useRef<{ x: number; y: number } | null>(null);
   const body = useRef<HTMLDivElement>(null);
   const c = CARDS[id];
   const unit = isChampionCard(c);
@@ -42,7 +44,12 @@ export function CardReader({ id, artwork, live, browse, onClose, closeLabel, chi
     el.showModal();
     return () => el.close();
   }, []);
-  useLayoutEffect(() => { if (body.current) body.current.scrollTop = 0; }, [id, browse?.index]);
+  useLayoutEffect(() => {
+    // Portrait phones scroll the entire layout. Wider screens scroll only the text.
+    if (layout.current) layout.current.scrollTop = 0;
+    if (body.current) body.current.scrollTop = 0;
+    swipe.current = null;
+  }, [id, browse?.index]);
 
   const move = (step: number) => {
     if (browse && browse.length > 1) browse.select((browse.index + step + browse.length) % browse.length);
@@ -64,8 +71,23 @@ export function CardReader({ id, artwork, live, browse, onClose, closeLabel, chi
         {browse && browse.length > 1 && <button aria-label="Next card" onClick={() => move(1)}>→</button>}
         <button className="reader-dismiss" aria-label="Close card" onClick={onClose}>×</button>
       </header>
-      <div className="reader-layout">
-        <div className="reader-face" aria-hidden="true">
+      <div ref={layout} className="reader-layout">
+        <div className="reader-face" aria-hidden="true" data-browse={browse && browse.length > 1 || undefined}
+          onTouchStart={e => {
+            const touch = e.touches[0];
+            swipe.current = browse && e.touches.length === 1 ? { x: touch.clientX, y: touch.clientY } : null;
+          }}
+          onTouchCancel={() => { swipe.current = null; }}
+          onTouchEnd={e => {
+            const start = swipe.current;
+            swipe.current = null;
+            if (!start || e.touches.length) return;
+            const touch = e.changedTouches[0];
+            const dx = touch.clientX - start.x;
+            if (Math.abs(dx) >= 48 && Math.abs(dx) > 1.5 * Math.abs(touch.clientY - start.y)) {
+              move(dx < 0 ? 1 : -1);
+            }
+          }}>
           {artwork ?? (printed && !live ? <PrintedImage id={id} src={printed}/> : <CardFace id={id} size="lg" live={live}/>)}
         </div>
         <div className="reader-copy">
