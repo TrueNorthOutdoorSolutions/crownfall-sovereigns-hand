@@ -1541,6 +1541,39 @@
    "text": "Spring when one of your champions is attacked or blocks: it gets +3 Guard this turn. Return a Relic from your Fallen pile to your hand.",
    "flavour": "The guardian keeps its treasure."
   },
+  "not_yet": {
+   "no": 154,
+   "rarity": "uncommon",
+   "cost": "1",
+   "might": "",
+   "guard": "",
+   "keywords": "",
+   "ability": "",
+   "text": "Spring when a rival champion attacks your Crown and is not blocked: that attack ends. No shards break. Draw a card.",
+   "flavour": "Steady, Sovereign. Not yet."
+  },
+  "tide_will_turn": {
+   "no": 155,
+   "rarity": "uncommon",
+   "cost": "1",
+   "might": "",
+   "guard": "",
+   "keywords": "",
+   "ability": "",
+   "text": "Spring when a rival champion attacks your Crown: if you have fewer shards than your rival, draw 2 cards.",
+   "flavour": "The tide will turn."
+  },
+  "head_splits": {
+   "no": 156,
+   "rarity": "uncommon",
+   "cost": "1",
+   "might": "",
+   "guard": "",
+   "keywords": "",
+   "ability": "",
+   "text": "Spring when a rival champion attacks: Summon two Hydra Hatchlings.",
+   "flavour": "A head splits."
+  },
   "bolt@2-2": {
    "no": 96,
    "rarity": "uncommon",
