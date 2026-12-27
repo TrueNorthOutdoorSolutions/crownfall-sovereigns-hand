@@ -1607,6 +1607,39 @@
    "text": "+2 Guard. Scorch has no effect on the holder.",
    "flavour": ""
   },
+  "relic-giant_heartstone": {
+   "no": 160,
+   "rarity": "uncommon",
+   "cost": "3",
+   "might": "",
+   "guard": "+3",
+   "keywords": "",
+   "ability": "",
+   "text": "+3 Guard. Rival champions attacking your Crown get −1 Might.",
+   "flavour": ""
+  },
+  "relic-true_sight": {
+   "no": 161,
+   "rarity": "uncommon",
+   "cost": "3",
+   "might": "+3",
+   "guard": "",
+   "keywords": "",
+   "ability": "",
+   "text": "+3 Might. Attack: Scorch 1 the defender.",
+   "flavour": ""
+  },
+  "edict-relic_tide": {
+   "no": 162,
+   "rarity": "uncommon",
+   "cost": "2",
+   "might": "",
+   "guard": "",
+   "keywords": "",
+   "ability": "",
+   "text": "When a champion holding a Relic is defeated, the Relic returns to its owner’s hand.",
+   "flavour": "The forgotten kings have left their treasures unguarded."
+  },
   "bolt@2-2": {
    "no": 96,
    "rarity": "uncommon",
