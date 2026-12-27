@@ -1574,6 +1574,39 @@
    "text": "Spring when a rival champion attacks: Summon two Hydra Hatchlings.",
    "flavour": "A head splits."
   },
+  "guardian_approaches": {
+   "no": 157,
+   "rarity": "uncommon",
+   "cost": "2",
+   "might": "",
+   "guard": "",
+   "keywords": "",
+   "ability": "",
+   "text": "Spring when a rival champion attacks your Crown and is not blocked: Summon a Guardian Construct. It blocks that attack.",
+   "flavour": "A guardian approaches."
+  },
+  "relic-bloodoath": {
+   "no": 158,
+   "rarity": "uncommon",
+   "cost": "3",
+   "might": "+2",
+   "guard": "",
+   "keywords": "",
+   "ability": "",
+   "text": "+2 Might. When the holder defeats a champion on your turn, Shield it.",
+   "flavour": ""
+  },
+  "relic-spell_shroud": {
+   "no": 159,
+   "rarity": "uncommon",
+   "cost": "2",
+   "might": "",
+   "guard": "+2",
+   "keywords": "",
+   "ability": "",
+   "text": "+2 Guard. Scorch has no effect on the holder.",
+   "flavour": ""
+  },
   "bolt@2-2": {
    "no": 96,
    "rarity": "uncommon",
