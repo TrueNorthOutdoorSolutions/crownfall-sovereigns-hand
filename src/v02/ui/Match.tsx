@@ -398,6 +398,13 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining, pra
   }, [step, myDecision]);
   const pend = myDecision ? game.pending : null;
   const side = useRef<HTMLElement>(null);
+  const boardJump = useRef<HTMLButtonElement>(null);
+  const decisionJump = useRef<HTMLButtonElement>(null);
+  const canReviewBoard = pend && pend.kind !== 'mulligan' && pend.kind !== 'discard';
+  function jumpTo(button: HTMLButtonElement | null) {
+    button?.focus({ preventScroll: true });
+    button?.scrollIntoView({ block: 'start' });
+  }
   React.useLayoutEffect(() => {
     const panel = side.current;
     if (!panel || !pend || pend.kind === 'mulligan' || pend.kind === 'discard') return;
@@ -499,6 +506,8 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining, pra
       <div className="arena-bg" />
       <div className="match-scroll">
       <div className="battlefield">
+      {canReviewBoard && <button type="button" className="match-jump" ref={boardJump}
+        onClick={() => jumpTo(decisionJump.current)}>Back to decision ↓</button>}
       {game.combat && game.phase !== 'over' && !viewing && !view && !showRules && !fx &&
         <AttackPath combat={game.combat}/>}
       {/* ── Rival bar ── */}
@@ -635,6 +644,8 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining, pra
           </div>
           {objectiveText(campaign.objective)}
         </section>}
+        {canReviewBoard && <button type="button" className="match-jump" ref={decisionJump}
+          onClick={() => jumpTo(boardJump.current)}>↑ View battlefield</button>}
         {coaching && !viewing && pend?.kind !== 'mulligan' && <Guide step={step} selected={!!expected && 'uid' in expected && selected === expected.uid} release={() => setGuided(false)} />}
         <DecisionPanel expected={expected} game={game} pend={pend} act={act} setInspect={setInspect} />
         {!pend && myTurnFree && (
