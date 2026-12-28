@@ -1640,6 +1640,39 @@
    "text": "When a champion holding a Relic is defeated, the Relic returns to its owner’s hand.",
    "flavour": "The forgotten kings have left their treasures unguarded."
   },
+  "edict-monster_tithe": {
+   "no": 163,
+   "rarity": "uncommon",
+   "cost": "2",
+   "might": "",
+   "guard": "",
+   "keywords": "",
+   "ability": "",
+   "text": "Whenever a Monster or Guardian is defeated, its rival draws a card.",
+   "flavour": "The beasts carry more than their bones."
+  },
+  "edict-first_armoury": {
+   "no": 164,
+   "rarity": "uncommon",
+   "cost": "2",
+   "might": "",
+   "guard": "",
+   "keywords": "",
+   "ability": "",
+   "text": "Relics cost 1 less (minimum 0).",
+   "flavour": "The forges were lit before dawn. Take a blade."
+  },
+  "solara@2-3": {
+   "no": 165,
+   "rarity": "elite",
+   "cost": "↑1",
+   "might": "6",
+   "guard": "9",
+   "keywords": "",
+   "ability": "Lamplight",
+   "text": "Ascend: Mend 1. At the start of your turn, Shield a champion you control.",
+   "flavour": "Nothing down here stays broken."
+  },
   "bolt@2-2": {
    "no": 96,
    "rarity": "uncommon",
