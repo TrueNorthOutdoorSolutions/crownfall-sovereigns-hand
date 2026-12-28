@@ -1673,6 +1673,39 @@
    "text": "Ascend: Mend 1. At the start of your turn, Shield a champion you control.",
    "flavour": "Nothing down here stays broken."
   },
+  "fen@2-3": {
+   "no": 166,
+   "rarity": "elite",
+   "cost": "↑1",
+   "might": "9",
+   "guard": "7",
+   "keywords": "Ambush",
+   "ability": "Scent of Prey",
+   "text": "+2 Might while fighting a Monster, a Guardian or a ★★/★★★ champion. When Fen defeats a champion on your turn, draw a card.",
+   "flavour": "The deeper the dark, the better the hunt."
+  },
+  "nyx@2": {
+   "no": 167,
+   "rarity": "elite",
+   "cost": "1",
+   "might": "2",
+   "guard": "1",
+   "keywords": "Ambush",
+   "ability": "Light Fingers",
+   "text": "Attack: Take a Relic from a rival champion and attach it to Nyx. If you can’t, Scorch 1 a rival champion.",
+   "flavour": "You didn't see me."
+  },
+  "hexie@2-2": {
+   "no": 168,
+   "rarity": "elite",
+   "cost": "↑0",
+   "might": "3",
+   "guard": "5",
+   "keywords": "",
+   "ability": "Bone Reading",
+   "text": "Your Schemes cost 1 less to spring. Ascend: Draw a card.",
+   "flavour": "The bones never lie. Mostly."
+  },
   "bolt@2-2": {
    "no": 96,
    "rarity": "uncommon",
