@@ -1739,6 +1739,39 @@
    "text": "Ascend: Draw a card. At the start of your turn, draw a card, then put a card from your hand on the bottom of your deck.",
    "flavour": "No one gets lost on my watch."
   },
+  "thorn@2-3": {
+   "no": 172,
+   "rarity": "elite",
+   "cost": "↑2",
+   "might": "8",
+   "guard": "8",
+   "keywords": "",
+   "ability": "Creeping Rot",
+   "text": "Ascend: Break one of your rival’s face-down Schemes at random. Break a rival champion’s Relic. Scorch 2 each rival champion.",
+   "flavour": "I grow in the cracks you can’t see."
+  },
+  "dax@2-2": {
+   "no": 173,
+   "rarity": "elite",
+   "cost": "↑1",
+   "might": "6",
+   "guard": "4",
+   "keywords": "Reach, Flight",
+   "ability": "Rift Hunt",
+   "text": "+2 Might while fighting a Monster, a Guardian or a ★★/★★★ champion. When Dax Meridian defeats a champion on your turn, draw a card.",
+   "flavour": "Big target. Easy shot."
+  },
+  "elara@2-3": {
+   "no": 174,
+   "rarity": "elite",
+   "cost": "↑2",
+   "might": "6",
+   "guard": "10",
+   "keywords": "",
+   "ability": "Field Mending",
+   "text": "Ascend: Mend 1. Return a ★ champion from your Fallen pile to your hand.",
+   "flavour": "No one gets left in the dark."
+  },
   "bolt@2-2": {
    "no": 96,
    "rarity": "uncommon",
