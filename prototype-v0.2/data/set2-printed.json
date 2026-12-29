@@ -1706,6 +1706,39 @@
    "text": "Your Schemes cost 1 less to spring. Ascend: Draw a card.",
    "flavour": "The bones never lie. Mostly."
   },
+  "mirella@2-3": {
+   "no": 169,
+   "rarity": "elite",
+   "cost": "↑2",
+   "might": "7",
+   "guard": "10",
+   "keywords": "",
+   "ability": "Sunken Tide",
+   "text": "Ascend: Mend 1. Block: Shield another champion you control.",
+   "flavour": "Rest. The water has you."
+  },
+  "shade@2-3": {
+   "no": 170,
+   "rarity": "elite",
+   "cost": "↑2",
+   "might": "9",
+   "guard": "6",
+   "keywords": "Ambush, Flight",
+   "ability": "Masked Theft",
+   "text": "Attack: Take a Relic from a rival champion and attach it to Shade. If you can’t, Scorch 1 a rival champion. When Shade defeats a champion on your turn, your rival discards a card at random.",
+   "flavour": "No face. No name. No witnesses."
+  },
+  "seren@2-3": {
+   "no": 171,
+   "rarity": "elite",
+   "cost": "↑2",
+   "might": "7",
+   "guard": "9",
+   "keywords": "Flight",
+   "ability": "Starlit Path",
+   "text": "Ascend: Draw a card. At the start of your turn, draw a card, then put a card from your hand on the bottom of your deck.",
+   "flavour": "No one gets lost on my watch."
+  },
   "bolt@2-2": {
    "no": 96,
    "rarity": "uncommon",
