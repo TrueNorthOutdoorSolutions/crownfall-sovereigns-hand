@@ -327,7 +327,7 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining, pra
     (location.hash === '#autoplay' || (location.hash === '#autoturns' && !game.pending));
   useEffect(() => {
     const who = actor(game);
-    if (!ready || review || showRules || fx || (spot && !spot.mine) || game.phase === 'over' || who === null || (who !== AI && !autoplay)) return;
+    if (!ready || review || showRules || view || fx || (spot && !spot.mine) || game.phase === 'over' || who === null || (who !== AI && !autoplay)) return;
     const justClashed = clash !== null;
     const delay = fast ? 260 : justClashed ? 1500 : game.pending ? 900 : 750;
     const t = setTimeout(() => {
@@ -350,7 +350,7 @@ export function Match({ ticket, onExit, onRematch, campaign, finishTraining, pra
       }
     }, delay);
     return () => clearTimeout(t);
-  }, [game, ready, fast, clash, autoplay, fx, spot, expected, review, showRules]);
+  }, [game, ready, fast, clash, autoplay, fx, spot, expected, review, showRules, view]);
 
   useEffect(() => { setSelected(null); setEquipping(null); setCycling(false); }, [game.phase, game.turn]);
 
@@ -937,15 +937,31 @@ function LogPanel({ log, open }: { log: LogEntry[]; open: () => void }) {
 function PileView({ game, view, onClose }: { game: GameState; view: 'myFallen' | 'aiFallen' | 'myAsc'; onClose: () => void }) {
   const ids = view === 'myAsc' ? game.players[ME].ascension : view === 'myFallen' ? game.players[ME].fallen : game.players[AI].fallen;
   const title = view === 'myAsc' ? 'Your Ascension Pile' : view === 'myFallen' ? 'Your Fallen pile' : "Rival's Fallen pile";
+  const ref = useRef<HTMLDialogElement>(null);
+  React.useLayoutEffect(() => {
+    const dialog = ref.current!;
+    dialog.showModal();
+    return () => dialog.close();
+  }, []);
   return (
-    <div className="overlay" onClick={onClose}>
-      <div className="modal wide" onClick={(e) => e.stopPropagation()}>
-        <h2>{title}</h2>
-        {view === 'myAsc' && <p>These forms are never drawn. Ascend a champion that was on the field when your turn began: pay its ↑ cost, place the next form on top, and turn it sideways.</p>}
-        <div className="pile">{ids.length ? <CardShelf ids={ids} label={title}/> : <p>Empty.</p>}</div>
-        <div className="btnrow center"><button type="button" className="secondary" onClick={onClose}>Close</button></div>
-      </div>
-    </div>
+    <dialog className="pile-view" ref={ref} aria-labelledby="pile-title"
+      onCancel={e => {
+        if (e.target !== e.currentTarget) return;
+        e.preventDefault();
+        onClose();
+      }}
+      onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
+      <section className="modal wide">
+        <header>
+          <h2 id="pile-title">{title} <span>· {ids.length}</span></h2>
+          <button type="button" className="secondary" onClick={onClose}>Close</button>
+        </header>
+        <div className="pile-scroll">
+          {view === 'myAsc' && <p>These forms are never drawn. Ascend a champion that was on the field when your turn began: pay its ↑ cost, place the next form on top, and turn it sideways.</p>}
+          <div className="pile">{ids.length ? <CardShelf ids={ids} label={title}/> : <p>Empty.</p>}</div>
+        </div>
+      </section>
+    </dialog>
   );
 }
 
