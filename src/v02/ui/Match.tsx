@@ -966,32 +966,57 @@ function PileView({ game, view, onClose }: { game: GameState; view: 'myFallen' |
 }
 
 export function RulesModal({ onClose }: { onClose: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  React.useLayoutEffect(() => {
+    const dialog = ref.current!;
+    dialog.showModal();
+    return () => dialog.close();
+  }, []);
+  function jump(index: number) {
+    const section = ref.current?.querySelectorAll<HTMLElement>('.rules-body section')[index];
+    section?.focus({ preventScroll: true });
+    section?.scrollIntoView({ block: 'start' });
+  }
   return (
-    <div className="overlay" onClick={onClose}>
-      <div className="modal rules" onClick={(e) => e.stopPropagation()}>
-        <h2>The Shattered Crown — quick rules</h2>
-        <p className="lead">Break your rival’s last Crown Shard to win. Keep champions ready to block on your rival’s turn.</p>
-        <div className="rules-cols">
-          <section><h3>Your turn</h3><ol>
-            <li><b>Rise</b>: your cards stand up; Command +1 (max 8) and refills. From round 10 you break one of your own shards first.</li>
-            <li><b>Draw</b> 1. The first player skips their first draw. With an empty deck, break a shard instead.</li>
-            <li><b>Main</b>: deploy ★ champions, cast Tactics, set Schemes face-down (free), and Ascend once.</li>
-            <li><b>Battle</b>: attack one champion at a time.</li>
-            <li><b>After battle</b>: Ascend if you haven't.</li>
-            <li><b>End</b>: discard to 8. Unspent Command pays for Schemes and Swift Tactics on your rival's turn.</li></ol></section>
-          <section><h3>Combat</h3><ol>
-            <li>Attack the <b>Crown</b> or any rival champion. The attacker turns sideways.</li>
-            <li>Crown attacks can be <b>blocked</b> by one ready champion (it turns sideways unless Bulwark).</li>
-            <li><b>Respond</b>: the defender may spring a Scheme. In a clash, either side can use a Swift Tactic. Defender first, one response each.</li>
-            <li><b>Clash</b>: Positive Might ≥ Guard defeats, both ways at once. No damage stays.</li>
-            <li>Unblocked: <b>1 shard</b> breaks (★★★: 2). <b>Breakthrough</b>: if the attacker beats its blocker and survives, 1 shard still breaks.</li></ol></section>
-          <section><h3>Ascension</h3><p>★★ and ★★★ forms wait in your Ascension Pile; you never draw them. Once per turn, before or after battle: choose a champion that was on the field when your turn began, pay ↑, place the next form on top and <b>turn it sideways</b> (no attack or block until your next turn).</p>
-            <h3>Shards</h3><p>A broken shard goes to its owner's hand. <b>Shardfall</b> cards can be played free at once. You lose when your last shard breaks.</p></section>
+    <dialog className="quick-rules" ref={ref} aria-labelledby="rules-title"
+      onCancel={e => { e.preventDefault(); onClose(); }}
+      onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="modal rules">
+        <header>
+          <h2 id="rules-title">The Shattered Crown — quick rules</h2>
+          <button type="button" className="secondary" onClick={onClose}>Close</button>
+        </header>
+        <nav aria-label="Quick rules sections">
+          {['Turn', 'Combat', 'Ascension', 'Keywords'].map((label, i) =>
+            <button key={label} type="button" onClick={() => jump(i)}>{label}</button>)}
+        </nav>
+        <div className="rules-body" tabIndex={0}>
+          <p className="lead">Break your rival’s last Crown Shard to win. Keep champions ready to block on your rival’s turn.</p>
+          <div className="rules-cols">
+            <section tabIndex={-1}><h3>Your turn</h3><ol>
+              <li><b>Rise</b>: your cards stand up; Command +1 (max 8) and refills. From round 10 you break one of your own shards first.</li>
+              <li><b>Draw</b> 1. The first player skips their first draw. With an empty deck, break a shard instead.</li>
+              <li><b>Main</b>: deploy ★ champions, cast Tactics, set Schemes face-down (free), and Ascend once.</li>
+              <li><b>Battle</b>: attack one champion at a time.</li>
+              <li><b>After battle</b>: Ascend if you haven't.</li>
+              <li><b>End</b>: discard to 8. Unspent Command pays for Schemes and Swift Tactics on your rival's turn.</li></ol></section>
+            <section tabIndex={-1}><h3>Combat</h3><ol>
+              <li>Attack the <b>Crown</b> or any rival champion. The attacker turns sideways.</li>
+              <li>Crown attacks can be <b>blocked</b> by one ready champion (it turns sideways unless Bulwark).</li>
+              <li><b>Respond</b>: the defender may spring a Scheme. In a clash, either side can use a Swift Tactic. Defender first, one response each.</li>
+              <li><b>Clash</b>: Positive Might ≥ Guard defeats, both ways at once. No damage stays.</li>
+              <li>Unblocked: <b>1 shard</b> breaks (★★★: 2). <b>Breakthrough</b>: if the attacker beats its blocker and survives, 1 shard still breaks.</li></ol></section>
+            <section tabIndex={-1}><h3>Ascension</h3><p>★★ and ★★★ forms wait in your Ascension Pile; you never draw them. Once per turn, before or after battle: choose a champion that was on the field when your turn began, pay ↑, place the next form on top and <b>turn it sideways</b> (no attack or block until your next turn).</p>
+              <h3>Shards</h3><p>A broken shard goes to its owner's hand. <b>Shardfall</b> cards can be played free at once. You lose when your last shard breaks.</p></section>
+          </div>
+          <section tabIndex={-1}>
+            <h3>Keywords</h3>
+            <dl className="kwhelp">{Object.keys(GLOSSARY).sort().map(k =>
+              <div key={k}><dt>{k}</dt><dd>{GLOSSARY[k]}</dd></div>)}</dl>
+          </section>
         </div>
-        <dl className="kwhelp">{Object.entries(GLOSSARY).map(([k, v]) => <React.Fragment key={k}><dt>{k}</dt><dd>{v}</dd></React.Fragment>)}</dl>
-        <div className="btnrow center"><button type="button" className="primary" onClick={onClose}>Back to the arena</button></div>
       </div>
-    </div>
+    </dialog>
   );
 }
 
