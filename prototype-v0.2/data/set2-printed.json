@@ -1772,6 +1772,39 @@
    "text": "Ascend: Mend 1. Return a ★ champion from your Fallen pile to your hand.",
    "flavour": "No one gets left in the dark."
   },
+  "rask@2-3": {
+   "no": 175,
+   "rarity": "elite",
+   "cost": "↑2",
+   "might": "10",
+   "guard": "8",
+   "keywords": "Charge, Ambush",
+   "ability": "Pit Fighter",
+   "text": "+2 Might while attacking a champion. Once per turn, when Rask defeats a champion on your turn, ready Rask.",
+   "flavour": "The pit chooses its king."
+  },
+  "valkara@2-2": {
+   "no": 176,
+   "rarity": "elite",
+   "cost": "↑1",
+   "might": "7",
+   "guard": "6",
+   "keywords": "Flight",
+   "ability": "Foresight Verdict",
+   "text": "Your Schemes cost 1 less to spring. Ascend: Defeat each rival champion with Guard 1 or less.",
+   "flavour": "I’ve already seen how this ends."
+  },
+  "dreadmouth@2-3": {
+   "no": 177,
+   "rarity": "elite",
+   "cost": "↑2",
+   "might": "11",
+   "guard": "9",
+   "keywords": "Ambush",
+   "ability": "Guardian Feast",
+   "text": "+3 Might while fighting a Monster, a Guardian or a ★★/★★★ champion. When Dreadmouth defeats a champion on your turn, draw a card.",
+   "flavour": "Even Guardians sink."
+  },
   "bolt@2-2": {
    "no": 96,
    "rarity": "uncommon",
