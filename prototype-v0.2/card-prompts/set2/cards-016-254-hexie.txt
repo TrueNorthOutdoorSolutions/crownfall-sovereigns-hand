@@ -36,8 +36,9 @@ Trait icons: Hexbound: purple star outline; Seer: indigo crystal orb
 Keywords: none (text box starts with the ability name)
 Text box, line by line:
 1. **Bone Reading.**
-2. Your Schemes cost 1 less to spring.
-3. **Ascend:** Draw a card.
+2. Your other Hexbound champions have +1 Might and +1 Guard.
+3. Your Schemes cost 1 less to spring.
+4. **Ascend:** Draw a card.
 Flavour: “The bones never lie. Mostly.”
 Crown 2: none
 Might | Guard: 3 | 5
@@ -59,7 +60,7 @@ Text box, line by line:
 3. **Ascend:** Draw 2 cards.
 Flavour: “I saw your trap coming last week.”
 Crown 2: crown icon + 2 at the right end of the first text-box line (ability line).
-Might | Guard: 6 | 8
+Might | Guard: 8 | 10
 Footer: 254/266 · M · Northern Summit Studios · Art: Jerian Latawiec
 Art brief: SET 2 ART: the same character, recognisable at a glance. Appearance (keep it): A chaos witch riding a floating cauldron, hexes orbiting like fireflies. NEW pose and action, never the Set 1 pose or composition: sitting cross-legged over a bowl of glowing water, ghostly images of hidden traps rising from it. Same pose idea at full ★★★ power: dramatic scale, the action filling the scene. Show the class through the action; no extra costume props. Darker underground lighting.
 

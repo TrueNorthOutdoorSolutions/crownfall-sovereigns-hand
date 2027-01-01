@@ -39,7 +39,7 @@ Text box, line by line:
 3. Rival champions attacking your Crown get −1 Might.
 Flavour: “Nobody gets past. That’s the job.”
 Crown 2: none
-Might | Guard: 4 | 7
+Might | Guard: 4 | 6
 Footer: 005/266 · C · Northern Summit Studios · Art: Jerian Latawiec
 Art brief: SET 2 ART. Keep this look, recognisable at a glance: Plate reforged with spectral seams; a tattered banner grows from his back. SCENE: close, low angle at Grimm’s side as he braces behind his shield in a narrow doorway, sparks and arrows glancing off it; the reforged plate and tattered banner lit by torchlight, the corridor beyond in cool shadow. Style: cinematic painted illustration, like a still from an animated film. Off-centre composition with strong diagonals; never centred facing the camera and never the Set 1 composition. Cool slate-blue and teal shadows with one warm amber light source; natural colours, real dust and grit. No generic glowing energy, lightning or floating rocks unless the scene calls for that character’s own power. No added costume props. The ★★★ card is the glorious hero moment: the champion large and spectacular in frame at full power, the shot a player imagines when it lands.
 

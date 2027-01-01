@@ -81,20 +81,42 @@ The real choice: Ascend before battle to use the Ascend effect now, Ascend after
 
 1. **Attack.** Choose one of your ready champions that can attack. Choose a target: your rival's **Crown**, or **any rival champion**. Turn your attacker sideways and resolve its **Attack:** text.
 2. **Block** (only if the Crown is attacked). Your rival may block with one of their ready champions, turning it sideways (a champion with **Bulwark** stays standing). A champion with **Flight** can only be blocked by Flight or Reach. Resolve the blocker's **Block:** text.
-3. **Respond.** The defender may spring one eligible Scheme. If two champions are about to clash, the defender may cast one Swift Tactic instead, then the attacker may cast one Swift Tactic. Each side can pass.
+3. **Respond.** The defender may spring one eligible Scheme **or** cast one Swift Tactic. Then the attacker may cast one Swift Tactic. This happens in every attack, blocked or not. Each side can pass.
 4. **Clash** (if there is a defender). Compare at the same time:
    - If the attacker's **Might** is equal to or greater than the defender's **Guard**, the defender is defeated.
    - If the defender's **Might** is equal to or greater than the attacker's **Guard**, the attacker is defeated.
    - A champion with 0 Might defeats nothing.
 5. **Break shards.**
    - An unblocked Crown attack breaks **1** shard, or **2** if the attacker is ★★★ (shown by the ♛2 symbol on the card).
-   - **Breakthrough:** if the attacker defeats its blocker and survives, it still breaks 1 shard.
+   - **A block keeps the Crown safe**, with one exception.
+   - **Breakthrough:** if a ★★★ attacker defeats its blocker and survives, it still breaks 1 shard. ★ and ★★ attackers never break through a block.
 
 A defeated champion goes to its owner's Fallen pile with its whole stack. Shields on it are lost.
 
 ## Breaking a shard
 
 Take the top shard into your **hand**. **You lose immediately if that was your last shard.** Otherwise, if it has **Shardfall**, you may cast it or set it immediately for free, even on your rival’s turn. A Scheme still needs an empty Scheme Zone.
+
+**Fighting back:** for each shard you lose to an attack, you get **+1 Command on your next turn**. Shards you break yourself, or lose to the round-10 rule or an empty deck, don't count.
+
+## Sovereigns
+
+A deck may have **one Sovereign**. It isn't one of your 30 cards: put it beside your deck before the game. It is in play from the start, it can't be attacked or removed, and it gives you one small power.
+
+A deck with a Sovereign follows **two Origins**. Up to **4** of its champion cards may come from other Origins. Monsters count as an Origin of their own, and Guardians don't count at all. A deck without a Sovereign can mix any Origins.
+
+| Sovereign | Power |
+| --- | --- |
+| **Rune Fox** | The first time one of your shards breaks, draw a card. |
+| **Mini Dragon** | While you have 3 or fewer shards, your first attacker each turn gets +1 Might this turn. |
+| **Clockwork Knight** | Your first Relic each turn costs 1 less. |
+| **Astral Owl** | At the start of your turn, look at the top card of your deck. You may put it on the bottom. |
+| **Shadow Cat** | Your first Scheme each turn costs 1 less to spring. |
+| **Tiny Golem** | Your first blocker each turn gets +2 Guard this turn. |
+| **Crown Slime** | The first time you have 2 or fewer shards, Summon a Crownling. |
+| **Baby Griffin** | The first time one of your champions Ascends, Shield it. |
+
+Starter decks: Banner of the Realm has Baby Griffin, Blood & Ember has Mini Dragon, Iron Requiem has Crown Slime, Veil of Knives and Guardians' Brood have Shadow Cat, and Vault Delvers has Clockwork Knight.
 
 ## Terms
 
@@ -169,5 +191,5 @@ Added after the Set 1 + Set 2 design audit (`AUDIT_SETS_1_2.md` §8). The Sentin
 | **With Flight** | "Each rival champion with Flight" means only rival champions that have Flight right now (from the card or its Relic). |
 | **Costs never go below 0** | Cost reductions (Artificers, Seers, Edicts) stop at 0, whether or not the card says "(minimum 0)". |
 | **Spring it the turn you set it** | Normally a Scheme can't be sprung on the turn it is set. Hexie ★★★ (Set 2) overrides this while it is in play. |
-| **Shards an attack breaks** | An unblocked attack on a Crown breaks 1 shard (2 for a ★★★). The Fallen King's Blade adds 1. Titan's Last Heart caps an unblocked attack on its controller's Crown at 1 shard; if both apply, the cap wins. Breakthrough always breaks 1. |
+| **Shards an attack breaks** | An unblocked attack on a Crown breaks 1 shard (2 for a ★★★). The Fallen King's Blade adds 1. Titan's Last Heart caps an unblocked attack on its controller's Crown at 1 shard; if both apply, the cap wins. Breakthrough (★★★ attackers only) always breaks 1. |
 | **Ascend twice** | With the Crown of the First Realm in play on one of your champions, you may Ascend two times in a turn (two different champions, or the same one twice if it was on the field when your turn began). |

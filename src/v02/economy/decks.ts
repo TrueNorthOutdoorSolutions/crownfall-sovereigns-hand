@@ -50,7 +50,7 @@ export function checkDeck(main: [string, number][], ascension: string[], owned?:
   if (ascendants > 1) errors.push('At most 1 Ascendant (Tier V) champion per deck.');
   if (guardians > 1) errors.push('At most 1 Guardian per deck.');
 
-  // Sovereign rule (TRIAL 2027-01): with a Sovereign, all but 4 champions come from two Origins. The best two are found for you.
+  // Sovereign rule (2027-01): with a Sovereign, all but 4 champions come from two Origins. The best two are found for you.
   if (sovereign) {
     if (!SOVEREIGNS[sovereign]) errors.push(`Unknown Sovereign ${sovereign}.`);
     const { pair, outsiders } = originPair(main);

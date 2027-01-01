@@ -1,4 +1,4 @@
-import { trialNote } from '../content/trial2027';
+import { changedNote } from '../content/balance2027';
 import React from 'react';
 import { CARDS, DECKS, ORIGIN_COLORS, isChampionCard, isEdictCard, isRelicCard } from '../content/cards';
 import type { Card, ChampionCard } from '../content/cards';
@@ -57,7 +57,7 @@ export function CardFace({ id, size = 'md', live, img }: { id: string; size?: 's
     return (
       <div className={`cardface cardimg ${size}`} style={deckStyle(c)}>
         <img src={src} alt={cardText(c)} draggable={false} />
-        {trialNote(c) && <span className="trial-note"><b>Trial</b> {trialNote(c)}</span>}
+        {changedNote(c) && <span className="changed-note"><b>Now</b> {changedNote(c)}</span>}
         {champ && m !== undefined && m !== champ.might && <span className={`ci-live m ${m > champ.might ? 'up' : 'down'}`}>⚔ {m}</span>}
         {champ && g !== undefined && g !== champ.guard && <span className={`ci-live g ${g > champ.guard ? 'up' : 'down'}`}>⛨ {g}</span>}
       </div>

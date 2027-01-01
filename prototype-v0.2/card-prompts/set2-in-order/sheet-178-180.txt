@@ -31,7 +31,7 @@ Art brief: SET 2 ART. Keep this look, recognisable at a glance: He sits in a wal
 
 CARD 2 (middle)
 Card number: S2-179 (179)
-Ascend cost: up-arrow 2 (GOLD gem showing an arrow pointing up and the number 2)
+Ascend cost: up-arrow 1 (GOLD gem showing an arrow pointing up and the number 1)
 Name: Orion
 Title: Star-Charter of the Deep
 Stars: ★★★

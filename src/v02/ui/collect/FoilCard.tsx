@@ -4,7 +4,7 @@ import type { Finish } from '../../economy/odds';
 import { FINISH_NAMES } from '../../economy/odds';
 import { PRINTING_BY_ID, cardBackUrl, imgUrl } from '../cardart';
 import { cardText } from '../text';
-import { trialNote } from '../../content/trial2027';
+import { changedNote } from '../../content/balance2027';
 
 /** A collectible card image with its foil finish. The foil follows the pointer, like tilting a real card. */
 export function FoilCard({ printing, finish = 'normal', width = 220, faceDown, onClick, tilt = true, className = '' }: {
@@ -29,7 +29,7 @@ export function FoilCard({ printing, finish = 'normal', width = 220, faceDown, o
       role={onClick ? 'button' : 'img'} tabIndex={onClick ? 0 : undefined} aria-label={label}
       onKeyDown={(e) => { if (onClick && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onClick(); } }}>
       <img src={faceDown ? cardBackUrl : imgUrl(p)} alt="" draggable={false} />
-      {!faceDown && trialNote(CARDS[p.cardId]) && <span className="trial-note"><b>Trial</b> {trialNote(CARDS[p.cardId])}</span>}
+      {!faceDown && changedNote(CARDS[p.cardId]) && <span className="changed-note"><b>Now</b> {changedNote(CARDS[p.cardId])}</span>}
       {!faceDown && finish !== 'normal' && <div className="foil-layer" aria-hidden="true" />}
       {!faceDown && finish !== 'normal' && <div className="foil-glare" aria-hidden="true" />}
       {!faceDown && finish === 'rainbow' && <div className="foil-rim" aria-hidden="true" />}

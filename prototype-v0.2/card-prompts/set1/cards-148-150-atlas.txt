@@ -49,7 +49,7 @@ Footer: 149/248 · M · Northern Summit Studios · Art: Jerian Latawiec
 Art brief: Shoulder cannons and a reactor halo.
 
 Card number: S1-150 (150)
-Ascend cost: up-arrow 3 (GOLD gem showing an arrow pointing up and the number 3)
+Ascend cost: up-arrow 2 (GOLD gem showing an arrow pointing up and the number 2)
 Name: ATLAS-Ω
 Title: Final-Generation War Machine
 Stars: ★★★

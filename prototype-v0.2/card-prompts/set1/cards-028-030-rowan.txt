@@ -20,7 +20,7 @@ Text box, line by line:
 1. Reach *(Can block Flight.)*
 Flavour: “Rowan has never missed at a hundred paces. At a thousand, he says, the wind argues.”
 Crown 2: none
-Might | Guard: 2 | 2
+Might | Guard: 1 | 2
 Footer: 028/248 · C · Northern Summit Studios · Art: Jerian Latawiec
 Art brief: A kingdom archer with a yew longbow.
 
@@ -39,7 +39,7 @@ Text box, line by line:
 3. **Attack: Scorch 2** the defender.
 Flavour: “A thousand paces, now.”
 Crown 2: none
-Might | Guard: 5 | 4
+Might | Guard: 4 | 4
 Footer: 029/248 · C · Northern Summit Studios · Art: Jerian Latawiec
 Art brief: Royal green tabard and a silver-limbed bow.
 

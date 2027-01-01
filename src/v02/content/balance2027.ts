@@ -1,5 +1,6 @@
-// TRIAL card changes (PROPOSED 2027-01-01, not approved). Every number or text change being tested is in this one list,
-// so approving, rejecting or undoing one is a single line. Nothing printed or in the master lists has been changed.
+// Balance changes of 2027-01 (approved by Jerian 2027-01-01 after testing). Every number and text change is in this one
+// list, so undoing one is a single line. They are written into the source cards before anything reads them, so the game,
+// the master lists and the art prompts all agree. Some card pictures still show the old values (see changedNote).
 import type { Card, DeckDef, Effect, Statics } from './cards';
 
 interface Change {
@@ -18,7 +19,7 @@ interface Change {
 }
 const aura = (Origin: string, might: number, guard?: number) => `Your other ${Origin} champions have +${might} Might${guard ? ` and +${guard} Guard` : ''}.`;
 
-export const TRIAL_2027: Change[] = [
+export const BALANCE_2027: Change[] = [
   // 1. Six cards that win too often.
   { id: 'windfall', why: 'strong', n: { list: 'effects', op: 'command', n: 3 }, text: ['4', '3'] },
   { id: 'hex_creation', why: 'strong', effects: [{ op: 'summon', token: 'token-crownling', count: 1 }, { op: 'draw', n: 1 }], text: 'Summon a Crownling. Draw a card.' },
@@ -141,42 +142,47 @@ export const TRIAL_2027: Change[] = [
   { id: 'valkara', why: 'weak', guard: 4 },
   { id: 'valkara@2', why: 'weak', guard: 4 },
   { id: 'orion@2', why: 'weak', guard: 3 },
-  { id: 'astryon@2', why: 'weak', guard: 6 },
+  { id: 'astryon@2', why: 'weak', guard: 5 },
 ];
 
-/** Sovereign card of each starter deck (TRIAL). */
-export const TRIAL_SOVEREIGNS: Record<string, string> = { banner: 'babygriffin', ember: 'minidragon', iron: 'crownslime', veil: 'shadowcat', vault: 'clockknight', brood: 'shadowcat' };
+/** Sovereign card of each starter deck. */
+export const STARTER_SOVEREIGNS: Record<string, string> = { banner: 'babygriffin', ember: 'minidragon', iron: 'crownslime', veil: 'shadowcat', vault: 'clockknight', brood: 'shadowcat' };
 
 /** What a changed card says now, for the strip over its printed picture (which still shows the old numbers). */
-export function trialNote(c: Card): string | null {
-  const ch = TRIAL_2027.find((x) => x.id === c.id);
+export function changedNote(c: Card): string | null {
+  const ch = BALANCE_2027.find((x) => x.id === c.id);
   if (!ch) return null;
   const now = c as unknown as { cost: number; might?: number; guard?: number; text: string; keywords?: string[] };
   return [ch.cost !== undefined ? `Cost ${now.cost}` : '', ch.might !== undefined || ch.guard !== undefined ? `${now.might ?? 0}/${now.guard ?? 0}` : '',
     ch.swift ? 'Swift' : '', ch.keywords ? now.keywords!.join(', ') : '', ch.text ? now.text : ''].filter(Boolean).join(' · ');
 }
 
-/** Apply the trial list to the card table. Balance scripts set SH_BASELINE to compare with the cards as they are today. */
-export function applyTrial2027(cards: Record<string, Card>, decks: Record<string, DeckDef>) {
-  if ((globalThis as { SH_BASELINE?: boolean }).SH_BASELINE) return;
-  for (const [deck, sovereign] of Object.entries(TRIAL_SOVEREIGNS)) decks[deck].sovereign = sovereign;
-  for (const ch of TRIAL_2027) {
-    const c = cards[ch.id] as unknown as Record<string, unknown> & { text: string; statics?: Statics };
-    if (!c) throw new Error(`Trial change for unknown card ${ch.id}`);
-    for (const k of ['cost', 'might', 'guard', 'rarity', 'swift', 'keywords', 'effects'] as const) if (ch[k] !== undefined) c[k] = ch[k];
-    if (ch.statics) c.statics = { ...c.statics, ...ch.statics };
-    if (ch.n) {
-      const { list, op, n, field = 'n' } = ch.n;
-      const effects = (c[list] as Effect[]).map((e) => ({ ...e }));
-      const hit = effects.find((e) => e.op === op) as unknown as Record<string, number> | undefined;
-      if (!hit || hit[field] === undefined) throw new Error(`Trial change for ${ch.id}: no ${op} in ${list}`);
-      hit[field] = n;
-      c[list] = effects;
-    }
-    if (ch.why === 'origin') c.text = `${ch.text} ${c.text}`;
-    else if (Array.isArray(ch.text)) {
-      if (!c.text.includes(ch.text[0])) throw new Error(`Trial text for ${ch.id} does not match`);
-      c.text = c.text.replace(ch.text[0], ch.text[1]);
-    } else if (ch.text) c.text = ch.text;
+/** Balance scripts set SH_BASELINE to compare with the cards as they were before these changes. */
+const off = () => !!(globalThis as { SH_BASELINE?: boolean }).SH_BASELINE;
+const BY_ID = new Map(BALANCE_2027.map((ch) => [ch.id, ch]));
+
+/** Write the change for one card, if it has one, into its source definition. */
+export function applyBalance(id: string, source: object) {
+  const ch = BY_ID.get(id);
+  if (!ch || off()) return;
+  const c = source as Record<string, unknown> & { text: string; statics?: Statics };
+  for (const k of ['cost', 'might', 'guard', 'rarity', 'swift', 'keywords', 'effects'] as const) if (ch[k] !== undefined) c[k] = ch[k];
+  if (ch.statics) c.statics = { ...c.statics, ...ch.statics };
+  if (ch.n) {
+    const { list, op, n, field = 'n' } = ch.n;
+    const effects = (c[list] as Effect[]).map((e) => ({ ...e }));
+    const hit = effects.find((e) => e.op === op) as unknown as Record<string, number> | undefined;
+    if (!hit || hit[field] === undefined) throw new Error(`Balance change for ${ch.id}: no ${op} in ${list}`);
+    hit[field] = n;
+    c[list] = effects;
   }
+  if (ch.why === 'origin') c.text = `${ch.text} ${c.text}`;
+  else if (Array.isArray(ch.text)) {
+    if (!c.text.includes(ch.text[0])) throw new Error(`Balance text for ${ch.id} does not match`);
+    c.text = c.text.replace(ch.text[0], ch.text[1]);
+  } else if (ch.text) c.text = ch.text;
+}
+
+export function applyStarterSovereigns(decks: Record<string, DeckDef>) {
+  if (!off()) for (const [deck, sovereign] of Object.entries(STARTER_SOVEREIGNS)) decks[deck].sovereign = sovereign;
 }

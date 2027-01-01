@@ -44,7 +44,7 @@ Footer: 112/266 · U · Northern Summit Studios · Art: Jerian Latawiec
 Art brief: SET 2 ART. Keep this look, recognisable at a glance: Rune-etched plating; the reactor glows violet. SCENE: low angle inside a reactor chamber: HEX-3 rises free of its cables, rune-etched plating glowing, its violet reactor flaring as spells spill from the conduits around it and are drawn into its core in bright ribbons. Style: cinematic painted illustration, like a still from an animated film. Off-centre composition with strong diagonals; never centred facing the camera and never the Set 1 composition. Cool slate-blue and teal shadows with one warm amber light source; natural colours, real dust and grit. No generic glowing energy, lightning or floating rocks unless the scene calls for that character’s own power. No added costume props. The ★★★ card is the glorious hero moment: the champion large and spectacular in frame at full power, the shot a player imagines when it lands.
 
 Card number: S2-228 (228)
-Ascend cost: up-arrow 2 (GOLD gem showing an arrow pointing up and the number 2)
+Ascend cost: up-arrow 1 (GOLD gem showing an arrow pointing up and the number 1)
 Name: HEX-3
 Title: Core Conduit
 Stars: ★★★
@@ -57,7 +57,7 @@ Text box, line by line:
 2. Whenever you cast a Tactic, Shield HEX-3 and gain 1 Command.
 Flavour: “Every spell makes me stronger.”
 Crown 2: crown icon + 2 at the right end of the first text-box line (ability line).
-Might | Guard: 8 | 9
+Might | Guard: 9 | 10
 Footer: 228/266 · P · Northern Summit Studios · Art: Jerian Latawiec
 Art brief: SET 2 ART. Keep this look, recognisable at a glance: A levitating arcane engine with three orbiting reactor cores. SCENE: heroic wide shot of a vast arcane engine hall: HEX-3 levitating at centre-left as a towering engine, three reactor cores orbiting it and every conduit in the cavern pouring power into it at once, lightning-white and violet light filling the frame. Style: cinematic painted illustration, like a still from an animated film. Off-centre composition with strong diagonals; never centred facing the camera and never the Set 1 composition. Cool slate-blue and teal shadows with one warm amber light source; natural colours, real dust and grit. No generic glowing energy, lightning or floating rocks unless the scene calls for that character’s own power. No added costume props. The ★★★ card is the glorious hero moment: the champion large and spectacular in frame at full power, the shot a player imagines when it lands.
 

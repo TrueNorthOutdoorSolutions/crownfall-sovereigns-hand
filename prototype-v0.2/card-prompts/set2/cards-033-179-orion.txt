@@ -22,7 +22,7 @@ Text box, line by line:
 3. **Attack: Scorch 1** a rival champion.
 Flavour: “I have a star with your name.”
 Crown 2: none
-Might | Guard: 4 | 2
+Might | Guard: 4 | 3
 Footer: 033/266 · C · Northern Summit Studios · Art: Jerian Latawiec
 Art brief: SET 2 ART. Keep this look, recognisable at a glance: A star-powered sniper with a crescent longbow. SCENE: low angle inside a narrow flooded tunnel lit only by his own glowing arrow: Orion wades thigh-deep, crescent longbow lowered, holding a single star-arrow up like a torch to read faint star maps carved into the tunnel ceiling (no open sky, no rocks against stars). Style: cinematic painted illustration, like a still from an animated film. Off-centre composition with strong diagonals; never centred facing the camera and never the Set 1 composition. Cool slate-blue and teal shadows with one warm amber light source; natural colours, real dust and grit. No generic glowing energy, lightning or floating rocks unless the scene calls for that character’s own power. No added costume props. The ★★★ card is the glorious hero moment: the champion large and spectacular in frame at full power, the shot a player imagines when it lands.
 
@@ -47,7 +47,7 @@ Footer: 117/266 · U · Northern Summit Studios · Art: Jerian Latawiec
 Art brief: SET 2 ART. Keep this look, recognisable at a glance: Constellations glow across his armour; his bow draws starlight. SCENE: side view across a dark underground chasm: Orion braced against a stalactite, drawing a star-arrow whose light reveals a hidden Guardian clinging to the far wall, his cloak streaming in the updraft. Style: cinematic painted illustration, like a still from an animated film. Off-centre composition with strong diagonals; never centred facing the camera and never the Set 1 composition. Cool slate-blue and teal shadows with one warm amber light source; natural colours, real dust and grit. No generic glowing energy, lightning or floating rocks unless the scene calls for that character’s own power. No added costume props. The ★★★ card is the glorious hero moment: the champion large and spectacular in frame at full power, the shot a player imagines when it lands.
 
 Card number: S2-179 (179)
-Ascend cost: up-arrow 2 (GOLD gem showing an arrow pointing up and the number 2)
+Ascend cost: up-arrow 1 (GOLD gem showing an arrow pointing up and the number 1)
 Name: Orion
 Title: Star-Charter of the Deep
 Stars: ★★★

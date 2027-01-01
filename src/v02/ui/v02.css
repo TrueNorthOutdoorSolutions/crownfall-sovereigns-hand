@@ -616,7 +616,7 @@ a { color: var(--gold) }
 .tk-live.g.zero { color: #ff4a3a; box-shadow: 0 0 0 2px #ff4a3a, 0 0 10px #ff4a3a; font-size: 26px }
 @media (prefers-reduced-motion: reduce) { .token.scorched.open::after { animation: none } }
 
-/* Sovereign cards (trial 2027-01) */
+/* Sovereign cards */
 .sovereign-badge { position: relative; display: flex; align-items: center; gap: 8px; padding: 0 6px; border: 0; background: none; color: var(--crown); font: inherit; cursor: help; white-space: nowrap }
 .sovereign-badge img { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--crown); flex: none }
 .sovereign-badge > b { font-size: 14px }
@@ -630,6 +630,11 @@ a { color: var(--gold) }
 .sovereign-row button.on { border-color: var(--crown) }
 .sovereign-row img { display: block; width: 100%; border-radius: 50% }
 @media (max-width: 900px) { .sovereign-badge > b { display: none } }
+/* Phones: the whole table is scaled down, so the tap area and the power text are made larger. */
+@media (max-width: 950px) and (max-height: 500px) {
+  .sovereign-badge::after { content: ''; position: absolute; inset: -22px -26px }
+  .sovereign-badge span { width: 480px; padding: 16px 20px; font-size: 27px }
+}
 .cardface.cardimg, .foilcard { position: relative }
-.trial-note { position: absolute; left: 4%; right: 4%; top: 46%; padding: 3px 5px; border-radius: 4px; background: #7a1f6b; color: #fff; font: 600 11px/1.2 var(--body, sans-serif); text-align: center; z-index: 3; pointer-events: none }
-.cardface.lg .trial-note { font-size: 15px }
+.changed-note { position: absolute; left: 4%; right: 4%; top: 46%; padding: 3px 5px; border-radius: 4px; background: #7a1f6b; color: #fff; font: 600 11px/1.2 var(--body, sans-serif); text-align: center; z-index: 3; pointer-events: none }
+.cardface.lg .changed-note { font-size: 15px }

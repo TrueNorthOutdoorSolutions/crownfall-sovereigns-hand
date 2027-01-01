@@ -1,4 +1,4 @@
-// Sovereign cards (TRIAL, PROPOSED 2027-01). One per deck, outside the 30 cards: it starts in play and can't be removed.
+// Sovereign cards (approved by Jerian 2027-01-01). One per deck, outside the 30 cards: it starts in play and can't be removed.
 // Names and epithets are Crownfall's own Sovereigns (Crownfall/src/data/sovereigns.json). In Arena they are cosmetic
 // only; these powers exist only in Sovereign's Hand. The powers are card-game design, not canon.
 export interface SovereignDef { id: string; name: string; epithet: string; text: string }

@@ -228,7 +228,7 @@ function chooseResponse(s: GameState, p: PlayerIndex, keys: string[]): string | 
     } else if (d && r) {
       const id = pl.hand[Number(key.slice(2))];
       const e = spell(id).effects[0];
-      // Swift beyond plain buffs (TRIAL 2027-01).
+      // Swift beyond plain buffs (2027-01).
       if (e.op === 'scorch') {
         const mine = defending ? d : a, foe = defending ? a : d;
         const falls = defending ? r.attackerFalls : r.defenderFalls;

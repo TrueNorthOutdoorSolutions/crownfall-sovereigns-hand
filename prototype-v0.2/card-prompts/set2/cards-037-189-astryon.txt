@@ -22,7 +22,7 @@ Text box, line by line:
 3. +2 Might while attacking a champion.
 Flavour: “The eighth star awaits.”
 Crown 2: none
-Might | Guard: 6 | 4
+Might | Guard: 6 | 5
 Footer: 037/266 · C · Northern Summit Studios · Art: Jerian Latawiec
 Art brief: SET 2 ART. Keep this look, recognisable at a glance: A silver celestial swordsman. SCENE: high angle down into a deep stone fighting pit lit by torches: Astryon descends feet-first into the pit like a falling star, cloak and silver hair streaming upward, his seven blades trailing behind him in a slow arc; cold teal shadows, one warm torch ring (no open night sky, no floating ruins). Style: cinematic painted illustration, like a still from an animated film. Off-centre composition with strong diagonals; never centred facing the camera and never the Set 1 composition. Cool slate-blue and teal shadows with one warm amber light source; natural colours, real dust and grit. No generic glowing energy, lightning or floating rocks unless the scene calls for that character’s own power. No added costume props. The ★★★ card is the glorious hero moment: the champion large and spectacular in frame at full power, the shot a player imagines when it lands.
 
@@ -47,7 +47,7 @@ Footer: 188/266 · E · Northern Summit Studios · Art: Jerian Latawiec
 Art brief: SET 2 ART. Keep this look, recognisable at a glance: Gold-and-white armour; two celestial blades float at his back and constellations trail his strikes. SCENE: close side view on a narrow underground bridge: Astryon parries three attackers at once, his seven blades orbiting him as a spinning wall of steel, sparks frozen in the air. Style: cinematic painted illustration, like a still from an animated film. Off-centre composition with strong diagonals; never centred facing the camera and never the Set 1 composition. Cool slate-blue and teal shadows with one warm amber light source; natural colours, real dust and grit. No generic glowing energy, lightning or floating rocks unless the scene calls for that character’s own power. No added costume props. The ★★★ card is the glorious hero moment: the champion large and spectacular in frame at full power, the shot a player imagines when it lands.
 
 Card number: S2-189 (189)
-Ascend cost: up-arrow 2 (GOLD gem showing an arrow pointing up and the number 2)
+Ascend cost: up-arrow 1 (GOLD gem showing an arrow pointing up and the number 1)
 Name: Astryon
 Title: Blade That Fell Beneath
 Stars: ★★★

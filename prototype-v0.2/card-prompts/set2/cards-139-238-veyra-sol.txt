@@ -24,7 +24,7 @@ Text box, line by line:
 5. +2 Might while fighting a Monster, a Guardian or a ★★/★★★ champion.
 Flavour: “Every world has a back door.”
 Crown 2: none
-Might | Guard: 7 | 5
+Might | Guard: 7 | 7
 Footer: 139/266 · U · Northern Summit Studios · Art: Jerian Latawiec
 Art brief: SET 2 ART: the same character, recognisable at a glance. Appearance (keep it): A huntress with portal-rings on her wrists. NEW pose and action, never the Set 1 pose or composition: leaping out of a portal onto a Guardian’s back, blade raised. Same pose idea at ★ scale. Show the class through the action; no extra costume props. Darker underground lighting.
 
@@ -68,7 +68,7 @@ Text box, line by line:
 6. Once per turn, when Veyra Sol defeats a champion on your turn, ready Veyra Sol.
 Flavour: “The bigger they are, the longer the fall.”
 Crown 2: crown icon + 2 at the right end of the first text-box line (keyword line).
-Might | Guard: 15 | 10
+Might | Guard: 16 | 11
 Footer: 238/266 · P · Northern Summit Studios · Art: Jerian Latawiec
 Art brief: SET 2 ART: the same character, recognisable at a glance. Appearance (keep it): She exists in every reality at once, and all of them are hunting. NEW pose and action, never the Set 1 pose or composition: leaping out of a portal onto a Guardian’s back, blade raised. Same pose idea at full ★★★ power: dramatic scale, the action filling the scene. Show the class through the action; no extra costume props. Darker underground lighting.
 

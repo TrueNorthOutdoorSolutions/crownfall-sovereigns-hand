@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { CARDS, DECKS, STARTER_DECK_IDS } from '../../src/v02/content/cards';
+import { ALL_LINES, CARDS, DECKS, STARTER_DECK_IDS } from '../../src/v02/content/cards';
 import { SOVEREIGNS } from '../../src/v02/content/sovereigns';
-import { TRIAL_2027, TRIAL_SOVEREIGNS } from '../../src/v02/content/trial2027';
+import { BALANCE_2027, STARTER_SOVEREIGNS } from '../../src/v02/content/balance2027';
 import { RULES, apply, breaksThrough, legalActions, might, newGame, relicCost, responseOptions, schemeCost } from '../../src/v02/rules/engine';
 import { chooseAction, playOut } from '../../src/v02/ai/bot';
 import { checkDeck } from '../../src/v02/economy/decks';
@@ -24,7 +24,7 @@ function put(s: GameState, p: PlayerIndex, stack: string[], m = 0, g = 0): Champ
 }
 const run = (s: GameState, p: PlayerIndex, a: Parameters<typeof apply>[2]) => { const r = apply(s, p, a); expect(r.error).toBeNull(); return r.state; };
 
-describe('Trial rules 2027-01', () => {
+describe('Rules 2027-01', () => {
   it('a 3/2 attacking into a 2/3 blocker: both fall and no shard breaks', () => {
     const s = board(); const a = put(s, 0, ['kael']), b = put(s, 1, ['gearwick@2']);
     let t = run(s, 0, { type: 'attack', uid: a.uid, target: 'crown' });
@@ -115,15 +115,21 @@ describe('Sovereign cards', () => {
   });
 });
 
-describe('Trial cards', () => {
+describe('Balance changes 2027-01', () => {
+  it('every ★★ and ★★★ form still has more Might and more Guard than the form below it', () => {
+    for (const l of ALL_LINES) for (const f of l.forms) if (f.star > 1) {
+      const below = l.forms[f.star - 2];
+      expect(f.might > below.might && f.guard > below.guard, `${l.name} ${f.star}`).toBe(true);
+    }
+  });
   it('each change names a real card once, and Origin rewards say what they do', () => {
-    expect(new Set(TRIAL_2027.map((c) => c.id)).size).toBe(TRIAL_2027.length);
-    for (const c of TRIAL_2027) {
+    expect(new Set(BALANCE_2027.map((c) => c.id)).size).toBe(BALANCE_2027.length);
+    for (const c of BALANCE_2027) {
       expect(CARDS[c.id], c.id).toBeTruthy();
       const a = c.statics?.originAura;
       if (a) { expect(CARDS[c.id].text, c.id).toContain(`+${a.might} Might`); if (a.guard) expect(CARDS[c.id].text, c.id).toContain(`+${a.guard} Guard`); }
     }
-    expect(Object.keys(TRIAL_SOVEREIGNS).sort()).toEqual([...STARTER_DECK_IDS].sort());
+    expect(Object.keys(STARTER_SOVEREIGNS).sort()).toEqual([...STARTER_DECK_IDS].sort());
   });
   it('an Origin reward helps that Origin only', () => {
     const s = board(); put(s, 0, ['vespera@2', 'vespera@2-2', 'vespera@2-3']); const n = put(s, 0, ['nyx']), k = put(s, 0, ['kael']);

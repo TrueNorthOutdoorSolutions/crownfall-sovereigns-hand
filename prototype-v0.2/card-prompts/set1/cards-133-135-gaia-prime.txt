@@ -62,7 +62,7 @@ Text box, line by line:
 4. Your other champions have +1 Guard.
 Flavour: “Worldroot!”
 Crown 2: crown icon + 2 at the right end of the first text-box line (keyword line).
-Might | Guard: 9 | 13
+Might | Guard: 11 | 14
 Footer: 135/248 · P · Northern Summit Studios · Art: Jerian Latawiec
 Art brief: A walking forest; the ground turns green where she stands.
 

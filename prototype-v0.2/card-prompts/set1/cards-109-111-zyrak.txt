@@ -22,7 +22,7 @@ Text box, line by line:
 3. **Arrival: Scorch 2** a rival champion.
 Flavour: “Zyrak speaks in light. Most listeners go briefly blind; Zyrak considers this rude.”
 Crown 2: none
-Might | Guard: 2 | 3
+Might | Guard: 3 | 4
 Footer: 109/248 · E · Northern Summit Studios · Art: Jerian Latawiec
 Art brief: A crystal alien with a floating prism.
 

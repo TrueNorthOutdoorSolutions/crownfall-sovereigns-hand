@@ -54,8 +54,9 @@ Trait icons: Dawnforged: gold-orange sunburst; Restorer: rose-pink lotus
 Keywords: none (text box starts with the ability name)
 Text box, line by line:
 1. **Lamplight.**
-2. **Ascend:** Mend 1.
-3. At the start of your turn, Shield a champion you control.
+2. Your other Dawnforged champions have +1 Might and +1 Guard.
+3. **Ascend:** Mend 1.
+4. At the start of your turn, Shield a champion you control.
 Flavour: “Nothing down here stays broken.”
 Crown 2: crown icon + 2 at the right end of the first text-box line (ability line).
 Might | Guard: 6 | 9
@@ -69,3 +70,4 @@ Check when it comes back:
 - 092 ★★: up-arrow 1, not up-arrow 0.
 - 092: no keyword; do not add a chip or reminder.
 - 165: no keyword; do not add a chip or reminder.
+- 165 ★★★ has 4 text lines before flavour; retain all lines and crown 2 placement.

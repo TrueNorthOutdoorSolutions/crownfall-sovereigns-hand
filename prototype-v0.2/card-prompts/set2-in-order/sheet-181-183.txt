@@ -21,7 +21,8 @@ Keywords: Bulwark *(Blocking doesn't turn it sideways.)*
 Text box, line by line:
 1. Bulwark *(Blocking doesn't turn it sideways.)*
 2. **Forgefire.**
-3. Whenever you cast a Tactic, Scorch 2 a rival champion.
+3. Your other Elemental champions have +2 Might and +1 Guard.
+4. Whenever you cast a Tactic, Scorch 2 a rival champion.
 Flavour: “The forge answers only me.”
 Crown 2: crown icon + 2 at the right end of the first text-box line (keyword line).
 Might | Guard: 9 | 10
@@ -40,8 +41,9 @@ Trait icons: Hollow: teal skull; Binder: teal chain link
 Keywords: none (text box starts with the ability name)
 Text box, line by line:
 1. **Call of the Buried.**
-2. Your tokens have +1 Might and +1 Guard.
-3. **Ascend:** Summon two Risen Soldiers.
+2. Your other Hollow champions have +1 Might and +1 Guard.
+3. Your tokens have +1 Might and +1 Guard.
+4. **Ascend:** Summon two Risen Soldiers.
 Flavour: “Rise. There’s work to do.”
 Crown 2: none
 Might | Guard: 5 | 6
@@ -50,7 +52,7 @@ Art brief: SET 2 ART: the same character, recognisable at a glance. Appearance (
 
 CARD 3 (right)
 Card number: S2-183 (183)
-Cost: 4 (GREEN gem)
+Cost: 3 (GREEN gem)
 Name: Captain Blacktide
 Title: Plunderer of the Vault
 Stars: ★
@@ -65,7 +67,7 @@ Text box, line by line:
 4. If you can’t, Scorch 1 a rival champion.
 Flavour: “Toll's due, landlubber.”
 Crown 2: none
-Might | Guard: 4 | 3
+Might | Guard: 4 | 4
 Footer: 183/266 · E · Northern Summit Studios · Art: Jerian Latawiec
 Art brief: SET 2 ART: the same character, recognisable at a glance. Appearance (keep it): A dimensional pirate captain with a hand cannon. NEW pose and action, never the Set 1 pose or composition: swinging down on a rope from his rift-wedged ship into a treasure hoard, grabbing a relic mid-swing. Same pose idea at ★ scale. Show the class through the action; no extra costume props. Darker underground lighting.
 

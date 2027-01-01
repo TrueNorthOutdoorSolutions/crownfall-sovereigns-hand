@@ -143,7 +143,7 @@ describe('Crown Power mechanics', () => {
     s.players[0].crown = ['firebolt', 'firebolt'];
     const t = ok(s, 0, { type: 'cast', handIndex: 0 });
     expect(t.players[0].crown).toHaveLength(1);
-    expect(t.players[0].command).toBe(8 - 0 + 2); // Blood Price: trial 3 -> 2
+    expect(t.players[0].command).toBe(8 - 0 + 2); // Blood Price: 2027-01 balance, 3 -> 2
   });
   it('Evolution: Ascension Rite ascends a ★ champion for free without using the turn\'s Ascend', () => {
     const s = board(['banner', 'ember']);

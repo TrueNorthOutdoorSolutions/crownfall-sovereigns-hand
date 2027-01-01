@@ -764,7 +764,8 @@ export function RulesModal({ onClose }: { onClose: () => void }) {
             <li><b>Clash</b>: Positive Might ≥ Guard defeats, both ways at once. No damage stays.</li>
             <li>Unblocked: <b>1 shard</b> breaks (★★★: 2). A block keeps the Crown safe. <b>Breakthrough</b>: a ★★★ attacker that beats its blocker and survives still breaks 1.</li><li><b>Losing a shard</b> to an attack gives you +1 Command on your next turn.</li></ol></section>
           <section><h3>Ascension</h3><p>★★ and ★★★ forms wait in your Ascension Pile; you never draw them. Once per turn, before or after battle: choose a champion that was on the field when your turn began, pay ↑, place the next form on top and <b>turn it sideways</b> (no attack or block until your next turn).</p>
-            <h3>Shards</h3><p>A broken shard goes to its owner's hand. <b>Shardfall</b> cards can be played free at once. You lose when your last shard breaks.</p></section>
+            <h3>Shards</h3><p>A broken shard goes to its owner's hand. <b>Shardfall</b> cards can be played free at once. You lose when your last shard breaks.</p>
+            <h3>Sovereign</h3><p>Your Sovereign starts in play beside your name and can't be removed. Hover over or tap the portrait to read its power.</p></section>
         </div>
         <dl className="kwhelp">{Object.entries(GLOSSARY).map(([k, v]) => <React.Fragment key={k}><dt>{k}</dt><dd>{v}</dd></React.Fragment>)}</dl>
         <div className="btnrow center"><button type="button" className="primary" onClick={onClose}>Back to the arena</button></div>

@@ -63,8 +63,9 @@ Keywords: Bulwark *(Blocking doesn't turn it sideways.)*
 Text box, line by line:
 1. Bulwark *(Blocking doesn't turn it sideways.)*
 2. **Pit King’s Right.**
-3. +3 Might while attacking a champion.
-4. **Block:** The attacker gets −3 Might this turn.
+3. Your other Titanborn champions have +1 Might and +2 Guard.
+4. +3 Might while attacking a champion.
+5. **Block:** The attacker gets −3 Might this turn.
 Flavour: “Kneel, or get knocked down.”
 Crown 2: crown icon + 2 at the right end of the first text-box line (keyword line).
 Might | Guard: 11 | 10

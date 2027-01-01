@@ -48,7 +48,7 @@ Footer: 161/248 · M · Northern Summit Studios · Art: Jerian Latawiec
 Art brief: Her train is a meadow; deer of light follow her.
 
 Card number: S1-162 (162)
-Ascend cost: up-arrow 3 (GOLD gem showing an arrow pointing up and the number 3)
+Ascend cost: up-arrow 2 (GOLD gem showing an arrow pointing up and the number 2)
 Name: Mother Verdant
 Title: Life Eternal
 Stars: ★★★

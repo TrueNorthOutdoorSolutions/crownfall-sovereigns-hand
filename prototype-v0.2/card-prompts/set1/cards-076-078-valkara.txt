@@ -20,7 +20,7 @@ Text box, line by line:
 1. Flight *(Only Flight or Reach can block it.)*
 Flavour: “Valkara judges. The verdict is usually "from above".”
 Crown 2: none
-Might | Guard: 4 | 3
+Might | Guard: 4 | 4
 Footer: 076/248 · E · Northern Summit Studios · Art: Jerian Latawiec
 Art brief: A winged celestial warrior with a spear-sword.
 

@@ -21,7 +21,7 @@ Text box, line by line:
 2. Whenever you cast a Tactic, Scorch 1 a rival champion.
 Flavour: “Everywhere else is cold.”
 Crown 2: none
-Might | Guard: 3 | 4
+Might | Guard: 3 | 5
 Footer: 120/266 · U · Northern Summit Studios · Art: Jerian Latawiec
 Art brief: SET 2 ART. Keep this look, recognisable at a glance: A fire elemental warrior in cooling obsidian armour. SCENE: close three-quarter view in a dark forge cavern: Ignara kneels at a cold, dead forge and breathes fire into its heart from her cupped hands, the coals catching orange around her obsidian gauntlets; the rest of the cavern is cool blue shadow (not standing in a burning ruin). Style: cinematic painted illustration, like a still from an animated film. Off-centre composition with strong diagonals; never centred facing the camera and never the Set 1 composition. Cool slate-blue and teal shadows with one warm amber light source; natural colours, real dust and grit. No generic glowing energy, lightning or floating rocks unless the scene calls for that character’s own power. No added costume props. The ★★★ card is the glorious hero moment: the champion large and spectacular in frame at full power, the shot a player imagines when it lands.
 
@@ -55,7 +55,8 @@ Keywords: Bulwark *(Blocking doesn't turn it sideways.)*
 Text box, line by line:
 1. Bulwark *(Blocking doesn't turn it sideways.)*
 2. **Forgefire.**
-3. Whenever you cast a Tactic, Scorch 2 a rival champion.
+3. Your other Elemental champions have +2 Might and +1 Guard.
+4. Whenever you cast a Tactic, Scorch 2 a rival champion.
 Flavour: “The forge answers only me.”
 Crown 2: crown icon + 2 at the right end of the first text-box line (keyword line).
 Might | Guard: 9 | 10
@@ -68,4 +69,5 @@ Check when it comes back:
 - 120: no keyword; do not add a chip or reminder.
 - 121 ★★: up-arrow 1, not up-arrow 0.
 - 121: no keyword; do not add a chip or reminder.
+- 181 ★★★ has 4 text lines before flavour; retain all lines and crown 2 placement.
 - Mixed Scorch numbers: S2-120: Scorch 1; S2-121: Scorch 1; S2-181: Scorch 2.

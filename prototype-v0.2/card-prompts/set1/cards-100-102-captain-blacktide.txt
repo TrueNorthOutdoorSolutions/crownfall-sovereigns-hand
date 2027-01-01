@@ -22,7 +22,7 @@ Text box, line by line:
 3. **Attack: Scorch 1** each rival champion.
 Flavour: “Blacktide sails seas that exist only between realities. He charges tolls.”
 Crown 2: none
-Might | Guard: 4 | 3
+Might | Guard: 4 | 4
 Footer: 100/248 · E · Northern Summit Studios · Art: Jerian Latawiec
 Art brief: A dimensional pirate captain with a hand cannon.
 

@@ -19,7 +19,7 @@ export const SCHEME_ZONES = 3;
 export const WARD_CAP = 2;
 /** Channeler (owner-approved 2026-10-12): "Whenever you cast a Tactic" triggers only for your first two Tactics each turn. */
 export const CHANNEL_CAP = 2;
-/** Rules under trial (PROPOSED 2027-01). Balance scripts change these to compare versions. */
+/** Blocking and comeback rules (approved by Jerian 2027-01-01). Balance scripts change these to compare versions. */
 export type BreakthroughRule = 'always' | 'never' | 'star3' | 'overpower' | 'keyword';
 export const RULES: { breakthrough: BreakthroughRule; shardCommand: boolean; overpower: number } = { breakthrough: 'star3', shardCommand: true, overpower: 3 };
 /** Does this attacker break a shard after defeating its blocker? */
@@ -820,7 +820,7 @@ function applyDefenderEffects(s: GameState) {
   }
 }
 
-/** A Swift Tactic is offered in every attack, blocked or not, but never when it could do nothing (TRIAL 2027-01). */
+/** A Swift Tactic is offered in every attack, blocked or not, but never when it could do nothing (2027-01). */
 const SWIFT_ANYTIME = true;
 function swiftUseful(s: GameState, q: PlayerIndex, d: SpellCard): boolean {
   if (selfShardCost(d.effects) >= s.players[q].crown.length) return false;

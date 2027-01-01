@@ -47,7 +47,7 @@ Footer: 152/248 · M · Northern Summit Studios · Art: Jerian Latawiec
 Art brief: A corona and four wings of light.
 
 Card number: S1-153 (153)
-Ascend cost: up-arrow 3 (GOLD gem showing an arrow pointing up and the number 3)
+Ascend cost: up-arrow 2 (GOLD gem showing an arrow pointing up and the number 2)
 Name: Sol
 Title: The First Light
 Stars: ★★★

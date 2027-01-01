@@ -8,10 +8,10 @@
 
 import { SET1_LINES } from './set1';
 import { SET1_TOKENS, SET1_SPELLS, SET1_EDICTS } from './set1-extras';
-import { applyTrial2027 } from './trial2027';
+import { BALANCE_2027, applyBalance, applyStarterSovereigns } from './balance2027';
 import { SET2_LINES, SET2_SPELLS, SET2_RELICS, SET2_EDICTS } from './set2';
 
-export const RULES_VERSION = '0.3-trial-1';
+export const RULES_VERSION = '0.3-paper-1';
 
 export type Keyword = 'Charge' | 'Bulwark' | 'Ambush' | 'Flight' | 'Reach' | 'Ascendant' | 'Guardian';
 
@@ -598,6 +598,7 @@ for (const line of ALL_LINES) {
   for (const f of line.forms) {
     const id = f.star === 1 ? lineId : `${lineId}-${f.star}`;
     if (CARDS[id]) throw new Error(`Duplicate card id ${id}`);
+    applyBalance(id, f);
     CARDS[id] = {
       ...f, id, kind: family === 'token' ? 'token' : f.star === 1 ? 'champion' : 'ascension', name: line.name, title: line.title,
       canonId: line.canonId, lineId, family, set: line.set ?? 1, line, deck: deckOfLine[lineId], crown: f.star === 3 ? 2 : 1,
@@ -606,14 +607,17 @@ for (const line of ALL_LINES) {
 }
 for (const s of [...SPELLS, ...EXTRA_SPELLS]) {
   if (CARDS[s.id]) throw new Error(`Duplicate card id ${s.id}`);
+  applyBalance(s.id, s);
   CARDS[s.id] = { set: 1, ...s, deck: s.deck ?? deckOfLine[s.id] };
 }
 for (const r of [...RELICS, ...EDICTS]) {
   if (CARDS[r.id]) throw new Error(`Duplicate card id ${r.id}`);
+  applyBalance(r.id, r);
   CARDS[r.id] = { ...r, deck: r.deck ?? deckOfLine[r.id] };
 }
 
-applyTrial2027(CARDS, DECKS);
+for (const ch of BALANCE_2027) if (!CARDS[ch.id]) throw new Error(`Balance change for unknown card ${ch.id}`);
+applyStarterSovereigns(DECKS);
 
 export const isChampionCard = (c: Card): c is ChampionCard => c.kind === 'champion' || c.kind === 'ascension' || c.kind === 'token';
 export const isSpellCard = (c: Card): c is SpellCard => c.kind === 'tactic' || c.kind === 'scheme';

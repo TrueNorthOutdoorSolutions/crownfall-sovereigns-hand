@@ -64,8 +64,9 @@ Keywords: Ambush *(Attacking a sideways champion, it strikes first.)*
 Text box, line by line:
 1. Ambush *(Attacking a sideways champion, it strikes first.)*
 2. **Guardian Feast.**
-3. +3 Might while fighting a Monster, a Guardian or a ★★/★★★ champion.
-4. When Dreadmouth defeats a champion on your turn, draw a card.
+3. Your other Hollow champions have +1 Might.
+4. +3 Might while fighting a Monster, a Guardian or a ★★/★★★ champion.
+5. When Dreadmouth defeats a champion on your turn, draw a card.
 Flavour: “Even Guardians sink.”
 Crown 2: crown icon + 2 at the right end of the first text-box line (keyword line).
 Might | Guard: 11 | 9

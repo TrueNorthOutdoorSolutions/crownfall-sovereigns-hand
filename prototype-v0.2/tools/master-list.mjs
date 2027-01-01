@@ -6,6 +6,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ALL_LINES, CARDS, DECKS, SPELLS, EXTRA_SPELLS, RELICS, EDICTS, RULES_VERSION, PAPER_TESTED_DECK_IDS } from '../../src/v02/content/cards.ts';
 import { AUDIT_PROPOSED_2026_10_12 } from '../../src/v02/content/set2.ts';
+import { BALANCE_2027 } from '../../src/v02/content/balance2027.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const canon = JSON.parse(readFileSync(join(root, 'data', 'canon-snapshot.json'), 'utf8'));
@@ -196,8 +197,10 @@ function build(set) {
     const pinned = set === 2 ? printed2 : {};
     const fmt = (n) => `S${set}-${String(n).padStart(3, '0')}`;
     const taken = new Set();
+    // A drawn card whose rarity changed later keeps its number, so it sits outside its rarity block (Nyx ★, 167).
+    const reRanked = new Set(BALANCE_2027.filter((c) => c.rarity && pinned[c.id]).map((c) => c.id));
     for (const r of numbered) if (pinned[r.id]) {
-      if (pinned[r.id].rarity !== r.rarity) throw new Error(`printed card ${r.id} changed rarity (${pinned[r.id].rarity} -> ${r.rarity})`);
+      if (pinned[r.id].rarity !== r.rarity && !reRanked.has(r.id)) throw new Error(`printed card ${r.id} changed rarity (${pinned[r.id].rarity} -> ${r.rarity})`);
       r.no = fmt(pinned[r.id].no);
       taken.add(pinned[r.id].no);
     }
@@ -205,7 +208,7 @@ function build(set) {
     numbered.map((r, i) => ({ r, i })).filter(({ r }) => !pinned[r.id])
       .sort((a, b) => RANK[a.r.rarity] - RANK[b.r.rarity] || a.i - b.i)
       .forEach(({ r }, k) => { r.no = fmt(free[k]); });
-    const inOrder = [...numbered].sort((a, b) => a.no.localeCompare(b.no));
+    const inOrder = numbered.filter((r) => !reRanked.has(r.id)).sort((a, b) => a.no.localeCompare(b.no));
     for (let k = 1; k < inOrder.length; k++) {
       if (RANK[inOrder[k].rarity] < RANK[inOrder[k - 1].rarity]) {
         throw new Error(`rarity blocks out of order at ${inOrder[k].no} (${inOrder[k - 1].id} ${inOrder[k - 1].rarity} before ${inOrder[k].id} ${inOrder[k].rarity}): adjust rarities so printed numbers stay inside their block`);

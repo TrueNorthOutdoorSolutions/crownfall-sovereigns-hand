@@ -46,7 +46,7 @@ Footer: 155/248 · M · Northern Summit Studios · Art: Jerian Latawiec
 Art brief: A spectral legion stands behind him.
 
 Card number: S1-156 (156)
-Ascend cost: up-arrow 3 (GOLD gem showing an arrow pointing up and the number 3)
+Ascend cost: up-arrow 2 (GOLD gem showing an arrow pointing up and the number 2)
 Name: The Unwritten King
 Title: Lord of the Forgotten
 Stars: ★★★

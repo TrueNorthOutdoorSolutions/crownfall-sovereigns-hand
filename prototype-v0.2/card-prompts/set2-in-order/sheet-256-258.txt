@@ -10,7 +10,7 @@ Thin divider above centred italic flavour in curly quotes. Bottom-left orange sh
 
 CARD 1 (left)
 Card number: S2-256 (256)
-Ascend cost: up-arrow 2 (GOLD gem showing an arrow pointing up and the number 2)
+Ascend cost: up-arrow 1 (GOLD gem showing an arrow pointing up and the number 1)
 Name: Zyrak
 Title: Shard of the Broken Vault
 Stars: ★★★
@@ -25,13 +25,13 @@ Text box, line by line:
 4. **Ascend: Scorch 2** each rival champion.
 Flavour: “Shatter me. I come back sharper.”
 Crown 2: crown icon + 2 at the right end of the first text-box line (keyword line).
-Might | Guard: 8 | 9
+Might | Guard: 10 | 11
 Footer: 256/266 · M · Northern Summit Studios · Art: Jerian Latawiec
 Art brief: SET 2 ART: the same character, recognisable at a glance. Appearance (keep it): A walking cathedral of prisms refracting impossible colours. NEW pose and action, never the Set 1 pose or composition: its shattered crystals reassembling around a burst of light as it gathers power. Same pose idea at full ★★★ power: dramatic scale, the action filling the scene. Show the class through the action; no extra costume props. Darker underground lighting.
 
 CARD 2 (middle)
 Card number: S2-257 (257)
-Ascend cost: up-arrow 3 (GOLD gem showing an arrow pointing up and the number 3)
+Ascend cost: up-arrow 1 (GOLD gem showing an arrow pointing up and the number 1)
 Name: Aurex
 Title: Bane of the Guardians
 Stars: ★★★
@@ -47,13 +47,13 @@ Text box, line by line:
 5. **Ascend: Scorch 2** each rival champion, then defeat each rival Monster, Guardian and ★★/★★★ champion with Guard 6 or less.
 Flavour: “No Guardian outlives the last dragon.”
 Crown 2: crown icon + 2 at the right end of the first text-box line (keyword line).
-Might | Guard: 13 | 12
+Might | Guard: 15 | 14
 Footer: 257/266 · M · Northern Summit Studios · Art: Jerian Latawiec
 Art brief: SET 2 ART: the same character, recognisable at a glance. Appearance (keep it): A full celestial dragon. The sky turns red and flames surround the arena. NEW pose and action, never the Set 1 pose or composition: pinning a fallen Guardian beneath his claws in its lair, roaring. Same pose idea at full ★★★ power: dramatic scale, the action filling the scene. Show the class through the action; no extra costume props. Darker underground lighting.
 
 CARD 3 (right)
 Card number: S2-258 (258)
-Ascend cost: up-arrow 3 (GOLD gem showing an arrow pointing up and the number 3)
+Ascend cost: up-arrow 1 (GOLD gem showing an arrow pointing up and the number 1)
 Name: Noctara
 Title: Shadow Beneath the Crown
 Stars: ★★★
@@ -70,7 +70,7 @@ Text box, line by line:
 6. Break every face-down Scheme your rival has.
 Flavour: “I see every shadow you hide in.”
 Crown 2: crown icon + 2 at the right end of the first text-box line (keyword line).
-Might | Guard: 12 | 13
+Might | Guard: 14 | 15
 Footer: 258/266 · M · Northern Summit Studios · Art: Jerian Latawiec
 Art brief: SET 2 ART: the same character, recognisable at a glance. Appearance (keep it): She is a doorway to nothing. The battlefield becomes the void. NEW pose and action, never the Set 1 pose or composition: an eclipse opening above her as she sees every hidden plot as glowing threads in the dark. Same pose idea at full ★★★ power: dramatic scale, the action filling the scene. Show the class through the action; no extra costume props. Darker underground lighting.
 
