@@ -15,9 +15,6 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const printed2 = JSON.parse(readFileSync(join(root, 'data', 'set2-printed.json'), 'utf8')).cards;
 const canon = JSON.parse(readFileSync(join(root, 'data', 'canon-snapshot.json'), 'utf8'));
 const extras = JSON.parse(readFileSync(join(root, 'data', 'canon-extras.json'), 'utf8'));
-/** Cards changed after their picture was drawn (Jerian, 2027-01-01). Their pictures still need the new values. */
-const changed = new Set(BALANCE_2027.map((c) => c.id));
-const pictureBehind = [];
 const fails = [];
 const passes = [];
 const check = (ok, msg) => (ok ? passes : fails).push(msg);
@@ -232,7 +229,6 @@ for (const [id, p] of Object.entries(printed2)) {
   const c = CARDS[id], row = s2rows.find((r) => r.id === id);
   const cost = c.kind === 'ascension' ? `↑${c.cost}` : String(c.cost);
   check(!!c && row?.no === p.no, `frozen: printed ${id} keeps number ${String(p.no).padStart(3, '0')}`);
-  if (changed.has(id)) { pictureBehind.push(`${String(p.no).padStart(3, '0')} ${p.name ?? id}`); continue; }
   check(c?.rarity === p.rarity, `frozen: printed ${id} keeps rarity ${p.rarity}`);
   const s = (v) => (v === undefined || v === null ? '' : String(v));
   check(c?.text === p.text && cost === p.cost && s(c.might) === p.might.replace(/^\+/, '') && s(c.guard) === p.guard.replace(/^\+/, '') && [...(c.keywords ?? []), ...(c.shardfall && !(c.keywords ?? []).includes('Shardfall') ? ['Shardfall'] : [])].join(', ') === p.keywords && (c.text && c.ability ? c.ability : '') === p.ability,
@@ -255,7 +251,6 @@ check(JSON.stringify(A) === JSON.stringify(B), `engine: ${A.length} seeded AI ga
 check(A.every((s) => s.players.every((p, i) => cardsInZones(p, i, s.players) === 30 + DECKS[p.deckId].ascension.length)), 'engine: every card is conserved in every game');
 check(A.every((s) => s.phase === 'over' && s.winner !== null), 'engine: every game finishes with a winner');
 
-if (pictureBehind.length) console.log(`Set 2 pictures that still show old values (${pictureBehind.length}): ${pictureBehind.join(', ')}`);
 console.log(`${passes.length} checks passed, ${fails.length} failed`);
 for (const f of fails.slice(0, 60)) console.log('FAIL', f);
 process.exit(fails.length ? 1 : 0);

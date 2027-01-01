@@ -11,6 +11,7 @@ export function FoilCard({ printing, finish = 'normal', width = 220, faceDown, o
   printing: string; finish?: Finish; width?: number; faceDown?: boolean; onClick?: () => void; tilt?: boolean; className?: string;
 }) {
   const p = PRINTING_BY_ID[printing];
+  const note = changedNote(CARDS[p.cardId], p.kind === 'base');
   const ref = useRef<HTMLDivElement>(null);
   const move = (e: React.PointerEvent) => {
     if (!tilt || !ref.current) return;
@@ -29,7 +30,7 @@ export function FoilCard({ printing, finish = 'normal', width = 220, faceDown, o
       role={onClick ? 'button' : 'img'} tabIndex={onClick ? 0 : undefined} aria-label={label}
       onKeyDown={(e) => { if (onClick && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onClick(); } }}>
       <img src={faceDown ? cardBackUrl : imgUrl(p)} alt="" draggable={false} />
-      {!faceDown && changedNote(CARDS[p.cardId]) && <span className="changed-note"><b>Now</b> {changedNote(CARDS[p.cardId])}</span>}
+      {!faceDown && note && <span className="changed-note"><b>Now</b> {note}</span>}
       {!faceDown && finish !== 'normal' && <div className="foil-layer" aria-hidden="true" />}
       {!faceDown && finish !== 'normal' && <div className="foil-glare" aria-hidden="true" />}
       {!faceDown && finish === 'rainbow' && <div className="foil-rim" aria-hidden="true" />}
