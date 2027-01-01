@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ALL_LINES, CARDS, DECKS, STARTER_DECK_IDS } from '../../src/v02/content/cards';
 import { SOVEREIGNS } from '../../src/v02/content/sovereigns';
-import { BALANCE_2027, STARTER_SOVEREIGNS, changedNote } from '../../src/v02/content/balance2027';
-import { SET1_PRINTINGS } from '../../src/v02/content/printings';
+import { BALANCE_2027, STARTER_SOVEREIGNS } from '../../src/v02/content/balance2027';
 import { RULES, apply, breaksThrough, legalActions, might, newGame, relicCost, responseOptions, schemeCost } from '../../src/v02/rules/engine';
 import { chooseAction, playOut } from '../../src/v02/ai/bot';
 import { checkDeck } from '../../src/v02/economy/decks';
@@ -148,15 +147,5 @@ describe('Balance changes 2027-01', () => {
       expect(s.phase).toBe('over'); expect([count(s, 0), count(s, 1)]).toEqual(start);
     }
     delete DECKS['t-sov']; expect(playOut).toBeTypeOf('function');
-  });
-});
-
-describe('the "Now" strip over card pictures', () => {
-  it('never shows over an ordinary picture, and always over a special version that still shows old numbers', () => {
-    const ids = new Set(BALANCE_2027.map((c) => c.id));
-    const changed = SET1_PRINTINGS.filter((p) => ids.has(p.cardId));
-    expect(changed.length).toBeGreaterThan(40);
-    for (const p of changed) expect(Boolean(changedNote(CARDS[p.cardId], p.kind === 'base')), p.id).toBe(p.kind !== 'base');
-    for (const id of ids) expect(changedNote(CARDS[id], true)).toBeNull();
   });
 });

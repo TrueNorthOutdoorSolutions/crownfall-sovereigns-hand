@@ -636,5 +636,3 @@ a { color: var(--gold) }
   .sovereign-badge span { width: 480px; padding: 16px 20px; font-size: 27px }
 }
 .cardface.cardimg, .foilcard { position: relative }
-.changed-note { position: absolute; left: 4%; right: 4%; top: 46%; padding: 3px 5px; border-radius: 4px; background: #7a1f6b; color: #fff; font: 600 11px/1.2 var(--body, sans-serif); text-align: center; z-index: 3; pointer-events: none }
-.cardface.lg .changed-note { font-size: 15px }

@@ -1,4 +1,3 @@
-import { changedNote } from '../content/balance2027';
 import React from 'react';
 import { CARDS, DECKS, ORIGIN_COLORS, isChampionCard, isEdictCard, isRelicCard } from '../content/cards';
 import type { Card, ChampionCard } from '../content/cards';
@@ -54,11 +53,9 @@ export function CardFace({ id, size = 'md', live, img }: { id: string; size?: 's
     // Approved printed card art. Live Might/Guard changes in a match show as badges over the printed stats.
     const champ = isChampionCard(c) ? c : null;
     const m = champ && live ? live.might : undefined, g = champ && live ? live.guard : undefined;
-    const note = changedNote(c, src === cardImage(id));
     return (
       <div className={`cardface cardimg ${size}`} style={deckStyle(c)}>
         <img src={src} alt={cardText(c)} draggable={false} />
-        {note && <span className="changed-note"><b>Now</b> {note}</span>}
         {champ && m !== undefined && m !== champ.might && <span className={`ci-live m ${m > champ.might ? 'up' : 'down'}`}>⚔ {m}</span>}
         {champ && g !== undefined && g !== champ.guard && <span className={`ci-live g ${g > champ.guard ? 'up' : 'down'}`}>⛨ {g}</span>}
       </div>
