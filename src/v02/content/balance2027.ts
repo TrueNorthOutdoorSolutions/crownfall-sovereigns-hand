@@ -1,7 +1,6 @@
 // Balance changes of 2027-01 (approved by Jerian 2027-01-01 after testing). Every number and text change is in this one
 // list, so undoing one is a single line. They are written into the source cards before anything reads them, so the game,
-// the master lists and the art prompts all agree. The card pictures were corrected on 2027-01-01, except the special
-// versions (Alternate Art, Masterwork, Omega), which still show the old values (see changedNote).
+// the master lists and the art prompts all agree. Every finished card picture was corrected to match on 2027-01-01.
 import type { Card, DeckDef, Effect, Statics } from './cards';
 
 interface Change {
@@ -148,17 +147,6 @@ export const BALANCE_2027: Change[] = [
 
 /** Sovereign card of each starter deck. */
 export const STARTER_SOVEREIGNS: Record<string, string> = { banner: 'babygriffin', ember: 'minidragon', iron: 'crownslime', veil: 'shadowcat', vault: 'clockknight', brood: 'shadowcat' };
-
-/** What a changed card says now, for the strip over a picture that still shows the old numbers: only the special versions
- *  do, so an ordinary picture (`ordinary`) gets none. */
-export function changedNote(c: Card, ordinary: boolean): string | null {
-  if (ordinary) return null;
-  const ch = BALANCE_2027.find((x) => x.id === c.id);
-  if (!ch) return null;
-  const now = c as unknown as { cost: number; might?: number; guard?: number; text: string; keywords?: string[] };
-  return [ch.cost !== undefined ? `Cost ${now.cost}` : '', ch.might !== undefined || ch.guard !== undefined ? `${now.might ?? 0}/${now.guard ?? 0}` : '',
-    ch.swift ? 'Swift' : '', ch.keywords ? now.keywords!.join(', ') : '', ch.text ? now.text : ''].filter(Boolean).join(' · ');
-}
 
 /** Balance scripts set SH_BASELINE to compare with the cards as they were before these changes. */
 const off = () => !!(globalThis as { SH_BASELINE?: boolean }).SH_BASELINE;
