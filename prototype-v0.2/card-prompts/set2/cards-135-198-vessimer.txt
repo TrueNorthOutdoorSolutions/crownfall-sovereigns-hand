@@ -56,9 +56,10 @@ Trait icons: Hexbound: purple star outline; Artificer: bronze anvil
 Keywords: none (text box starts with the ability name)
 Text box, line by line:
 1. **Transmute.**
-2. Your Relics cost 2 less.
-3. **Ascend:** Return a Relic from your Fallen pile to your hand.
-4. Draw a card.
+2. Your other Hexbound champions have +2 Might and +1 Guard.
+3. Your Relics cost 2 less.
+4. **Ascend:** Return a Relic from your Fallen pile to your hand.
+5. Draw a card.
 Flavour: “Everything transmutes.”
 Crown 2: crown icon + 2 at the right end of the first text-box line (ability line).
 Might | Guard: 9 | 10
@@ -72,4 +73,4 @@ Check when it comes back:
 - 136 ★★: up-arrow 1, not up-arrow 0.
 - 136: no keyword; do not add a chip or reminder.
 - 198: no keyword; do not add a chip or reminder.
-- 198 ★★★ has 4 text lines before flavour; retain all lines and crown 2 placement.
+- 198 ★★★ has 5 text lines before flavour; retain all lines and crown 2 placement.

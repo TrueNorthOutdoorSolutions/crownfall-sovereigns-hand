@@ -52,7 +52,7 @@ Art brief: SET 2 ART: the same character, recognisable at a glance. Appearance (
 
 CARD 3 (right)
 Card number: S2-195 (195)
-Cost: 4 (GREEN gem)
+Cost: 3 (GREEN gem)
 Name: Veilwalker
 Title: The Rift Below
 Stars: ★
@@ -67,7 +67,7 @@ Text box, line by line:
 4. **Attack:** Your rival discards a card at random.
 Flavour: “* the air tears open *”
 Crown 2: none
-Might | Guard: 5 | 3
+Might | Guard: 5 | 4
 Footer: 195/266 · E · Northern Summit Studios · Art: Jerian Latawiec
 Art brief: SET 2 ART: the same character, recognisable at a glance. Appearance (keep it): A living dimensional anomaly in a tattered shape. NEW pose and action, never the Set 1 pose or composition: half-stepping out of a rift behind a Guardian, reaching for the relic on its back. Same pose idea at ★ scale. Show the class through the action; no extra costume props. Darker underground lighting.
 

@@ -54,8 +54,9 @@ Trait icons: Elemental: orange flame; Restorer: rose-pink lotus
 Keywords: none (text box starts with the ability name)
 Text box, line by line:
 1. **Sunken Tide.**
-2. **Ascend:** Mend 1.
-3. **Block: Shield** another champion you control.
+2. Your other Elemental champions have +1 Might and +1 Guard.
+3. **Ascend:** Mend 1.
+4. **Block: Shield** another champion you control.
 Flavour: “Rest. The water has you.”
 Crown 2: crown icon + 2 at the right end of the first text-box line (ability line).
 Might | Guard: 7 | 10
@@ -69,3 +70,4 @@ Check when it comes back:
 - 024 ★★: up-arrow 1, not up-arrow 0.
 - 024: no keyword; do not add a chip or reminder.
 - 169: no keyword; do not add a chip or reminder.
+- 169 ★★★ has 4 text lines before flavour; retain all lines and crown 2 placement.

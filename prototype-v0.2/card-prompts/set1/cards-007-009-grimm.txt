@@ -21,7 +21,7 @@ Text box, line by line:
 2. **Block: Shield** Grimm.
 Flavour: “His war ended three centuries ago. Nobody told Grimm.”
 Crown 2: none
-Might | Guard: 1 | 3
+Might | Guard: 1 | 2
 Footer: 007/248 · C · Northern Summit Studios · Art: Jerian Latawiec
 Art brief: A skeletal footsoldier in dented plate, ghost-light in his ribs.
 

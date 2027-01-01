@@ -59,7 +59,7 @@ Text box, line by line:
 4. **Attack:** Defeat a rival champion with Guard 4 or less.
 Flavour: “One shot. One spark. One less problem.”
 Crown 2: crown icon + 2 at the right end of the first text-box line (keyword line).
-Might | Guard: 7 | 6
+Might | Guard: 8 | 7
 Footer: 253/266 · M · Northern Summit Studios · Art: Jerian Latawiec
 Art brief: SET 2 ART. Keep this look, recognisable at a glance: Floating arc batteries orbit her and every shot leaves a lightning trail. SCENE: heroic low-angle hero shot: Kira large in frame on the lip of a high ledge, coat whipping in the wind, arm raised with her pistol, the ring of arc batteries blazing around her, a lightning-trail shot tearing across the cavern behind her and lighting the whole place up at once; glorious and unstoppable. Style: cinematic painted illustration, like a still from an animated film. Off-centre composition with strong diagonals; never centred facing the camera and never the Set 1 composition. Cool slate-blue and teal shadows with one warm amber light source; natural colours, real dust and grit. No generic glowing energy, lightning or floating rocks unless the scene calls for that character’s own power. No added costume props. The ★★★ card is the glorious hero moment: the champion large and spectacular in frame at full power, the shot a player imagines when it lands.
 

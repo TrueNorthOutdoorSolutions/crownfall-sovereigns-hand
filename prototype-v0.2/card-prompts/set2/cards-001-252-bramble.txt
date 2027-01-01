@@ -39,7 +39,7 @@ Text box, line by line:
 2. **Attack:** Break a rival champion’s Relic.
 Flavour: “Stone cracks. I don’t.”
 Crown 2: none
-Might | Guard: 4 | 5
+Might | Guard: 4 | 4
 Footer: 002/266 · C · Northern Summit Studios · Art: Jerian Latawiec
 Art brief: SET 2 ART. Keep this look, recognisable at a glance: Larger, plated in armoured bark with glowing green runes; flowers bloom along the shoulders and roots trail when he walks. SCENE: three-quarter rear view: Bramble shoulder-charges through a crumbling stone wall into a hidden treasure vault beyond, bricks bursting outward toward the viewer; the vault glows warm amber inside while the tunnel behind him is cool blue. Style: cinematic painted illustration, like a still from an animated film. Off-centre composition with strong diagonals; never centred facing the camera and never the Set 1 composition. Cool slate-blue and teal shadows with one warm amber light source; natural colours, real dust and grit. No generic glowing energy, lightning or floating rocks unless the scene calls for that character’s own power. No added costume props. The ★★★ card is the glorious hero moment: the champion large and spectacular in frame at full power, the shot a player imagines when it lands.
 
@@ -59,7 +59,7 @@ Text box, line by line:
 4. **Block: Scorch 2** the attacker.
 Flavour: “Every wall has a root in it somewhere.”
 Crown 2: crown icon + 2 at the right end of the first text-box line (ability line).
-Might | Guard: 7 | 9
+Might | Guard: 8 | 10
 Footer: 252/266 · M · Northern Summit Studios · Art: Jerian Latawiec
 Art brief: SET 2 ART. Keep this look, recognisable at a glance: A miniature ancient world-tree warrior. Leaves orbit him, his eyes burn emerald, and Rootslam erupts as enormous spectral roots. SCENE: extreme low angle from far below: towering Bramble wraps thick roots around a massive carved stone pillar in a vast underground hall and tears it apart; the ceiling cracks open and a shaft of daylight pours down through the dust; tiny soldiers scatter at his feet for scale. Style: cinematic painted illustration, like a still from an animated film. Off-centre composition with strong diagonals; never centred facing the camera and never the Set 1 composition. Cool slate-blue and teal shadows with one warm amber light source; natural colours, real dust and grit. No generic glowing energy, lightning or floating rocks unless the scene calls for that character’s own power. No added costume props. The ★★★ card is the glorious hero moment: the champion large and spectacular in frame at full power, the shot a player imagines when it lands.
 

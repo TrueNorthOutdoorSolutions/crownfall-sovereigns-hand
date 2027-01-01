@@ -22,7 +22,7 @@ Text box, line by line:
 3. Ambush *(Attacking a sideways champion, it strikes first.)*
 Flavour: “Veyra hunts things that escape between worlds. The Crown is the biggest one yet.”
 Crown 2: none
-Might | Guard: 8 | 5
+Might | Guard: 8 | 7
 Footer: 157/248 · M · Northern Summit Studios · Art: Jerian Latawiec
 Art brief: A huntress with portal-rings on her wrists.
 
@@ -48,7 +48,7 @@ Footer: 158/248 · M · Northern Summit Studios · Art: Jerian Latawiec
 Art brief: Her cloak is a window into other worlds.
 
 Card number: S1-159 (159)
-Ascend cost: up-arrow 3 (GOLD gem showing an arrow pointing up and the number 3)
+Ascend cost: up-arrow 1 (GOLD gem showing an arrow pointing up and the number 1)
 Name: Veyra Sol
 Title: Reality Hunter
 Stars: ★★★
@@ -65,7 +65,7 @@ Text box, line by line:
 6. Once per turn, when Veyra Sol defeats a champion on your turn, ready Veyra Sol.
 Flavour: “Between worlds!”
 Crown 2: crown icon + 2 at the right end of the first text-box line (keyword line).
-Might | Guard: 15 | 11
+Might | Guard: 16 | 13
 Footer: 159/248 · M · Northern Summit Studios · Art: Jerian Latawiec
 Art brief: She exists in every reality at once, and all of them are hunting.
 

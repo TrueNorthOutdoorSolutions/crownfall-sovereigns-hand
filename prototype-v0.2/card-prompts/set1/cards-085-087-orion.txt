@@ -22,7 +22,7 @@ Text box, line by line:
 3. **Attack: Scorch 2** the defender.
 Flavour: “Orion names every star he fires. He is running out of names.”
 Crown 2: none
-Might | Guard: 4 | 2
+Might | Guard: 4 | 3
 Footer: 085/248 · E · Northern Summit Studios · Art: Jerian Latawiec
 Art brief: A star-powered sniper with a crescent longbow.
 

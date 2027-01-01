@@ -22,7 +22,7 @@ Text box, line by line:
 3. **Attack: Scorch 1** each rival champion.
 Flavour: “Astryon has cut down seven stars. He intends the Crown to be the eighth.”
 Crown 2: none
-Might | Guard: 6 | 4
+Might | Guard: 6 | 6
 Footer: 112/248 · P · Northern Summit Studios · Art: Jerian Latawiec
 Art brief: A silver celestial swordsman.
 
@@ -47,7 +47,7 @@ Footer: 113/248 · P · Northern Summit Studios · Art: Jerian Latawiec
 Art brief: Gold-and-white armour; two celestial blades float at his back and constellations trail his strikes.
 
 Card number: S1-114 (114)
-Ascend cost: up-arrow 2 (GOLD gem showing an arrow pointing up and the number 2)
+Ascend cost: up-arrow 1 (GOLD gem showing an arrow pointing up and the number 1)
 Name: Astryon
 Title: The Seven-Star Blade
 Stars: ★★★
@@ -62,7 +62,7 @@ Text box, line by line:
 4. Once per turn, when Astryon defeats a champion on your turn, ready Astryon.
 Flavour: “Seven stars — fall!”
 Crown 2: crown icon + 2 at the right end of the first text-box line (keyword line).
-Might | Guard: 13 | 10
+Might | Guard: 14 | 12
 Footer: 114/248 · P · Northern Summit Studios · Art: Jerian Latawiec
 Art brief: Cosmic armour, six spectral swords orbiting him and a starfield aura. His ultimate turns the arena to space.
 

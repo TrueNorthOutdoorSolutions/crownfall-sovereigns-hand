@@ -20,7 +20,7 @@ Text box, line by line:
 1. Charge *(Can attack the turn it arrives.)*
 Flavour: “Kira rebuilt her first pistol from a lightning rod. She intends to rebuild the Crown the same way.”
 Crown 2: none
-Might | Guard: 2 | 1
+Might | Guard: 1 | 1
 Footer: 004/248 · C · Northern Summit Studios · Art: Jerian Latawiec
 Art brief: A young arc-tech gunner with one compact energy pistol.
 

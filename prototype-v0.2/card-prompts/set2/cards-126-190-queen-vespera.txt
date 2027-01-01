@@ -56,8 +56,9 @@ Trait icons: Umbral: lilac crescent moon; Binder: teal chain link
 Keywords: none (text box starts with the ability name)
 Text box, line by line:
 1. **Underhall Court.**
-2. Your tokens have +2 Might and +1 Guard.
-3. **Ascend:** Summon two Court Shades.
+2. Your other Umbral champions have +1 Might.
+3. Your tokens have +2 Might and +1 Guard.
+4. **Ascend:** Summon two Court Shades.
 Flavour: “The shadows bow. So will you.”
 Crown 2: crown icon + 2 at the right end of the first text-box line (ability line).
 Might | Guard: 9 | 10
@@ -71,3 +72,4 @@ Check when it comes back:
 - 127 ★★: up-arrow 1, not up-arrow 0.
 - 127: no keyword; do not add a chip or reminder.
 - 190: no keyword; do not add a chip or reminder.
+- 190 ★★★ has 4 text lines before flavour; retain all lines and crown 2 placement.

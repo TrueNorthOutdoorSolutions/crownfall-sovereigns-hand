@@ -10,7 +10,7 @@ Thin divider above centred italic flavour in curly quotes. Bottom-left orange sh
 
 CARD 1 (left)
 Card number: S2-235 (235)
-Ascend cost: up-arrow 2 (GOLD gem showing an arrow pointing up and the number 2)
+Ascend cost: up-arrow 1 (GOLD gem showing an arrow pointing up and the number 1)
 Name: Veilwalker
 Title: The Rift Below
 Stars: ★★★
@@ -27,7 +27,7 @@ Text box, line by line:
 6. If you can’t, Scorch 2 a rival champion.
 Flavour: “I was never here. Neither was your relic.”
 Crown 2: crown icon + 2 at the right end of the first text-box line (keyword line).
-Might | Guard: 12 | 8
+Might | Guard: 13 | 9
 Footer: 235/266 · P · Northern Summit Studios · Art: Jerian Latawiec
 Art brief: SET 2 ART: the same character, recognisable at a glance. Appearance (keep it): A hole in the world holding a blade. NEW pose and action, never the Set 1 pose or composition: half-stepping out of a rift behind a Guardian, reaching for the relic on its back. Same pose idea at full ★★★ power: dramatic scale, the action filling the scene. Show the class through the action; no extra costume props. Darker underground lighting.
 
@@ -48,7 +48,7 @@ Text box, line by line:
 4. Summon two Wild Saplings.
 Flavour: “What breaks, I mend.”
 Crown 2: crown icon + 2 at the right end of the first text-box line (keyword line).
-Might | Guard: 9 | 13
+Might | Guard: 10 | 14
 Footer: 236/266 · P · Northern Summit Studios · Art: Jerian Latawiec
 Art brief: SET 2 ART: the same character, recognisable at a glance. Appearance (keep it): A walking forest; the ground turns green where she stands. NEW pose and action, never the Set 1 pose or composition: her roots knitting cracked stone pillars back together, the hall mending around her. Same pose idea at full ★★★ power: dramatic scale, the action filling the scene. Show the class through the action; no extra costume props. Darker underground lighting.
 
@@ -66,11 +66,12 @@ Text box, line by line:
 1. Ascendant *(One per deck.)*
 2. Flight *(Only Flight or Reach can block it.)*
 3. **SECOND DAWN.**
-4. **Ascend:** Mend 1.
-5. Shield each champion you control.
+4. Your other Dawnforged champions have +1 Might and +1 Guard.
+5. **Ascend:** Mend 1.
+6. Shield each champion you control.
 Flavour: “The light endures.”
 Crown 2: none
-Might | Guard: 8 | 10
+Might | Guard: 9 | 11
 Footer: 237/266 · P · Northern Summit Studios · Art: Jerian Latawiec
 Art brief: SET 2 ART: the same character, recognisable at a glance. Appearance (keep it): A corona and four wings of light. NEW pose and action, never the Set 1 pose or composition: rising like a new sun inside the deepest cavern, her light mending cracked stone and wounded allies. Same pose idea, bigger and more powerful at ★★. Show the class through the action; no extra costume props. Darker underground lighting.
 

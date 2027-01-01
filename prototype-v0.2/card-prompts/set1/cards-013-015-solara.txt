@@ -39,7 +39,7 @@ Text box, line by line:
 2. **Ascend: Shield** each champion you control.
 Flavour: “The light answers me now.”
 Crown 2: none
-Might | Guard: 3 | 5
+Might | Guard: 3 | 4
 Footer: 014/248 · C · Northern Summit Studios · Art: Jerian Latawiec
 Art brief: Gilded vestments and a sun-disc staff that hums with light.
 

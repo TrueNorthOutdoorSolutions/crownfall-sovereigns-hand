@@ -1,7 +1,7 @@
 # Sovereign's Hand — Set 1: The Shattered Crown
 
 **256 card faces** (248 collectible + 8 tokens): 165 champions, 8 tokens, 77 tactics and schemes, 6 edicts.
-Rules version 0.2-paper-1. Generated from the game's card data and Crownfall commit `dc59846`; do not edit by hand. The spreadsheet is `master-card-list-set1.csv` (it has a Variants column for alt and full arts).
+Rules version 0.3-paper-1. Generated from the game's card data and Crownfall commit `dc59846`; do not edit by hand. The spreadsheet is `master-card-list-set1.csv` (it has a Variants column for alt and full arts).
 
 **How to read it**
 
@@ -25,7 +25,7 @@ Rules version 0.2-paper-1. Generated from the game's card data and Crownfall com
 
 | No. | Form | Cost | Might / Guard | Rules text | Flavour | Art brief | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| S1-004 | ★ | 1 | 2 / 1 | **Charge** | "Kira rebuilt her first pistol from a lightning rod. She intends to rebuild the Crown the same way." | A young arc-tech gunner with one compact energy pistol. | Draft |
+| S1-004 | ★ | 1 | 1 / 1 | **Charge** | "Kira rebuilt her first pistol from a lightning rod. She intends to rebuild the Crown the same way." | A young arc-tech gunner with one compact energy pistol. | Draft |
 | S1-005 | ★★ | ↑0 | 5 / 3 | **Charge** · *Overcharged Round* · Attack: Scorch 1 each rival champion. | "Double the volts!" | Dual energised pistols; her coat carries a glowing arc coil. | Draft |
 | S1-006 | ★★★ | ↑1 | 9 / 6 | **Charge** · *Overcharged Round* · Attack: Scorch 2 each rival champion. · ♛2 | "Nobody out-sparks me." | Floating arc batteries orbit her and every shot leaves a lightning trail. | Draft |
 
@@ -34,7 +34,7 @@ Rules version 0.2-paper-1. Generated from the game's card data and Crownfall com
 
 | No. | Form | Cost | Might / Guard | Rules text | Flavour | Art brief | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| S1-007 | ★ | 1 | 1 / 3 | *Refuse Death* · Block: Shield Grimm. | "His war ended three centuries ago. Nobody told Grimm." | A skeletal footsoldier in dented plate, ghost-light in his ribs. | Starter deck: Iron Requiem |
+| S1-007 | ★ | 1 | 1 / 2 | *Refuse Death* · Block: Shield Grimm. | "His war ended three centuries ago. Nobody told Grimm." | A skeletal footsoldier in dented plate, ghost-light in his ribs. | Starter deck: Iron Requiem |
 | S1-008 | ★★ | ↑0 | 4 / 6 | *Refuse Death* · Block: Shield Grimm. Ascend: Return a ★ champion from your Fallen pile to your hand. | "Still haven't died properly." | Plate reforged with spectral seams; a tattered banner grows from his back. | Starter deck: Iron Requiem |
 | S1-009 | ★★★ | ↑1 | 7 / 10 | **Bulwark** · *Refuse Death* · Block: Shield Grimm. Ascend: Return a ★ champion from your Fallen pile to your hand. · ♛2 | "Another war ended." | A deathless champion wreathed in green soulfire, his sword a shard of a fallen gate. | Starter deck: Iron Requiem |
 
@@ -53,7 +53,7 @@ Rules version 0.2-paper-1. Generated from the game's card data and Crownfall com
 | No. | Form | Cost | Might / Guard | Rules text | Flavour | Art brief | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | S1-013 | ★ | 1 | 1 / 2 | *Sun Mend* · Arrival: Shield another champion you control. | "Her order believes the Crown is the first sunrise, stolen. She has come to return it." | A novice sun priestess with a simple brass staff. | Starter deck: Banner of the Realm |
-| S1-014 | ★★ | ↑0 | 3 / 5 | *Sun Mend* · Ascend: Shield each champion you control. | "The light answers me now." | Gilded vestments and a sun-disc staff that hums with light. | Draft |
+| S1-014 | ★★ | ↑0 | 3 / 4 | *Sun Mend* · Ascend: Shield each champion you control. | "The light answers me now." | Gilded vestments and a sun-disc staff that hums with light. | Draft |
 | S1-015 | ★★★ | ↑1 | 6 / 9 | *Sun Mend* · Ascend: Shield each champion you control. Your other champions have +1 Guard. · ♛2 | "Rest. The sun rises." | Radiant robes, a floating halo of three suns and wings of morning light. | Draft |
 
 ### Fen, Blood of the Pack
@@ -97,8 +97,8 @@ Rules version 0.2-paper-1. Generated from the game's card data and Crownfall com
 
 | No. | Form | Cost | Might / Guard | Rules text | Flavour | Art brief | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| S1-028 | ★ | 1 | 2 / 2 | **Reach** | "Rowan has never missed at a hundred paces. At a thousand, he says, the wind argues." | A kingdom archer with a yew longbow. | Starter deck: Banner of the Realm |
-| S1-029 | ★★ | ↑0 | 5 / 4 | **Reach** · *Kingsbolt* · Attack: Scorch 2 the defender. | "A thousand paces, now." | Royal green tabard and a silver-limbed bow. | Draft |
+| S1-028 | ★ | 1 | 1 / 2 | **Reach** | "Rowan has never missed at a hundred paces. At a thousand, he says, the wind argues." | A kingdom archer with a yew longbow. | Starter deck: Banner of the Realm |
+| S1-029 | ★★ | ↑0 | 4 / 4 | **Reach** · *Kingsbolt* · Attack: Scorch 2 the defender. | "A thousand paces, now." | Royal green tabard and a silver-limbed bow. | Draft |
 | S1-030 | ★★★ | ↑1 | 9 / 7 | **Reach** · *Kingsbolt* · Ascend: Scorch 2 a rival champion. Attack: Scorch 2 the defender. · ♛2 | "Clean shots." | A legendary marksman: arrows of light, a lion cloak and a falcon familiar. | Draft |
 
 ### Hexie, Apprentice of Mischief
@@ -115,8 +115,8 @@ Rules version 0.2-paper-1. Generated from the game's card data and Crownfall com
 
 | No. | Form | Cost | Might / Guard | Rules text | Flavour | Art brief | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| S1-034 | ★ | 1 | 1 / 3 | *Emergency Plating* · Arrival: Shield Bolt. | "Bolt was built to guard a door. The door is gone. Bolt has decided you are the door now." | A compact combat automaton with one amber eye. | Draft |
-| S1-035 | ★★ | ↑0 | 4 / 7 | **Bulwark** · *Emergency Plating* · Ascend: Shield Bolt. | "Upgrade accepted." | Reinforced plating, piston fists and a spinning gear core. | Draft |
+| S1-034 | ★ | 1 | 1 / 1 | *Emergency Plating* · Arrival: Shield Bolt. | "Bolt was built to guard a door. The door is gone. Bolt has decided you are the door now." | A compact combat automaton with one amber eye. | Draft |
+| S1-035 | ★★ | ↑0 | 4 / 6 | **Bulwark** · *Emergency Plating* · Ascend: Shield Bolt. | "Upgrade accepted." | Reinforced plating, piston fists and a spinning gear core. | Draft |
 | S1-036 | ★★★ | ↑1 | 7 / 11 | **Bulwark** · *Emergency Plating* · Ascend: Shield Bolt. Your other champions have +1 Guard. · ♛2 | "Door secured." | A gleaming brass guardian with a reactor heart and folding shield vanes. | Draft |
 
 ### Kael, Seeker of the Crown
@@ -241,7 +241,7 @@ Rules version 0.2-paper-1. Generated from the game's card data and Crownfall com
 
 | No. | Form | Cost | Might / Guard | Rules text | Flavour | Art brief | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| S1-076 | ★ | 3 | 4 / 3 | **Flight** | "Valkara judges. The verdict is usually "from above"." | A winged celestial warrior with a spear-sword. | Draft |
+| S1-076 | ★ | 3 | 4 / 4 | **Flight** | "Valkara judges. The verdict is usually "from above"." | A winged celestial warrior with a spear-sword. | Draft |
 | S1-077 | ★★ | ↑1 | 7 / 6 | **Flight** · *Judgment Dive* · Ascend: Scorch 2 a rival champion. | "My wings are sharper." | Wings of starlight and a gilded war-helm. | Draft |
 | S1-078 | ★★★ | ↑2 | 11 / 9 | **Flight** · *Judgment Dive* · Ascend: Scorch 2 each rival champion. · ♛2 | "The verdict stands." | Six wings, a halo of blades and a dive that splits the sky. | Draft |
 
@@ -268,7 +268,7 @@ Rules version 0.2-paper-1. Generated from the game's card data and Crownfall com
 
 | No. | Form | Cost | Might / Guard | Rules text | Flavour | Art brief | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| S1-085 | ★ | 3 | 4 / 2 | **Reach** · *Constellation Shot* · Attack: Scorch 2 the defender. | "Orion names every star he fires. He is running out of names." | A star-powered sniper with a crescent longbow. | Draft |
+| S1-085 | ★ | 3 | 4 / 3 | **Reach** · *Constellation Shot* · Attack: Scorch 2 the defender. | "Orion names every star he fires. He is running out of names." | A star-powered sniper with a crescent longbow. | Draft |
 | S1-086 | ★★ | ↑1 | 7 / 5 | **Reach** · *Constellation Shot* · Ascend: Scorch 3 a rival champion. Attack: Scorch 2 the defender. | "The constellations align." | Constellations glow across his armour; his bow draws starlight. | Draft |
 | S1-087 | ★★★ | ↑2 | 11 / 8 | **Reach** · *Constellation Shot* · Ascend: Scorch 4 a rival champion. Attack: Scorch 2 the defender. · ♛2 | "Named and claimed." | A hunter of gods: his arrows are comets. | Draft |
 
@@ -313,7 +313,7 @@ Rules version 0.2-paper-1. Generated from the game's card data and Crownfall com
 
 | No. | Form | Cost | Might / Guard | Rules text | Flavour | Art brief | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| S1-100 | ★ | 4 | 4 / 3 | **Reach** · *Broadside* · Attack: Scorch 1 each rival champion. | "Blacktide sails seas that exist only between realities. He charges tolls." | A dimensional pirate captain with a hand cannon. | Starter deck: Veil of Knives |
+| S1-100 | ★ | 4 | 4 / 4 | **Reach** · *Broadside* · Attack: Scorch 1 each rival champion. | "Blacktide sails seas that exist only between realities. He charges tolls." | A dimensional pirate captain with a hand cannon. | Starter deck: Veil of Knives |
 | S1-101 | ★★ | ↑1 | 7 / 6 | **Reach** · *Broadside* · Attack: Scorch 2 each rival champion. | "Crew, to the cannons!" | A spectral crew appears behind him; his coat drips seawater from nowhere. | Draft |
 | S1-102 | ★★★ | ↑2 | 10 / 9 | **Reach** · *Broadside* · Ascend: Scorch 2 each rival champion. Attack: Scorch 2 each rival champion. · ♛2 | "Plunder!" | A ghost galleon's figurehead rises behind him as he fires. | Draft |
 
@@ -340,7 +340,7 @@ Rules version 0.2-paper-1. Generated from the game's card data and Crownfall com
 
 | No. | Form | Cost | Might / Guard | Rules text | Flavour | Art brief | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| S1-109 | ★ | 3 | 2 / 3 | **Flight** · *Prismatic Collapse* · Arrival: Scorch 2 a rival champion. | "Zyrak speaks in light. Most listeners go briefly blind; Zyrak considers this rude." | A crystal alien with a floating prism. | Starter deck: Veil of Knives |
+| S1-109 | ★ | 3 | 3 / 4 | **Flight** · *Prismatic Collapse* · Arrival: Scorch 2 a rival champion. | "Zyrak speaks in light. Most listeners go briefly blind; Zyrak considers this rude." | A crystal alien with a floating prism. | Starter deck: Veil of Knives |
 | S1-110 | ★★ | ↑1 | 5 / 6 | **Flight** · *Prismatic Collapse* · Ascend: Scorch 2 each rival champion. | "* shines brighter *" | More facets, more light; a halo of crystal shards. | Starter deck: Veil of Knives |
 | S1-111 | ★★★ | ↑2 | 8 / 9 | **Flight** · *Prismatic Collapse* · Ascend: Scorch 3 each rival champion. · ♛2 | "* hums in triumph *" | A walking cathedral of prisms refracting impossible colours. | Starter deck: Veil of Knives |
 
@@ -349,9 +349,9 @@ Rules version 0.2-paper-1. Generated from the game's card data and Crownfall com
 
 | No. | Form | Cost | Might / Guard | Rules text | Flavour | Art brief | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| S1-112 | ★ | 5 | 6 / 4 | **Flight** · *Seven-Star Dance* · Attack: Scorch 1 each rival champion. | "Astryon has cut down seven stars. He intends the Crown to be the eighth." | A silver celestial swordsman. | Draft |
+| S1-112 | ★ | 5 | 6 / 6 | **Flight** · *Seven-Star Dance* · Attack: Scorch 1 each rival champion. | "Astryon has cut down seven stars. He intends the Crown to be the eighth." | A silver celestial swordsman. | Draft |
 | S1-113 | ★★ | ↑1 | 9 / 7 | **Flight** · *Seven-Star Dance* · Attack: Scorch 1 each rival champion. Once per turn, when Astryon defeats a champion on your turn, ready Astryon. | "My blades multiply." | Gold-and-white armour; two celestial blades float at his back and constellations trail his strikes. | Draft |
-| S1-114 | ★★★ | ↑2 | 13 / 10 | **Flight** · *Seven-Star Dance* · Attack: Scorch 2 each rival champion. Once per turn, when Astryon defeats a champion on your turn, ready Astryon. · ♛2 | "Seven stars — fall!" | Cosmic armour, six spectral swords orbiting him and a starfield aura. His ultimate turns the arena to space. | Draft |
+| S1-114 | ★★★ | ↑1 | 14 / 12 | **Flight** · *Seven-Star Dance* · Attack: Scorch 2 each rival champion. Once per turn, when Astryon defeats a champion on your turn, ready Astryon. · ♛2 | "Seven stars — fall!" | Cosmic armour, six spectral swords orbiting him and a starfield aura. His ultimate turns the arena to space. | Draft |
 
 ### Queen Vespera, Monarch of the Umbral Court
 *Tier IV · Epic · Umbral · Summoner*
@@ -403,9 +403,9 @@ Rules version 0.2-paper-1. Generated from the game's card data and Crownfall com
 
 | No. | Form | Cost | Might / Guard | Rules text | Flavour | Art brief | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| S1-130 | ★ | 4 | 6 / 3 | **Flight, Ambush** | "The Veilwalker is what happens when a door between worlds learns to walk." | A living dimensional anomaly in a tattered shape. | Starter deck: Veil of Knives |
+| S1-130 | ★ | 4 | 6 / 4 | **Flight, Ambush** | "The Veilwalker is what happens when a door between worlds learns to walk." | A living dimensional anomaly in a tattered shape. | Starter deck: Veil of Knives |
 | S1-131 | ★★ | ↑1 | 9 / 6 | **Flight, Ambush** · *Reality Cut* · Attack: Scorch 2 the defender. | "* more of the world goes missing *" | Its edges tear into other skies. | Draft |
-| S1-132 | ★★★ | ↑2 | 13 / 8 | **Flight, Ambush** · *Reality Cut* · Ascend: Defeat each rival champion with Guard 2 or less. Attack: Scorch 2 the defender. · ♛2 | "Between here — and there." | A hole in the world holding a blade. | Draft |
+| S1-132 | ★★★ | ↑1 | 14 / 10 | **Flight, Ambush** · *Reality Cut* · Ascend: Defeat each rival champion with Guard 2 or less. Attack: Scorch 2 the defender. · ♛2 | "Between here — and there." | A hole in the world holding a blade. | Draft |
 
 ### Gaia Prime, The Worldroot
 *Tier IV · Epic · Verdant · Warden*
@@ -414,7 +414,7 @@ Rules version 0.2-paper-1. Generated from the game's card data and Crownfall com
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | S1-133 | ★ | 5 | 3 / 7 | **Bulwark** · *Worldroot* · Arrival: Scorch 2 each rival champion. | "Gaia Prime was old when the Crownfall was built. She remembers who built it." | An ancient living tree titan. | Draft |
 | S1-134 | ★★ | ↑1 | 6 / 10 | **Bulwark** · *Worldroot* · Ascend: Scorch 2 each rival champion. Your other champions have +1 Guard. | "The forest walks with me." | Blossoms and a canopy crown; birds nest in her shoulders. | Draft |
-| S1-135 | ★★★ | ↑2 | 9 / 13 | **Bulwark** · *Worldroot* · Ascend: Scorch 3 each rival champion. Your other champions have +1 Guard. · ♛2 | "Worldroot!" | A walking forest; the ground turns green where she stands. | Draft |
+| S1-135 | ★★★ | ↑2 | 11 / 14 | **Bulwark** · *Worldroot* · Ascend: Scorch 3 each rival champion. Your other champions have +1 Guard. · ♛2 | "Worldroot!" | A walking forest; the ground turns green where she stands. | Draft |
 
 ### Lady Volt, Thunder in Heels
 *Tier IV · Epic · Voltborn · Duelist*
@@ -459,7 +459,7 @@ Rules version 0.2-paper-1. Generated from the game's card data and Crownfall com
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | S1-148 | ★ | 6 | 4 / 10 | **Ascendant, Bulwark** · *OMEGA PROTOCOL* · Arrival: Shield ATLAS-Ω. | "ATLAS-Ω was built to end a war. It did. It is still waiting for its next order." | A gigantic final-generation war machine. | Draft |
 | S1-149 | ★★ | ↑2 | 7 / 13 | **Ascendant, Bulwark, Reach** · *OMEGA PROTOCOL* · Your other champions have +1 Guard. | "Weapon systems expanded." | Shoulder cannons and a reactor halo. | Draft |
-| S1-150 | ★★★ | ↑3 | 11 / 16 | **Ascendant, Bulwark, Reach** · *OMEGA PROTOCOL* · Ascend: Scorch 3 each rival champion. Attack: Scorch 3 each rival champion. · ♛2 | "Omega protocol engaged." | A titan of the last war: a sun burns in its chest. | Draft |
+| S1-150 | ★★★ | ↑2 | 11 / 16 | **Ascendant, Bulwark, Reach** · *OMEGA PROTOCOL* · Ascend: Scorch 3 each rival champion. Attack: Scorch 3 each rival champion. · ♛2 | "Omega protocol engaged." | A titan of the last war: a sun burns in its chest. | Draft |
 
 ### Sol, The First Light
 *Tier V · Mythic · Dawnforged · Ascendant · Mystic*
@@ -468,7 +468,7 @@ Rules version 0.2-paper-1. Generated from the game's card data and Crownfall com
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | S1-151 | ★ | 6 | 5 / 7 | **Ascendant** · *DAWN* · Arrival: Shield each champion you control. | "Before anything, there was Sol. Sol would like it back that way." | The first light given a body. | Starter deck: Banner of the Realm |
 | S1-152 | ★★ | ↑2 | 8 / 10 | **Ascendant, Flight** · *DAWN* · Ascend: Shield each champion you control. | "Brighter than the first morning." | A corona and four wings of light. | Starter deck: Banner of the Realm |
-| S1-153 | ★★★ | ↑3 | 12 / 13 | **Ascendant, Flight** · *DAWN* · Ascend: Scorch 3 each rival champion, then Mend 1. · ♛2 | "Let there be DAWN!" | A miniature sun hangs above the arena. | Starter deck: Banner of the Realm |
+| S1-153 | ★★★ | ↑2 | 12 / 13 | **Ascendant, Flight** · *DAWN* · Ascend: Scorch 3 each rival champion, then Mend 1. · ♛2 | "Let there be DAWN!" | A miniature sun hangs above the arena. | Starter deck: Banner of the Realm |
 
 ### The Unwritten King, Lord of the Forgotten
 *Tier V · Mythic · Hollow · Ascendant · Summoner*
@@ -477,16 +477,16 @@ Rules version 0.2-paper-1. Generated from the game's card data and Crownfall com
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | S1-154 | ★ | 6 | 5 / 7 | **Ascendant** · *THE FORGOTTEN LEGION* · Arrival: Summon two Fallen Warriors. | "His name was erased from every record. He wants the Crown to write it back." | A skeletal king on a throne of shields. | Starter deck: Iron Requiem |
 | S1-155 | ★★ | ↑2 | 8 / 10 | **Ascendant** · *THE FORGOTTEN LEGION* · Ascend: Deploy a ★ champion costing 3 or less from your Fallen pile for free. | "The forgotten answer." | A spectral legion stands behind him. | Starter deck: Iron Requiem |
-| S1-156 | ★★★ | ↑3 | 12 / 13 | **Ascendant** · *THE FORGOTTEN LEGION* · Ascend: Deploy a ★ champion costing 4 or less from your Fallen pile for free. Summon a Fallen Warrior. Your other champions have +1 Might. · ♛2 | "Legion — rise!" | He remembers his name, and the dead answer it. | Starter deck: Iron Requiem |
+| S1-156 | ★★★ | ↑2 | 12 / 13 | **Ascendant** · *THE FORGOTTEN LEGION* · Ascend: Deploy a ★ champion costing 4 or less from your Fallen pile for free. Summon a Fallen Warrior. Your other champions have +1 Might. · ♛2 | "Legion — rise!" | He remembers his name, and the dead answer it. | Starter deck: Iron Requiem |
 
 ### Veyra Sol, Reality Hunter
 *Tier V · Mythic · Riftborn · Ascendant · Assassin*
 
 | No. | Form | Cost | Might / Guard | Rules text | Flavour | Art brief | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| S1-157 | ★ | 6 | 8 / 5 | **Ascendant, Flight, Ambush** | "Veyra hunts things that escape between worlds. The Crown is the biggest one yet." | A huntress with portal-rings on her wrists. | Draft |
+| S1-157 | ★ | 6 | 8 / 7 | **Ascendant, Flight, Ambush** | "Veyra hunts things that escape between worlds. The Crown is the biggest one yet." | A huntress with portal-rings on her wrists. | Draft |
 | S1-158 | ★★ | ↑2 | 11 / 8 | **Ascendant, Flight, Ambush** · *BETWEEN WORLDS* · Once per turn, when Veyra Sol defeats a champion on your turn, ready Veyra Sol. | "I hunt in all of them now." | Her cloak is a window into other worlds. | Draft |
-| S1-159 | ★★★ | ↑3 | 15 / 11 | **Ascendant, Flight, Ambush** · *BETWEEN WORLDS* · Attack: Scorch 3 the defender. Once per turn, when Veyra Sol defeats a champion on your turn, ready Veyra Sol. · ♛2 | "Between worlds!" | She exists in every reality at once, and all of them are hunting. | Draft |
+| S1-159 | ★★★ | ↑1 | 16 / 13 | **Ascendant, Flight, Ambush** · *BETWEEN WORLDS* · Attack: Scorch 3 the defender. Once per turn, when Veyra Sol defeats a champion on your turn, ready Veyra Sol. · ♛2 | "Between worlds!" | She exists in every reality at once, and all of them are hunting. | Draft |
 
 ### Mother Verdant, Life Eternal
 *Tier V · Mythic · Verdant · Ascendant · Summoner*
@@ -495,7 +495,7 @@ Rules version 0.2-paper-1. Generated from the game's card data and Crownfall com
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | S1-160 | ★ | 6 | 4 / 9 | **Ascendant** · *LIFE ETERNAL* · Arrival: Summon a Treant. Shield each champion you control. | "Every forest in every world is one of her children. She would like the Crown for the last one." | The mother of forests, crowned in blossom. | Draft |
 | S1-161 | ★★ | ↑2 | 7 / 12 | **Ascendant** · *LIFE ETERNAL* · Ascend: Summon two Treants. Return a ★ champion from your Fallen pile to your hand. | "Spring has no end." | Her train is a meadow; deer of light follow her. | Draft |
-| S1-162 | ★★★ | ↑3 | 10 / 15 | **Ascendant** · *LIFE ETERNAL* · Ascend: Deploy a ★ champion costing 3 or less from your Fallen pile for free. Shield each champion you control. Mend 1. · ♛2 | "Life eternal!" | A goddess of green whose every step is spring. | Draft |
+| S1-162 | ★★★ | ↑2 | 10 / 15 | **Ascendant** · *LIFE ETERNAL* · Ascend: Deploy a ★ champion costing 3 or less from your Fallen pile for free. Shield each champion you control. Mend 1. · ♛2 | "Life eternal!" | A goddess of green whose every step is spring. | Draft |
 
 ### Crownless, The One Who Refused
 *Tier V · Mythic · Crownless · Ascendant*
@@ -531,13 +531,13 @@ Rules version 0.2-paper-1. Generated from the game's card data and Crownfall com
 | S1-171 | Dawnward Oath | Scheme | 1 |  | Spring when a rival champion attacks: Shield one of your champions. | — | A kneeling knight with sword raised as a sun-shaped ward forms around an ally. | Starter deck: Banner of the Realm |
 | S1-172 | Hold the Gate | Scheme | 0 |  | **Shardfall** · Spring when a rival champion attacks your Crown and is not blocked: ready one of your champions; it blocks that attack. | — | A lone defender bracing an arena gate as a charging attacker crashes into it. | Starter deck: Banner of the Realm |
 | S1-173 | Arrow Volley | Scheme | 1 |  | Spring when a rival champion attacks: it gets −2 Might this turn. | — | A sky full of arrows arcing down over the arena, sunlight glinting on the heads. | Starter deck: Banner of the Realm |
-| S1-174 | Firebolt | Tactic | 1 |  | Scorch 2 a rival champion. | — | A spiralling bolt of flame streaking across the arena, trailing embers. | Starter deck: Blood & Ember |
+| S1-174 | Firebolt | Swift Tactic | 1 |  | Scorch 2 a rival champion. | — | A spiralling bolt of flame streaking across the arena, trailing embers. | Starter deck: Blood & Ember |
 | S1-175 | Wildfire<br>*Chaos Crown · Epic* | Tactic | 2 |  | Scorch 1 each rival champion. Draw a card. | — | Fire raining across the battlefield, the sky orange with drifting embers. | Starter deck: Blood & Ember |
 | S1-176 | Wildkin Pact<br>*War Crown · Epic* | Tactic | 1 |  | Your champions get +1 Might this turn, or +2 if you have fewer shards than your rival. | — | A wolf pack howling at a blood-red moon, breath steaming. | Starter deck: Blood & Ember |
 | S1-177 | Rebirth Rite<br>*Creation Crown · Epic* | Tactic | 2 |  | **Shardfall** · Return up to two ★ champions from your Fallen pile to your hand. | — | Silhouettes of fallen warriors re-forming out of rising embers. | Starter deck: Blood & Ember |
 | S1-178 | Chaotic Surge<br>*Chaos Crown · Rare* | Swift Tactic | 1 |  | A champion gets +2 Might this turn. | — | A champion’s weapon erupting in sudden white-hot flame. | Starter deck: Blood & Ember |
 | S1-179 | Kindling | Tactic | 0 |  | **Shardfall** · Draw a card. | — | A single spark catching in dry grass and growing into a flame. | Starter deck: Blood & Ember |
-| S1-180 | Bloodscent | Scheme | 0 |  | **Shardfall** · Spring when one of your champions is attacked or blocks: it gets +3 Guard this turn. | — | A wolf with its nose to the ground, glowing red scent trails leading across the arena. | Starter deck: Blood & Ember |
+| S1-180 | Bloodscent | Scheme | 0 |  | **Shardfall** · Spring when one of your champions is attacked or blocks: it gets +2 Guard this turn. | — | A wolf with its nose to the ground, glowing red scent trails leading across the arena. | Starter deck: Blood & Ember |
 | S1-181 | Ember Trap | Scheme | 1 |  | Spring when a rival champion attacks: Scorch 2 it. | — | Hidden embers bursting up from cracks in the arena floor beneath an attacker’s feet. | Starter deck: Blood & Ember |
 | S1-182 | Cinder Veil | Scheme | 1 |  | Spring when a rival champion attacks your Crown: that attack ends. No shards break. | — | A curtain of ash and smoke swallowing an incoming charge. | Starter deck: Blood & Ember |
 | S1-183 | The Empty Throne<br>*War Crown · Rare* | Tactic | 2 |  | If you control 3 or fewer champions, your champions get +2 Might and +1 Guard this turn. | — | War Crown power: a combat power scene that shows “The Empty Throne” at work in the arena, framed by the War Crown sigil (⚔) in its school colour #ff6b5a. | Draft |
@@ -555,7 +555,7 @@ Rules version 0.2-paper-1. Generated from the game's card data and Crownfall com
 | S1-195 | Deep Vault<br>*Fortune Crown · Rare* | Tactic | 2 |  | Gain 2 Command. Draw a card. | — | Fortune Crown power: a economy scene that shows “Deep Vault” at work in the arena, framed by the Fortune Crown sigil (◉) in its school colour #ffd66b. | Draft |
 | S1-196 | Free Rolls<br>*Fortune Crown · Rare* | Tactic | 0 |  | Put a card from your hand on the bottom of your deck, then draw a card. | — | Fortune Crown power: a economy scene that shows “Free Rolls” at work in the arena, framed by the Fortune Crown sigil (◉) in its school colour #ffd66b. | Draft |
 | S1-197 | Victor's Spoils<br>*Fortune Crown · Rare* | Tactic | 1 |  | Draw a card. If you have more shards than your rival, draw another. | — | Fortune Crown power: a economy scene that shows “Victor's Spoils” at work in the arena, framed by the Fortune Crown sigil (◉) in its school colour #ffd66b. | Starter deck: Veil of Knives |
-| S1-198 | Windfall<br>*Fortune Crown · Epic* | Tactic | 1 |  | Gain 4 Command. | — | Fortune Crown power: a economy scene that shows “Windfall” at work in the arena, framed by the Fortune Crown sigil (◉) in its school colour #ffd66b. | Draft |
+| S1-198 | Windfall<br>*Fortune Crown · Epic* | Tactic | 1 |  | Gain 3 Command. | — | Fortune Crown power: a economy scene that shows “Windfall” at work in the arena, framed by the Fortune Crown sigil (◉) in its school colour #ffd66b. | Draft |
 | S1-199 | Merchant Prince<br>*Fortune Crown · Epic* | Tactic | 1 |  | Draw 2 cards, then put a card from your hand on the bottom of your deck. | — | Fortune Crown power: a economy scene that shows “Merchant Prince” at work in the arena, framed by the Fortune Crown sigil (◉) in its school colour #ffd66b. | Draft |
 | S1-200 | Consolation Prize<br>*Fortune Crown · Epic* | Tactic | 1 |  | **Shardfall** · If you have fewer shards than your rival, draw 2 cards and gain 1 Command. | — | Fortune Crown power: a economy scene that shows “Consolation Prize” at work in the arena, framed by the Fortune Crown sigil (◉) in its school colour #ffd66b. | Draft |
 | S1-201 | Golden Crown<br>*Fortune Crown · Exalted* | Tactic | 2 |  | Gain 2 Command. Draw 2 cards. | — | Fortune Crown power: a economy scene that shows “Golden Crown” at work in the arena, framed by the Fortune Crown sigil (◉) in its school colour #ffd66b. | Draft |
@@ -567,13 +567,13 @@ Rules version 0.2-paper-1. Generated from the game's card data and Crownfall com
 | S1-207 | Studious<br>*Evolution Crown · Rare* | Scheme | 0 |  | Spring when a rival champion attacks: draw a card. | — | Evolution Crown power: a upgrades & levels scene that shows “Studious” at work in the arena, framed by the Evolution Crown sigil (✧) in its school colour #7dd35a. | Starter deck: Iron Requiem |
 | S1-208 | Twin Blessing<br>*Evolution Crown · Rare* | Tactic | 3 |  | Deploy up to two ★ champions costing 2 or less from your hand for free. | — | Evolution Crown power: a upgrades & levels scene that shows “Twin Blessing” at work in the arena, framed by the Evolution Crown sigil (✧) in its school colour #7dd35a. | Draft |
 | S1-209 | Higher Calling<br>*Evolution Crown · Rare* | Tactic | 2 |  | Draw 2 cards. Gain 1 Command. | — | Evolution Crown power: a upgrades & levels scene that shows “Higher Calling” at work in the arena, framed by the Evolution Crown sigil (✧) in its school colour #7dd35a. | Draft |
-| S1-210 | Oath of the Fourth Crown<br>*Evolution Crown · Exalted* | Tactic | 3 |  | Ascend one of your champions for free. It stays standing. | — | Evolution Crown power: a upgrades & levels scene that shows “Oath of the Fourth Crown” at work in the arena, framed by the Evolution Crown sigil (✧) in its school colour #7dd35a. | Draft |
+| S1-210 | Oath of the Fourth Crown<br>*Evolution Crown · Exalted* | Tactic | 2 |  | Ascend one of your champions for free. It stays standing. | — | Evolution Crown power: a upgrades & levels scene that shows “Oath of the Fourth Crown” at work in the arena, framed by the Evolution Crown sigil (✧) in its school colour #7dd35a. | Draft |
 | S1-211 | Ascension Rite<br>*Evolution Crown · Epic* | Tactic | 2 |  | Ascend one of your ★ champions to ★★ for free. | — | Evolution Crown power: a upgrades & levels scene that shows “Ascension Rite” at work in the arena, framed by the Evolution Crown sigil (✧) in its school colour #7dd35a. | Draft |
 | S1-212 | Star-Touched<br>*Evolution Crown · Epic* | Tactic | 1 |  | Your ★★ and ★★★ champions get +2 Might and +2 Guard this turn. | — | Evolution Crown power: a upgrades & levels scene that shows “Star-Touched” at work in the arena, framed by the Evolution Crown sigil (✧) in its school colour #7dd35a. | Draft |
 | S1-213 | Prodigy's Path<br>*Evolution Crown · Epic* | Tactic | 2 |  | You have one more Champion Zone for the rest of the game. | — | Evolution Crown power: a upgrades & levels scene that shows “Prodigy's Path” at work in the arena, framed by the Evolution Crown sigil (✧) in its school colour #7dd35a. | Draft |
-| S1-214 | Apex Ascension<br>*Evolution Crown · Exalted* | Tactic | 4 |  | You have one more Champion Zone for the rest of the game. Ascend one of your champions for free. | — | Evolution Crown power: a upgrades & levels scene that shows “Apex Ascension” at work in the arena, framed by the Evolution Crown sigil (✧) in its school colour #7dd35a. | Draft |
+| S1-214 | Apex Ascension<br>*Evolution Crown · Exalted* | Tactic | 3 |  | You have one more Champion Zone for the rest of the game. Ascend one of your champions for free. | — | Evolution Crown power: a upgrades & levels scene that shows “Apex Ascension” at work in the arena, framed by the Evolution Crown sigil (✧) in its school colour #7dd35a. | Draft |
 | S1-215 | Pandora's Satchel<br>*Chaos Crown · Common* | Tactic | 1 |  | **Shardfall** · Draw 2 cards, then put a card from your hand on the bottom of your deck. | — | Chaos Crown power: a high-risk randomness scene that shows “Pandora's Satchel” at work in the arena, framed by the Chaos Crown sigil (✺) in its school colour #ff5ae0. | Draft |
-| S1-216 | Wild Gift<br>*Chaos Crown · Common* | Tactic | 2 |  | Deploy a ★ champion costing 3 or less from your hand for free. | — | Chaos Crown power: a high-risk randomness scene that shows “Wild Gift” at work in the arena, framed by the Chaos Crown sigil (✺) in its school colour #ff5ae0. | Draft |
+| S1-216 | Wild Gift<br>*Chaos Crown · Common* | Tactic | 2 |  | Deploy a ★ champion costing 2 or less from your hand for free. | — | Chaos Crown power: a high-risk randomness scene that shows “Wild Gift” at work in the arena, framed by the Chaos Crown sigil (✺) in its school colour #ff5ae0. | Draft |
 | S1-217 | Coin Flip<br>*Chaos Crown · Common* | Tactic | 0 |  | Flip a coin. Heads: gain 2 Command. Tails: draw a card. | — | Chaos Crown power: a high-risk randomness scene that shows “Coin Flip” at work in the arena, framed by the Chaos Crown sigil (✺) in its school colour #ff5ae0. | Starter deck: Iron Requiem |
 | S1-218 | Roll of Fate<br>*Chaos Crown · Rare* | Tactic | 1 |  | Flip a coin. Heads: draw 2 cards. Tails: gain 2 Command. | — | Chaos Crown power: a high-risk randomness scene that shows “Roll of Fate” at work in the arena, framed by the Chaos Crown sigil (✺) in its school colour #ff5ae0. | Draft |
 | S1-219 | Grand Convergence<br>*Chaos Crown · Exalted* | Tactic | 3 |  | Your champions get +2 Might and +2 Guard this turn. Draw a card. | — | Chaos Crown power: a high-risk randomness scene that shows “Grand Convergence” at work in the arena, framed by the Chaos Crown sigil (✺) in its school colour #ff5ae0. | Draft |
@@ -588,15 +588,15 @@ Rules version 0.2-paper-1. Generated from the game's card data and Crownfall com
 | S1-228 | Crest of the Grove<br>*Creation Crown · Rare* | Tactic | 1 |  | Your Verdant champions get +2 Might and +2 Guard this turn. | — | Creation Crown power: a summons & crests scene that shows “Crest of the Grove” at work in the arena, framed by the Creation Crown sigil (✥) in its school colour #6fd8ff. | Draft |
 | S1-229 | Crest of the Rift<br>*Creation Crown · Rare* | Tactic | 1 |  | Your Riftborn champions get +2 Might and +2 Guard this turn. | — | Creation Crown power: a summons & crests scene that shows “Crest of the Rift” at work in the arena, framed by the Creation Crown sigil (✥) in its school colour #6fd8ff. | Starter deck: Veil of Knives |
 | S1-230 | Crest of Blades<br>*Creation Crown · Rare* | Tactic | 1 |  | Your Duelist champions get +2 Might and +2 Guard this turn. | — | Creation Crown power: a summons & crests scene that shows “Crest of Blades” at work in the arena, framed by the Creation Crown sigil (✥) in its school colour #6fd8ff. | Draft |
-| S1-231 | Summoner's Pact<br>*Creation Crown · Epic* | Tactic | 1 |  | Summon a Crownling. Your tokens get +2 Might and +2 Guard this turn. | — | Creation Crown power: a summons & crests scene that shows “Summoner's Pact” at work in the arena, framed by the Creation Crown sigil (✥) in its school colour #6fd8ff. | Draft |
+| S1-231 | Summoner's Pact<br>*Creation Crown · Epic* | Tactic | 2 |  | Summon a Crownling. Your tokens get +2 Might and +2 Guard this turn. | — | Creation Crown power: a summons & crests scene that shows “Summoner's Pact” at work in the arena, framed by the Creation Crown sigil (✥) in its school colour #6fd8ff. | Draft |
 | S1-232 | Living Arena<br>*Creation Crown · Exalted* | Tactic | 4 |  | Summon two Treants. Your champions get +1 Guard this turn. | — | Creation Crown power: a summons & crests scene that shows “Living Arena” at work in the arena, framed by the Creation Crown sigil (✥) in its school colour #6fd8ff. | Draft |
-| S1-233 | Blood Price<br>*Void Crown · Common* | Tactic | 0 |  | Break one of your own shards. Gain 3 Command. | — | Void Crown power: a sacrifice for power scene that shows “Blood Price” at work in the arena, framed by the Void Crown sigil (☾) in its school colour #a67cff. | Draft |
+| S1-233 | Blood Price<br>*Void Crown · Common* | Tactic | 0 |  | Break one of your own shards. Gain 2 Command. | — | Void Crown power: a sacrifice for power scene that shows “Blood Price” at work in the arena, framed by the Void Crown sigil (☾) in its school colour #a67cff. | Draft |
 | S1-234 | Crimson Augury<br>*Void Crown · Rare* | Tactic | 0 |  | Break one of your own shards. Draw 2 cards. | — | Void Crown power: a sacrifice for power scene that shows “Crimson Augury” at work in the arena, framed by the Void Crown sigil (☾) in its school colour #a67cff. | Draft |
-| S1-235 | Dark Bargain<br>*Void Crown · Rare* | Tactic | 1 |  | Break one of your own shards. Deploy a ★ champion costing 5 or less from your hand for free. | — | Void Crown power: a sacrifice for power scene that shows “Dark Bargain” at work in the arena, framed by the Void Crown sigil (☾) in its school colour #a67cff. | Starter deck: Veil of Knives |
+| S1-235 | Dark Bargain<br>*Void Crown · Rare* | Tactic | 1 |  | Break one of your own shards. Deploy a ★ champion costing 4 or less from your hand for free. | — | Void Crown power: a sacrifice for power scene that shows “Dark Bargain” at work in the arena, framed by the Void Crown sigil (☾) in its school colour #a67cff. | Starter deck: Veil of Knives |
 | S1-236 | Soul Tax<br>*Void Crown · Rare* | Tactic | 0 |  | Break one of your own shards. Your champions get +2 Might this turn. | — | Void Crown power: a sacrifice for power scene that shows “Soul Tax” at work in the arena, framed by the Void Crown sigil (☾) in its school colour #a67cff. | Starter deck: Veil of Knives |
 | S1-237 | Sacrificial Rite<br>*Void Crown · Rare* | Tactic | 0 |  | Break one of your own shards. Ascend one of your champions for free. | — | Void Crown power: a sacrifice for power scene that shows “Sacrificial Rite” at work in the arena, framed by the Void Crown sigil (☾) in its school colour #a67cff. | Draft |
 | S1-238 | Void Pact<br>*Void Crown · Epic* | Tactic | 1 |  | Your champions get +3 Might and −1 Guard this turn. | — | Void Crown power: a sacrifice for power scene that shows “Void Pact” at work in the arena, framed by the Void Crown sigil (☾) in its school colour #a67cff. | Starter deck: Veil of Knives |
-| S1-239 | Glass Crown<br>*Void Crown · Epic* | Tactic | 1 |  | A champion gets +5 Might and −2 Guard this turn. | — | Void Crown power: a sacrifice for power scene that shows “Glass Crown” at work in the arena, framed by the Void Crown sigil (☾) in its school colour #a67cff. | Draft |
+| S1-239 | Glass Crown<br>*Void Crown · Epic* | Swift Tactic | 1 |  | A champion gets +5 Might and −2 Guard this turn. | — | Void Crown power: a sacrifice for power scene that shows “Glass Crown” at work in the arena, framed by the Void Crown sigil (☾) in its school colour #a67cff. | Draft |
 | S1-240 | Abyssal Hunger<br>*Void Crown · Epic* | Scheme | 0 |  | Spring when one of your champions is attacked or blocks: break one of your own shards and Shield one of your champions. | — | Void Crown power: a sacrifice for power scene that shows “Abyssal Hunger” at work in the arena, framed by the Void Crown sigil (☾) in its school colour #a67cff. | Starter deck: Veil of Knives |
 | S1-241 | Crown of Nothing<br>*Void Crown · Exalted* | Tactic | 2 |  | Break two of your own shards. Your champions get +4 Might this turn. | — | Void Crown power: a sacrifice for power scene that shows “Crown of Nothing” at work in the arena, framed by the Void Crown sigil (☾) in its school colour #a67cff. | Draft |
 | S1-242 | Unmaking Pact<br>*Void Crown · Exalted* | Tactic | 1 |  | Break two of your own shards. You have two more Champion Zones for the rest of the game. | — | Void Crown power: a sacrifice for power scene that shows “Unmaking Pact” at work in the arena, framed by the Void Crown sigil (☾) in its school colour #a67cff. | Draft |

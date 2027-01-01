@@ -21,7 +21,7 @@ Text box, line by line:
 2. **Arrival: Shield** Bolt.
 Flavour: “Bolt was built to guard a door. The door is gone. Bolt has decided you are the door now.”
 Crown 2: none
-Might | Guard: 1 | 3
+Might | Guard: 1 | 1
 Footer: 034/248 · C · Northern Summit Studios · Art: Jerian Latawiec
 Art brief: A compact combat automaton with one amber eye.
 
@@ -40,7 +40,7 @@ Text box, line by line:
 3. **Ascend: Shield** Bolt.
 Flavour: “Upgrade accepted.”
 Crown 2: none
-Might | Guard: 4 | 7
+Might | Guard: 4 | 6
 Footer: 035/248 · C · Northern Summit Studios · Art: Jerian Latawiec
 Art brief: Reinforced plating, piston fists and a spinning gear core.
 

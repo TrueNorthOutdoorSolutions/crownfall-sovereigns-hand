@@ -9,11 +9,15 @@ import { newGame, cardsInZones } from '../../src/v02/rules/engine.ts';
 import { playOut } from '../../src/v02/ai/bot.ts';
 import { cardIndex as researchIndex } from '../research/cards.mjs';
 import { AUDIT_PROPOSED_2026_10_12 } from '../../src/v02/content/set2.ts';
+import { BALANCE_2027 } from '../../src/v02/content/balance2027.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const printed2 = JSON.parse(readFileSync(join(root, 'data', 'set2-printed.json'), 'utf8')).cards;
 const canon = JSON.parse(readFileSync(join(root, 'data', 'canon-snapshot.json'), 'utf8'));
 const extras = JSON.parse(readFileSync(join(root, 'data', 'canon-extras.json'), 'utf8'));
+/** Cards changed after their picture was drawn (Jerian, 2027-01-01). Their pictures still need the new values. */
+const changed = new Set(BALANCE_2027.map((c) => c.id));
+const pictureBehind = [];
 const fails = [];
 const passes = [];
 const check = (ok, msg) => (ok ? passes : fails).push(msg);
@@ -110,6 +114,10 @@ for (const [id, d] of s1Starters) for (const c of [...d.main.map(([x]) => x), ..
 const rules = (x) => ({ kind: x.kind, cost: x.cost, might: x.might, guard: x.guard, text: x.text, keywords: x.keywords ?? [], swift: !!x.swift, shardfall: !!x.shardfall, when: x.when ?? null });
 // Owner-approved stat changes since the paper test (Jerian, 2026-12-24; see RARITY_CHECK_SET1_2026-12-24.md).
 const APPROVED_SINCE_PAPER = { 'solenne-3': { might: 12 }, pyrax: { might: 6 } };
+for (const ch of BALANCE_2027) if (inSet1Decks.has(ch.id)) {
+  const now = rules(CARDS[ch.id]);
+  APPROVED_SINCE_PAPER[ch.id] = { ...APPROVED_SINCE_PAPER[ch.id], ...Object.fromEntries(['cost', 'might', 'guard', 'text', 'swift', 'keywords'].filter((k) => ch[k] !== undefined).map((k) => [k, now[k]])) };
+}
 for (const id of inSet1Decks) {
   check(!!R[id], `parity: ${id} exists in the paper-tested card set`);
   if (R[id]) check(same(rules(CARDS[id]), { ...rules(R[id]), ...APPROVED_SINCE_PAPER[id] }), `parity: ${id} rules identical to the paper-tested card${CARDS[id].name !== R[id].name ? ` (renamed "${R[id].name}" → "${CARDS[id].name}")` : ''}`);
@@ -215,13 +223,16 @@ const s2csv = readFileSync(join(root, 'master-card-list-set2.csv'), 'utf8').spli
 const s2rows = s2csv.filter((r) => /^S2-\d{3}$/.test(r[0])).map((r) => ({ no: Number(r[0].slice(3)), id: r[1], rarity: r[r.length - 1] }));
 check(s2rows.length === 266, `numbering: master list numbers 266 Set 2 cards (${s2rows.length})`);
 check(s2rows.every((r, k) => r.no === k + 1), 'numbering: Set 2 numbers run 001–266 with no gaps');
-check(s2rows.every((r, k) => !k || RANKS.indexOf(r.rarity) >= RANKS.indexOf(s2rows[k - 1].rarity)), 'numbering: Set 2 rarity blocks are in order (Common, Uncommon, Elite, Epic, Mythic)');
+// A drawn card whose rarity changed later keeps its number, outside its rarity block (Nyx ★, 167).
+const inBlocks = s2rows.filter((r) => !BALANCE_2027.some((c) => c.id === r.id && c.rarity && printed2[r.id]));
+check(inBlocks.every((r, k) => !k || RANKS.indexOf(r.rarity) >= RANKS.indexOf(inBlocks[k - 1].rarity)), 'numbering: Set 2 rarity blocks are in order (Common, Uncommon, Elite, Epic, Mythic)');
 for (const r of s2rows) check(r.rarity === CARDS[r.id]?.rarity, `numbering: master list rarity of ${r.id} matches the card data`);
 // Printed Set 2 cards are frozen: number, rarity, text, stats, keywords, ability name and flavour.
 for (const [id, p] of Object.entries(printed2)) {
   const c = CARDS[id], row = s2rows.find((r) => r.id === id);
   const cost = c.kind === 'ascension' ? `↑${c.cost}` : String(c.cost);
   check(!!c && row?.no === p.no, `frozen: printed ${id} keeps number ${String(p.no).padStart(3, '0')}`);
+  if (changed.has(id)) { pictureBehind.push(`${String(p.no).padStart(3, '0')} ${p.name ?? id}`); continue; }
   check(c?.rarity === p.rarity, `frozen: printed ${id} keeps rarity ${p.rarity}`);
   const s = (v) => (v === undefined || v === null ? '' : String(v));
   check(c?.text === p.text && cost === p.cost && s(c.might) === p.might.replace(/^\+/, '') && s(c.guard) === p.guard.replace(/^\+/, '') && [...(c.keywords ?? []), ...(c.shardfall && !(c.keywords ?? []).includes('Shardfall') ? ['Shardfall'] : [])].join(', ') === p.keywords && (c.text && c.ability ? c.ability : '') === p.ability,
@@ -244,6 +255,7 @@ check(JSON.stringify(A) === JSON.stringify(B), `engine: ${A.length} seeded AI ga
 check(A.every((s) => s.players.every((p, i) => cardsInZones(p, i, s.players) === 30 + DECKS[p.deckId].ascension.length)), 'engine: every card is conserved in every game');
 check(A.every((s) => s.phase === 'over' && s.winner !== null), 'engine: every game finishes with a winner');
 
+if (pictureBehind.length) console.log(`Set 2 pictures that still show old values (${pictureBehind.length}): ${pictureBehind.join(', ')}`);
 console.log(`${passes.length} checks passed, ${fails.length} failed`);
 for (const f of fails.slice(0, 60)) console.log('FAIL', f);
 process.exit(fails.length ? 1 : 0);

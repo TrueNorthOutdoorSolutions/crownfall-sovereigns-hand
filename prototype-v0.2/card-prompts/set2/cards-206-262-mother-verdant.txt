@@ -48,7 +48,7 @@ Footer: 207/266 · E · Northern Summit Studios · Art: Jerian Latawiec
 Art brief: SET 2 ART: the same character, recognisable at a glance. Appearance (keep it): Her train is a meadow; deer of light follow her. NEW pose and action, never the Set 1 pose or composition: growing up through the Arena’s foundations, forest spirits bound and glowing in her branches. Same pose idea, bigger and more powerful at ★★. Show the class through the action; no extra costume props. Darker underground lighting.
 
 Card number: S2-262 (262)
-Ascend cost: up-arrow 3 (GOLD gem showing an arrow pointing up and the number 3)
+Ascend cost: up-arrow 1 (GOLD gem showing an arrow pointing up and the number 1)
 Name: Mother Verdant
 Title: Root of All Things
 Stars: ★★★
@@ -64,7 +64,7 @@ Text box, line by line:
 5. Shield each champion you control, then Mend 1.
 Flavour: “Everything grows back.”
 Crown 2: crown icon + 2 at the right end of the first text-box line (keyword line).
-Might | Guard: 10 | 15
+Might | Guard: 12 | 17
 Footer: 262/266 · M · Northern Summit Studios · Art: Jerian Latawiec
 Art brief: SET 2 ART: the same character, recognisable at a glance. Appearance (keep it): A goddess of green whose every step is spring. NEW pose and action, never the Set 1 pose or composition: growing up through the Arena’s foundations, forest spirits bound and glowing in her branches. Same pose idea at full ★★★ power: dramatic scale, the action filling the scene. Show the class through the action; no extra costume props. Darker underground lighting.
 

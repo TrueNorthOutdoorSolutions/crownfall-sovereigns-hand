@@ -8,7 +8,7 @@ Footer rarity letters: each card has its OWN letter, given in its Footer line (C
 Thin divider above centred italic flavour in curly quotes. Bottom-left orange shield with sword icon = Might; bottom-right blue shield with shield icon = Guard. Any ★ inside rules text is a small solid gold star, the same gold as the name-bar stars.
 
 Card number: S2-195 (195)
-Cost: 4 (GREEN gem)
+Cost: 3 (GREEN gem)
 Name: Veilwalker
 Title: The Rift Below
 Stars: ★
@@ -23,7 +23,7 @@ Text box, line by line:
 4. **Attack:** Your rival discards a card at random.
 Flavour: “* the air tears open *”
 Crown 2: none
-Might | Guard: 5 | 3
+Might | Guard: 5 | 4
 Footer: 195/266 · E · Northern Summit Studios · Art: Jerian Latawiec
 Art brief: SET 2 ART: the same character, recognisable at a glance. Appearance (keep it): A living dimensional anomaly in a tattered shape. NEW pose and action, never the Set 1 pose or composition: half-stepping out of a rift behind a Guardian, reaching for the relic on its back. Same pose idea at ★ scale. Show the class through the action; no extra costume props. Darker underground lighting.
 
@@ -48,7 +48,7 @@ Footer: 196/266 · E · Northern Summit Studios · Art: Jerian Latawiec
 Art brief: SET 2 ART: the same character, recognisable at a glance. Appearance (keep it): Its edges tear into other skies. NEW pose and action, never the Set 1 pose or composition: half-stepping out of a rift behind a Guardian, reaching for the relic on its back. Same pose idea, bigger and more powerful at ★★. Show the class through the action; no extra costume props. Darker underground lighting.
 
 Card number: S2-235 (235)
-Ascend cost: up-arrow 2 (GOLD gem showing an arrow pointing up and the number 2)
+Ascend cost: up-arrow 1 (GOLD gem showing an arrow pointing up and the number 1)
 Name: Veilwalker
 Title: The Rift Below
 Stars: ★★★
@@ -65,7 +65,7 @@ Text box, line by line:
 6. If you can’t, Scorch 2 a rival champion.
 Flavour: “I was never here. Neither was your relic.”
 Crown 2: crown icon + 2 at the right end of the first text-box line (keyword line).
-Might | Guard: 12 | 8
+Might | Guard: 13 | 9
 Footer: 235/266 · P · Northern Summit Studios · Art: Jerian Latawiec
 Art brief: SET 2 ART: the same character, recognisable at a glance. Appearance (keep it): A hole in the world holding a blade. NEW pose and action, never the Set 1 pose or composition: half-stepping out of a rift behind a Guardian, reaching for the relic on its back. Same pose idea at full ★★★ power: dramatic scale, the action filling the scene. Show the class through the action; no extra costume props. Darker underground lighting.
 
