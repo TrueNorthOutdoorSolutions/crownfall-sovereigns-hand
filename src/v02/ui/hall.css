@@ -174,3 +174,6 @@
 .market .pay .valor { min-height:44px; color:#d5f8ff; border-color:#6ebdc6aa; background:linear-gradient(#15465e,#092536); font-size:18px }
 .market .pay .valor:is(:hover,:focus-visible) { border-color:#ffdd93; background:linear-gradient(#236582,#0d3248) }
 .market main footer { height:74px; margin-top:12px; border:none; border-top:1px solid #cead7155; border-radius:0 }
+
+.archive-detail { display:contents }
+.archive-controls,.archive-type { display:none }

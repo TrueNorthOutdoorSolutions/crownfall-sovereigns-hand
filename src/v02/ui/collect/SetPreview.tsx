@@ -1,5 +1,5 @@
 import { VoicePreview } from '../VoicePreview';
-import React, { useState } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import { CARDS, isChampionCard, type Card } from '../../content/cards';
 import { portraitImage } from '../cardart';
 import { RulesText } from '../cardview';
@@ -20,11 +20,33 @@ export function SetPreview({ back, source = 'Collection', initial = '' }: {
   const [query, search] = useState(initial);
   const [group, filter] = useState('all');
   const [selected, select] = useState('');
+  const results = useRef<HTMLElement>(null);
+  const controls = useRef<HTMLDivElement>(null);
+  const [inspecting, inspect] = useState(false);
+  useLayoutEffect(() => {
+    if (!inspecting) return;
+    const bar = controls.current;
+    if (bar?.offsetHeight) {
+      if (!bar.contains(document.activeElement)) bar.querySelector('button')?.focus({ preventScroll: true });
+      bar.scrollIntoView({ block: 'start' });
+    }
+    inspect(false);
+  }, [inspecting]);
+  function returnToList() {
+    const button = results.current?.querySelector<HTMLButtonElement>('[aria-pressed=true]');
+    button?.focus({ preventScroll: true });
+    button?.scrollIntoView({ block: 'center' });
+  }
   const terms = query.toLowerCase().trim().split(/\s+/);
   const matches = index.filter(row => terms.every(t => row.text.includes(t)));
   const inGroup = (g: string) => matches.filter(({ c }) => g === 'all' || family(c) === g);
   const rows = inGroup(group);
-  const active = (rows.find(r => r.c.id === selected) ?? rows[0])?.c;
+  const position = Math.max(0, rows.findIndex(r => r.c.id === selected));
+  const active = rows[position]?.c;
+  function openCard(i: number) {
+    select(rows[i].c.id);
+    inspect(true);
+  }
   const reset = () => { search(''); filter('all'); select(''); };
   return <div className="screen hall archive">
     <header className="screen-top">
@@ -35,6 +57,9 @@ export function SetPreview({ back, source = 'Collection', initial = '' }: {
     <div className="screen-body">
       <aside className="shelves">
         <input type="search" aria-label="Search Set 2" placeholder="Name, trait or ability" value={query} onChange={e => search(e.target.value)} />
+        <select className="archive-type" aria-label="Card type" value={group} onChange={e => filter(e.target.value)}>
+          {groups.map(g => <option key={g} value={g}>{g === 'all' ? 'All cards' : g[0].toUpperCase() + g.slice(1) + 's'} ({inGroup(g).length})</option>)}
+        </select>
         <h3>Card type</h3>
         {groups.map(g => <button key={g} className={'chip' + (group === g ? ' on' : '')} aria-pressed={group === g} onClick={() => filter(g)}>
           {g === 'all' ? 'All cards' : g + 's'}<span>{inGroup(g).length}</span>
@@ -42,14 +67,22 @@ export function SetPreview({ back, source = 'Collection', initial = '' }: {
         <button className="clear-shelf" onClick={reset}>Reset filters</button>
         <p>Clear Chapters IV and V to unlock both decks in Play vs AI. Set 2 cards aren’t in packs yet.</p>
       </aside>
-      <section className="archive-list" key={group + query} aria-label="Set 2 results">
+      <section ref={results} className="archive-list" key={group + query} aria-label="Set 2 results">
         {!rows.length && <p>No matches. Try a shorter search or reset the filters.</p>}
-        {rows.map(({ c }) => <button key={c.id} aria-pressed={c === active} onClick={() => select(c.id)}>
+        {rows.map(({ c }, i) => <button key={c.id} aria-pressed={c === active} onClick={() => openCard(i)}>
           <i>{c.kind === 'ascension' && '↑'}{c.cost}</i><b>{c.name}</b>
           <span>{family(c) === 'champion' && isChampionCard(c) ? '★'.repeat(c.star) : family(c)}</span>
         </button>)}
       </section>
-      {active && <Detail key={active.id} c={active}/>}
+      {active && <div className="archive-detail">
+        <div ref={controls} className="archive-controls">
+          <button onClick={returnToList}>↑ Results</button>
+          <span>{position + 1} / {rows.length}</span>
+          <button aria-label="Previous card" disabled={!position} onClick={() => openCard(position - 1)}>←</button>
+          <button aria-label="Next card" disabled={position === rows.length - 1} onClick={() => openCard(position + 1)}>→</button>
+        </div>
+        <Detail key={active.id} c={active}/>
+      </div>}
     </div>
   </div>;
 }
