@@ -1,6 +1,7 @@
 // Balance changes of 2027-01 (approved by Jerian 2027-01-01 after testing). Every number and text change is in this one
 // list, so undoing one is a single line. They are written into the source cards before anything reads them, so the game,
-// the master lists and the art prompts all agree. Some card pictures still show the old values (see changedNote).
+// the master lists and the art prompts all agree. The card pictures were corrected on 2027-01-01, except the special
+// versions (Alternate Art, Masterwork, Omega), which still show the old values (see changedNote).
 import type { Card, DeckDef, Effect, Statics } from './cards';
 
 interface Change {
@@ -148,8 +149,10 @@ export const BALANCE_2027: Change[] = [
 /** Sovereign card of each starter deck. */
 export const STARTER_SOVEREIGNS: Record<string, string> = { banner: 'babygriffin', ember: 'minidragon', iron: 'crownslime', veil: 'shadowcat', vault: 'clockknight', brood: 'shadowcat' };
 
-/** What a changed card says now, for the strip over its printed picture (which still shows the old numbers). */
-export function changedNote(c: Card): string | null {
+/** What a changed card says now, for the strip over a picture that still shows the old numbers: only the special versions
+ *  do, so an ordinary picture (`ordinary`) gets none. */
+export function changedNote(c: Card, ordinary: boolean): string | null {
+  if (ordinary) return null;
   const ch = BALANCE_2027.find((x) => x.id === c.id);
   if (!ch) return null;
   const now = c as unknown as { cost: number; might?: number; guard?: number; text: string; keywords?: string[] };
