@@ -1,3 +1,4 @@
+import { trialNote } from '../content/trial2027';
 import React from 'react';
 import { CARDS, DECKS, ORIGIN_COLORS, isChampionCard, isEdictCard, isRelicCard } from '../content/cards';
 import type { Card, ChampionCard } from '../content/cards';
@@ -27,7 +28,7 @@ export const GLOSSARY: Record<string, string> = {
   Shield: 'The next time it would be defeated, the Shield breaks instead.',
   Mend: 'Put a card from your hand face-down into your Crown as a new shard (5 maximum).',
   Shardfall: 'If this breaks from your Crown, you may cast or set it for free right away.',
-  Swift: "Can also be cast in a response window, on either player's turn.",
+  Swift: "Can also be cast while an attack is happening, on either player's turn.",
   Guardian: 'A huge Monster. A deck holds only one.',
   Summon: 'Put that token into one of your empty Champion Zones. Tokens vanish when defeated.',
   Relic: 'Attach to one of your champions without a Relic. It adds its stats and text, and goes to the Fallen pile with the champion.',
@@ -56,6 +57,7 @@ export function CardFace({ id, size = 'md', live, img }: { id: string; size?: 's
     return (
       <div className={`cardface cardimg ${size}`} style={deckStyle(c)}>
         <img src={src} alt={cardText(c)} draggable={false} />
+        {trialNote(c) && <span className="trial-note"><b>Trial</b> {trialNote(c)}</span>}
         {champ && m !== undefined && m !== champ.might && <span className={`ci-live m ${m > champ.might ? 'up' : 'down'}`}>⚔ {m}</span>}
         {champ && g !== undefined && g !== champ.guard && <span className={`ci-live g ${g > champ.guard ? 'up' : 'down'}`}>⛨ {g}</span>}
       </div>
@@ -93,7 +95,7 @@ export function CardFace({ id, size = 'md', live, img }: { id: string; size?: 's
         <div className="cf-type">{type}</div>
         <div className="cf-text"><RulesText text={c.text} />
           {c.kind === 'scheme' && <div className="cf-note">Set face-down for free. Spring it on your rival's turn by paying its cost.</div>}
-          {c.swift && <div className="cf-note">Swift: also castable when a fight is being decided.</div>}
+          {c.swift && <div className="cf-note">Swift: also castable during an attack, on either turn.</div>}
         </div>
       </div>
     );

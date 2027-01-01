@@ -41,7 +41,7 @@ export const STARSTONE_OFFERS = [
 export const ownKey = (printing: string, finish: Finish) => `${printing}|${finish}`;
 const PRINT: Record<string, Printing> = Object.fromEntries(SET1_PRINTINGS.map((p) => [p.id, p]));
 
-export interface SavedDeck { id: string; name: string; main: [string, number][]; ascension: string[]; updated: number }
+export interface SavedDeck { id: string; name: string; main: [string, number][]; ascension: string[]; updated: number; sovereign?: string }
 export interface Profile {
   v: 1;
   valor: number;

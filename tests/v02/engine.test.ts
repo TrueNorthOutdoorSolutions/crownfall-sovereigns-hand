@@ -151,7 +151,7 @@ describe('combat', () => {
     t2 = ok(t2, 1, { type: 'attack', uid: ax, target: 'crown' });
     expect(t2.pending).toMatchObject({ kind: 'block', options: [rowan] });
   });
-  it('Breakthrough: beating the blocker and surviving still breaks 1 shard', () => {
+  it('Breakthrough: a ★★★ that beats its blocker and survives still breaks 1 shard', () => {
     const s = board();
     const k3 = put(s, 0, ['kael', 'kael-2', 'kael-3']);
     const fen = put(s, 1, ['fen']);
@@ -167,7 +167,7 @@ describe('combat', () => {
   });
   it('Breakthrough can break the final shard (attacker saved by its Shield)', () => {
     const s = board();
-    const k = put(s, 0, ['kael', 'kael-2'], { shield: true });
+    const k = put(s, 0, ['kael', 'kael-2', 'kael-3'], { shield: true });
     const f = put(s, 1, ['fen', 'fen-2']);
     s.players[1].crown = ['bloodscent'];
     let t = ok(s, 0, { type: 'toBattle' });

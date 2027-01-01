@@ -8,9 +8,10 @@
 
 import { SET1_LINES } from './set1';
 import { SET1_TOKENS, SET1_SPELLS, SET1_EDICTS } from './set1-extras';
+import { applyTrial2027 } from './trial2027';
 import { SET2_LINES, SET2_SPELLS, SET2_RELICS, SET2_EDICTS } from './set2';
 
-export const RULES_VERSION = '0.2-paper-1';
+export const RULES_VERSION = '0.3-trial-1';
 
 export type Keyword = 'Charge' | 'Bulwark' | 'Ambush' | 'Flight' | 'Reach' | 'Ascendant' | 'Guardian';
 
@@ -34,6 +35,8 @@ type EffectBody =
   | { op: 'extraZone'; n: number }
   | { op: 'coinFlip'; heads: Effect[]; tails: Effect[] }
   | { op: 'tuck' }
+  /** Look at the top card of your deck; you may put it on the bottom. */
+  | { op: 'scry' }
   | { op: 'buffOthers'; might: number }
   | { op: 'buff'; might: number; guard: number; target: 'chooseAny' | 'chooseRival' | 'attacker' | 'defender' }
   | { op: 'draw'; n: number; who?: 'self' | 'rival' }
@@ -76,7 +79,7 @@ export interface Statics {
   auraMight?: number;
   auraGuard?: number;
   /** Your other champions of this Origin have +might/+guard. */
-  originAura?: { origin: string; might?: number; guard?: number };
+  originAura?: { origin: string; also?: string; might?: number; guard?: number };
   /** While this champion holds a Relic. */
   mightIfRelic?: number;
   guardIfRelic?: number;
@@ -499,6 +502,8 @@ export interface DeckDef {
   pitch: string;
   main: [string, number][];
   ascension: string[];
+  /** Sovereign card (content/sovereigns.ts). */
+  sovereign?: string;
 }
 
 /** The playable starter decks (campaign and saved decks are also registered in DECKS at run time). */
@@ -607,6 +612,8 @@ for (const r of [...RELICS, ...EDICTS]) {
   if (CARDS[r.id]) throw new Error(`Duplicate card id ${r.id}`);
   CARDS[r.id] = { ...r, deck: r.deck ?? deckOfLine[r.id] };
 }
+
+applyTrial2027(CARDS, DECKS);
 
 export const isChampionCard = (c: Card): c is ChampionCard => c.kind === 'champion' || c.kind === 'ascension' || c.kind === 'token';
 export const isSpellCard = (c: Card): c is SpellCard => c.kind === 'tactic' || c.kind === 'scheme';

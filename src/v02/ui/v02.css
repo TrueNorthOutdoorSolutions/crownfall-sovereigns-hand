@@ -615,3 +615,21 @@ a { color: var(--gold) }
 .token.exhausted .tk-scorch { transform: translateX(-50%) rotate(-90deg) }
 .tk-live.g.zero { color: #ff4a3a; box-shadow: 0 0 0 2px #ff4a3a, 0 0 10px #ff4a3a; font-size: 26px }
 @media (prefers-reduced-motion: reduce) { .token.scorched.open::after { animation: none } }
+
+/* Sovereign cards (trial 2027-01) */
+.sovereign-badge { position: relative; display: flex; align-items: center; gap: 8px; padding: 0 6px; border: 0; background: none; color: var(--crown); font: inherit; cursor: help; white-space: nowrap }
+.sovereign-badge img { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--crown); flex: none }
+.sovereign-badge > b { font-size: 14px }
+.sovereign-badge.spent > * { opacity: .6 }
+.sovereign-badge span { display: none; position: absolute; left: 0; top: calc(100% + 6px); width: 270px; padding: 10px 12px; border: 1px solid var(--crown); border-radius: 8px; background: #0b1626; color: #e8eef7; font-size: 14px; line-height: 1.35; text-align: left; white-space: normal; z-index: 60 }
+.sovereign-badge span b { display: block; color: var(--crown) }
+.pbar.mine .sovereign-badge span { top: auto; bottom: calc(100% + 6px) }
+.sovereign-badge:hover span, .sovereign-badge:focus span { display: block; opacity: 1 }
+.sovereign-row { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px }
+.sovereign-row button { padding: 0; border: 2px solid transparent; border-radius: 50%; background: none; cursor: pointer }
+.sovereign-row button.on { border-color: var(--crown) }
+.sovereign-row img { display: block; width: 100%; border-radius: 50% }
+@media (max-width: 900px) { .sovereign-badge > b { display: none } }
+.cardface.cardimg, .foilcard { position: relative }
+.trial-note { position: absolute; left: 4%; right: 4%; top: 46%; padding: 3px 5px; border-radius: 4px; background: #7a1f6b; color: #fff; font: 600 11px/1.2 var(--body, sans-serif); text-align: center; z-index: 3; pointer-events: none }
+.cardface.lg .trial-note { font-size: 15px }

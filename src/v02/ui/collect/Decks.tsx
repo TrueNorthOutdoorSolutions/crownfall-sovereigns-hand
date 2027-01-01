@@ -9,6 +9,7 @@ import type { SavedDeck } from '../../economy/profile';
 import { portraitImage, PRINTINGS } from '../cardart';
 import { FoilCard } from './FoilCard';
 import { Wallet } from './Shop';
+import { SovereignPicker } from '../SovereignBadge';
 
 const BASE = PRINTINGS.filter((p) => p.kind === 'base');
 type Kind = 'champion' | 'ascension' | 'spell' | 'edict';
@@ -43,8 +44,8 @@ export function Decks({ onBack, onPlay }: { onBack: () => void; onPlay: (deckId:
             {profile.decks.length === 0 && <p className="note">No decks yet. Start from a starter deck or an empty list.</p>}
             {profile.decks.map((d) => {
               // Rules decide whether a deck can be played; cards you don't own only matter once ownership is enforced.
-              const chk = checkDeck(d.main, d.ascension);
-              const own = checkDeck(d.main, d.ascension, (id) => copiesOfCard(profile, id));
+              const chk = checkDeck(d.main, d.ascension, undefined, d.sovereign);
+              const own = checkDeck(d.main, d.ascension, (id) => copiesOfCard(profile, id), d.sovereign);
               return (
                 <div className="deckrow" key={d.id}>
                   <b>{d.name}</b><span className="note">{chk.mainCount}/{DECK_SIZE} cards · {chk.ascCount}/{ASCENSION_MAX} Ascension · {!chk.ok ? `${chk.errors.length} rule problem${chk.errors.length === 1 ? '' : 's'}` : own.ok ? 'ready to play' : 'playtest deck (uses cards you do not own yet)'}</span>
@@ -73,7 +74,7 @@ export function Decks({ onBack, onPlay }: { onBack: () => void; onPlay: (deckId:
     );
   }
 
-  const chk = checkDeck(edit.main, edit.ascension, playtest ? undefined : owned);
+  const chk = checkDeck(edit.main, edit.ascension, playtest ? undefined : owned, edit.sovereign);
   const inMain = (id: string) => edit.main.find(([c]) => c === id)?.[1] ?? 0;
   const inPile = (id: string) => edit.ascension.filter((c) => c === id).length;
   const add = (id: string) => {
@@ -121,6 +122,7 @@ export function Decks({ onBack, onPlay }: { onBack: () => void; onPlay: (deckId:
           </div>
         </div>
         <div className="decklist-panel">
+          <SovereignPicker value={edit.sovereign} onChange={(sovereign) => setEdit({ ...edit, sovereign })} />
           <div className={`counts ${chk.mainCount === DECK_SIZE ? 'good' : ''}`}>Deck {chk.mainCount}/{DECK_SIZE}</div>
           {groups.map((g) => {
             const rows = sorted(edit.main.filter(([id]) => kindOf(id) === g));

@@ -172,11 +172,11 @@ describe('Set 1 cards do exactly what their text says (one card per kind of effe
     expect(m(behind.t, 0, 0) - m(behind.s, 0, 0)).toBe(2);
     expect(m(ahead.t, 0, 0) - m(ahead.s, 0, 0)).toBe(1);
   });
-  it('Royal Dispatch: draw 2 cards; Windfall: gain 4 Command (Command spent first)', () => {
+  it('Royal Dispatch: draw 2 cards; Windfall: gain 3 Command (Command spent first)', () => {
     const d = cast('royal-dispatch');
     expect(d.t.players[0].hand.length).toBe(d.s.players[0].hand.length - 1 + 2);
     const w = cast('windfall');
-    expect(w.t.players[0].command).toBe(8 - 1 + 4); // Windfall costs 1; gained Command is not capped
+    expect(w.t.players[0].command).toBe(8 - 1 + 3); // Windfall costs 1; gained Command is not capped
   });
   it('Executioner\'s Oath: defeat each rival champion with Guard 1 or less', () => {
     const s = board('behind');

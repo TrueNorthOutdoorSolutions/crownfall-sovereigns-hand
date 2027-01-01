@@ -26,11 +26,11 @@ interface Journal extends Moves {
   seed: number;
   training?: boolean;
   campaign?: { id: string; difficulty: StartBout['difficulty'] };
-  lists: Pick<SavedDeck, 'main' | 'ascension' | 'name'>[];
+  lists: Pick<SavedDeck, 'main' | 'ascension' | 'name' | 'sovereign'>[];
 }
 const lists = (ids: string[]) => ids.map(id => {
-  const { name, main, ascension } = DECKS[id];
-  return { name, main, ascension };
+  const { name, main, ascension, sovereign } = DECKS[id];
+  return { name, main, ascension, sovereign };
 });
 export const setupFor = (b?: StartBout) => b?.bout.crowning ? b.bout.crowning[b.difficulty].setup : b?.bout.setup;
 
@@ -60,9 +60,9 @@ export function loadMatch(): (Ticket & { resume: Resume }) | null {
     for (const [i, id] of decks.entries()) {
       if (campaign || STARTER_DECK_IDS.includes(id)) continue;
       // A later edit to a custom deck must not change an ongoing match.
-      const { main, ascension, name } = data.lists[i];
-      if (!id.startsWith('custom-') || typeof name !== 'string' || !checkDeck(main, ascension).ok) return null;
-      registerDeck({ id: id.slice(7), name, main, ascension, updated: 0 });
+      const { main, ascension, name, sovereign } = data.lists[i];
+      if (!id.startsWith('custom-') || typeof name !== 'string' || !checkDeck(main, ascension, undefined, sovereign).ok) return null;
+      registerDeck({ id: id.slice(7), name, main, ascension, updated: 0, sovereign });
     }
     let bout: StartBout | undefined;
     if (campaign) {

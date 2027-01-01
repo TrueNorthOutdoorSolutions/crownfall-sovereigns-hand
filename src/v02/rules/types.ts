@@ -49,6 +49,12 @@ export interface PlayerState {
   /** Extra Champion Zones gained this game (Prodigy's Path and similar). */
   extraZones?: number;
   cycledOnTurn?: number;
+  /** Command owed at this player's next refill: 1 for each of their shards broken by an attack since the last one. */
+  shardCommand?: number;
+  /** This player's Sovereign card, if their deck has one. */
+  sovereign?: string;
+  /** Turn each once-per-turn Sovereign power was last used; `once` = its once-per-game power is spent. */
+  sovereignUsed?: { attack?: number; block?: number; relic?: number; scheme?: number; once?: boolean };
 }
 
 export type CombatStage = 'declared' | 'block' | 'respondDefender' | 'respondAttacker' | 'clash';

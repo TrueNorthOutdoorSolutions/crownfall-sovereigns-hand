@@ -4,6 +4,7 @@
 // The step-by-step order mirrors prototype-v0.2/RULEBOOK.md.
 import { CARDS, DECKS, RULES_VERSION, champion, edict, isChampionCard, isEdictCard, isRelicCard, isSpellCard, relic, spell } from '../content/cards';
 import type { ChampionCard, ChampionForm, DeckId, Effect, EdictRule, Keyword, RelicCard, SpellCard, Statics } from '../content/cards';
+import { SOVEREIGNS } from '../content/sovereigns';
 import type {
   Action, ApplyResult, ChampionInPlay, ChoiceOption, ClashReport, GameState, LogKind, PlayerIndex, PlayerState, QueueItem,
 } from './types';
@@ -18,6 +19,19 @@ export const SCHEME_ZONES = 3;
 export const WARD_CAP = 2;
 /** Channeler (owner-approved 2026-10-12): "Whenever you cast a Tactic" triggers only for your first two Tactics each turn. */
 export const CHANNEL_CAP = 2;
+/** Rules under trial (PROPOSED 2027-01). Balance scripts change these to compare versions. */
+export type BreakthroughRule = 'always' | 'never' | 'star3' | 'overpower' | 'keyword';
+export const RULES: { breakthrough: BreakthroughRule; shardCommand: boolean; overpower: number } = { breakthrough: 'star3', shardCommand: true, overpower: 3 };
+/** Does this attacker break a shard after defeating its blocker? */
+export function breaksThrough(att: ChampionInPlay, attackerMight: number, blockerGuard: number): boolean {
+  switch (RULES.breakthrough) {
+    case 'always': return true;
+    case 'never': return false;
+    case 'star3': return top(att).star === 3;
+    case 'overpower': return attackerMight >= blockerGuard + RULES.overpower;
+    case 'keyword': return (top(att).keywords as string[]).includes('Breakthrough');
+  }
+}
 
 // ── randomness (seeded, stored in state) ───────────────────────────────────────
 function nextRandom(s: GameState): number {
@@ -34,6 +48,27 @@ function shuffle<T>(s: GameState, arr: T[]): T[] {
   }
   return arr;
 }
+
+// ── Sovereign cards ───────────────────────────────────────────────────────────
+/** Name of whatever an effect came from: a card, or a Sovereign ("sov-<id>"). */
+const sourceName = (id: string) => (id.startsWith('sov-') ? SOVEREIGNS[id.slice(4)].name : CARDS[id].name);
+/** Is this player's Sovereign `id`, with its once-per-turn `use` still available this turn? */
+const sovereignReady = (s: GameState, p: PlayerIndex, id: string, use: 'attack' | 'block' | 'relic' | 'scheme') =>
+  s.players[p].sovereign === id && s.players[p].sovereignUsed?.[use] !== s.turn;
+function useSovereign(s: GameState, p: PlayerIndex, use: 'attack' | 'block' | 'relic' | 'scheme') {
+  s.players[p].sovereignUsed = { ...s.players[p].sovereignUsed, [use]: s.turn };
+}
+/** Once-per-game Sovereign powers: queue the effects the first time they apply. */
+function sovereignOnce(s: GameState, p: PlayerIndex, id: string, effects: Effect[], self?: number) {
+  const pl = s.players[p];
+  if (pl.sovereign !== id || pl.sovereignUsed?.once) return;
+  pl.sovereignUsed = { ...pl.sovereignUsed, once: true };
+  queueEffects(s, effects, { controller: p, source: `sov-${id}`, self }, true);
+}
+/** Mini Dragon: extra Might this player's next attacker would get. */
+const dragonBonus = (s: GameState, p: PlayerIndex) => (s.players[p].crown.length <= 3 && sovereignReady(s, p, 'minidragon', 'attack') ? 1 : 0);
+/** Tiny Golem: extra Guard this blocker would get (also used by combat previews). */
+export const sovereignBlockGuard = (s: GameState, b: ChampionInPlay) => (sovereignReady(s, b.owner, 'tinygolem', 'block') ? 2 : 0);
 
 // ── small helpers ──────────────────────────────────────────────────────────────
 export const rival = (p: PlayerIndex): PlayerIndex => (p === 0 ? 1 : 0);
@@ -80,10 +115,11 @@ export const hasTrait = (c: ChampionInPlay, trait: string) => trait === 'token' 
 /** Effects that break your own shards can't be used if they would break your last one. */
 export const selfShardCost = (effects: Effect[]) => effects.reduce((n, e) => n + (e.op === 'selfShard' ? e.n : 0), 0);
 export const relicCost = (s: GameState, r: RelicCard, p?: PlayerIndex) => Math.max(0, r.cost - (edictRule(s).relicDiscount ?? 0)
+  - (p !== undefined && sovereignReady(s, p, 'clockknight', 'relic') ? 1 : 0)
   - (p === undefined ? 0 : s.players[p].field.reduce((n, c) => n + staticsOf(c).reduce((m, st) => m + (st.relicDiscount ?? 0), 0), 0)));
 /** Seer: how much cheaper this player's Schemes are to spring. */
 export const schemeDiscount = (s: GameState, p: PlayerIndex) => s.players[p].field.reduce((n, c) => n + staticsOf(c).reduce((m, st) => m + (st.schemeDiscount ?? 0), 0), 0);
-export const schemeCost = (s: GameState, p: PlayerIndex, d: SpellCard) => Math.max(0, d.cost - schemeDiscount(s, p));
+export const schemeCost = (s: GameState, p: PlayerIndex, d: SpellCard) => Math.max(0, d.cost - schemeDiscount(s, p) - (sovereignReady(s, p, 'shadowcat', 'scheme') ? 1 : 0));
 export const ascendCost = (s: GameState, next: ChampionCard) => Math.max(0, next.cost - (edictRule(s).ascendDiscount ?? 0) - (next.star === 3 ? edictRule(s).star3Discount ?? 0 : 0));
 export const stars = (n: number) => '★'.repeat(n);
 export const champName = (c: ChampionInPlay) => `${top(c).name} ${stars(top(c).star)}`;
@@ -118,7 +154,7 @@ export function might(s: GameState, c: ChampionInPlay): number {
     if (a === c) continue;
     for (const st of staticsOf(a)) {
       m += st.auraMight ?? 0;
-      if (st.originAura && hasTrait(c, st.originAura.origin)) m += st.originAura.might ?? 0;
+      if (st.originAura && (hasTrait(c, st.originAura.origin) || (!!st.originAura.also && hasTrait(c, st.originAura.also)))) m += st.originAura.might ?? 0;
       if (st.tokenAura && c.token) m += st.tokenAura.might ?? 0;
     }
   }
@@ -132,7 +168,7 @@ export function guard(s: GameState, c: ChampionInPlay): number {
     if (a === c) continue;
     for (const st of staticsOf(a)) {
       g += st.auraGuard ?? 0;
-      if (st.originAura && hasTrait(c, st.originAura.origin)) g += st.originAura.guard ?? 0;
+      if (st.originAura && (hasTrait(c, st.originAura.origin) || (!!st.originAura.also && hasTrait(c, st.originAura.also)))) g += st.originAura.guard ?? 0;
       if (st.tokenAura && c.token) g += st.tokenAura.guard ?? 0;
     }
   }
@@ -178,7 +214,7 @@ export function newGame(opts: NewGameOptions): GameState {
     const handSize = i === s.first ? 5 : 6;
     const hand = deck.splice(deck.length - handSize, handSize).reverse();
     s.players[i] = { deckId: opts.decks[i], deck, hand, crown, fallen: [], ascension: [...d.ascension], field: [], schemes: [],
-      command: 0, commandMax: 0, ascendedOnTurn: -1, mulliganed: false };
+      command: 0, commandMax: 0, ascendedOnTurn: -1, mulliganed: false, ...(d.sovereign ? { sovereign: d.sovereign } : {}) };
   }
   log(s, 'info', `${P(s.first)} goes first. ${P(rival(s.first))} draws 6 and gets +1 Command on their first turn.`, null);
   s.pending = { kind: 'mulligan', player: s.first };
@@ -194,6 +230,7 @@ function startTurn(s: GameState) {
     s.queue.push({ kind: 'breakShard', player: s.active, reason: 'stall' });
   }
   s.queue.push({ kind: 'refill', player: s.active });
+  if (p.sovereign === 'astralowl') queueEffects(s, [{ op: 'scry' }], { controller: s.active, source: 'sov-astralowl' });
   if (s.turn !== 0) s.queue.push({ kind: 'draw', player: s.active });
   for (const c of p.field) queueEffects(s, triggers(c, 'rise'), { controller: s.active, source: c.stack[c.stack.length - 1], self: c.uid });
   s.queue.push({ kind: 'enterMain' });
@@ -241,7 +278,8 @@ function runItem(s: GameState, item: QueueItem) {
     case 'refill': {
       const pl = s.players[item.player];
       pl.commandMax = Math.min(COMMAND_MAX, pl.commandMax + 1);
-      pl.command = pl.commandMax + (s.turn === 1 ? 1 : 0) + (edictRule(s).commandBonus ?? 0);
+      pl.command = pl.commandMax + (s.turn === 1 ? 1 : 0) + (edictRule(s).commandBonus ?? 0) + (pl.shardCommand ?? 0);
+      pl.shardCommand = 0;
       return;
     }
     case 'draw': {
@@ -273,11 +311,14 @@ function breakShard(s: GameState, player: PlayerIndex, reason: 'attack' | 'break
   if (reason === 'attack' || reason === 'breakthrough') s.stats.shardsBroken[rival(player)]++;
   const why = { attack: 'an unblocked attack', breakthrough: 'Breakthrough', stall: 'the round-10 rule', deckout: 'an empty deck', sacrifice: 'a Void sacrifice' }[reason];
   log(s, 'shard', `${P(player)}'s Crown Shard breaks (${why}). ${pl.crown.length} left. It returns to their hand: ${CARDS[c].name}.`, player);
+  if (RULES.shardCommand && (reason === 'attack' || reason === 'breakthrough')) pl.shardCommand = (pl.shardCommand ?? 0) + 1;
   if (!pl.crown.length) {
     gameOver(s, rival(player), reason === 'stall' || reason === 'deckout' || reason === 'sacrifice'
       ? `${P(player)}'s last shard broke to ${why}.` : `${P(rival(player))} broke ${P(player)}'s last Crown Shard.`);
     return;
   }
+  sovereignOnce(s, player, 'runefox', [{ op: 'draw', n: 1 }]);
+  if (pl.crown.length <= 2) sovereignOnce(s, player, 'crownslime', [{ op: 'summon', token: 'token-crownling', count: 1 }]);
   const rule = edictRule(s);
   if (rule.attackShardCommand && (reason === 'attack' || reason === 'breakthrough') && s.bannerTurn !== s.turn) {
     s.bannerTurn = s.turn;
@@ -342,6 +383,8 @@ function choiceOptions(s: GameState, item: EffectItem): ChoiceOption[] | null {
     }
     case 'ascendNow':
       return me.field.filter((c) => nextAscension(s, c) && top(c).star <= (e.maxStar ?? 2) && top(c).star >= (e.minStar ?? 1)).map(champOpt);
+    case 'scry':
+      return me.deck.length ? [{ key: 'bottom', label: `Put ${CARDS[me.deck[me.deck.length - 1]].name} on the bottom` }] : [];
     case 'tuck':
       return me.hand.map((id, i) => ({ key: `h:${i}`, label: `${CARDS[id].name} (to the bottom of your deck)` }));
     case 'deployFree':
@@ -371,6 +414,7 @@ const PROMPTS: Partial<Record<Effect['op'], string>> = {
   equipFree: 'Choose a Relic from your hand to attach for free.',
   readyOther: 'Choose one of your sideways champions to ready.',
   ascendNow: 'Choose one of your champions to Ascend for free.',
+  scry: 'You may put the top card of your deck on the bottom.',
   tuck: 'Choose a card from your hand to put on the bottom of your deck.',
   unequip: 'Choose a champion whose Relic returns to its owner\'s hand.',
   mend: 'Choose a card from your hand to become a new Crown Shard.',
@@ -381,7 +425,7 @@ const PROMPTS: Partial<Record<Effect['op'], string>> = {
 function fallback(s: GameState, item: EffectItem): boolean {
   const alt = 'orElse' in item.effect ? item.effect.orElse : undefined;
   if (!alt?.length) return false;
-  log(s, 'effect', `${CARDS[item.source].name}: nothing to ${item.effect.op === 'breakScheme' || item.effect.op === 'breakRelic' ? 'break' : 'take'}, so the fallback happens instead.`, item.controller);
+  log(s, 'effect', `${sourceName(item.source)}: nothing to ${item.effect.op === 'breakScheme' || item.effect.op === 'breakRelic' ? 'break' : 'take'}, so the fallback happens instead.`, item.controller);
   queueEffects(s, alt, { controller: item.controller, source: item.source, self: item.self, ctx: item.ctx }, true);
   return true;
 }
@@ -393,14 +437,14 @@ function runEffect(s: GameState, item: EffectItem) {
   if (cond === 'vsChampion' && !(s.combat && s.combat.target !== 'crown' && s.combat.attacker === item.self)) return;
   const options = choiceOptions(s, item);
   if (options !== null) {
-    const optional = 'optional' in item.effect ? !!item.effect.optional : false;
+    const optional = item.effect.op === 'scry' || ('optional' in item.effect ? !!item.effect.optional : false);
     if (!options.length) {
       if (fallback(s, item)) return;
-      log(s, 'effect', `${CARDS[item.source].name}: no legal target, so that part does nothing.`, item.controller);
+      log(s, 'effect', `${sourceName(item.source)}: no legal target, so that part does nothing.`, item.controller);
       return;
     }
     if (options.length === 1 && !optional) { resolveEffect(s, item, options[0].key); return; }
-    s.pending = { kind: 'choose', player: item.controller, prompt: `${CARDS[item.source].name}: ${PROMPTS[item.effect.op] ?? 'Choose.'}`, options, optional, item };
+    s.pending = { kind: 'choose', player: item.controller, prompt: `${sourceName(item.source)}: ${PROMPTS[item.effect.op] ?? 'Choose.'}`, options, optional, item };
     return;
   }
   resolveEffect(s, item, null);
@@ -410,7 +454,7 @@ function resolveEffect(s: GameState, item: EffectItem, key: string | null) {
   const e = item.effect;
   const p = item.controller;
   const me = s.players[p];
-  const src = CARDS[item.source].name;
+  const src = sourceName(item.source);
   const byKey = (k: string | null) => (k && k.startsWith('u:') ? findChampion(s, Number(k.slice(2))) : null);
   const ctxChamp = (which: 'attacker' | 'defender') => {
     const uid = item.ctx?.[which];
@@ -455,6 +499,11 @@ function resolveEffect(s: GameState, item: EffectItem, key: string | null) {
       log(s, 'effect', `${src}: ${hit.length} champion${hit.length === 1 ? '' : 's'} (${e.trait}) get +${e.might} Might${e.guard ? ` and +${e.guard} Guard` : ''} this turn.`, p);
       return;
     }
+    case 'scry':
+      if (!key) return;
+      me.deck.unshift(me.deck.pop()!);
+      log(s, 'effect', `${src}: ${P(p)} puts the top card of their deck on the bottom.`, p);
+      return;
     case 'selfShard':
       for (let k = 0; k < e.n; k++) s.queue.unshift({ kind: 'breakShard', player: p, reason: 'sacrifice' });
       log(s, 'effect', `${src}: ${P(p)} breaks ${e.n === 1 ? 'one' : e.n} of their own shards.`, p);
@@ -487,6 +536,7 @@ function resolveEffect(s: GameState, item: EffectItem, key: string | null) {
       s.stats.ascends[p]++;
       log(s, 'ascend', `${P(p)} ASCENDS ${next.name} to ${stars(next.star)} for free (${src}).${e.stayReady ? ' It stays standing.' : ' It turns sideways.'}`, p);
       queueEffects(s, next.ascend, { controller: p, source: next.id, self: c.uid }, true);
+      sovereignOnce(s, p, 'babygriffin', [{ op: 'shield', target: 'self' }], c.uid);
       return;
     }
     case 'buffOthers':
@@ -748,6 +798,11 @@ function setBlocker(s: GameState, b: ChampionInPlay) {
   const att = findChampion(s, cbt.attacker)!;
   cbt.defender = b.uid;
   b.blocking = true;
+  if (sovereignBlockGuard(s, b)) {
+    b.mods.guard += sovereignBlockGuard(s, b);
+    useSovereign(s, b.owner, 'block');
+    log(s, 'effect', `Tiny Golem: ${champName(b)} gets +2 Guard this turn.`, b.owner);
+  }
   if (!hasKeyword(b, 'Bulwark')) b.exhausted = true;
   log(s, 'attack', `${champName(b)} blocks ${champName(att)}${hasKeyword(b, 'Bulwark') ? ' (Bulwark: it stays standing)' : ''}.`, b.owner);
   queueEffects(s, triggers(b, 'block'), { controller: b.owner, source: b.stack[b.stack.length - 1], self: b.uid, ctx: { attacker: att.uid, defender: b.uid } });
@@ -763,6 +818,16 @@ function applyDefenderEffects(s: GameState) {
   for (const effect of effects) {
     resolveEffect(s, { kind: 'effect', effect, controller: a.owner, source: a.stack[a.stack.length - 1], self: a.uid, ctx: { attacker: a.uid, defender: cbt.defender } }, null);
   }
+}
+
+/** A Swift Tactic is offered in every attack, blocked or not, but never when it could do nothing (TRIAL 2027-01). */
+const SWIFT_ANYTIME = true;
+function swiftUseful(s: GameState, q: PlayerIndex, d: SpellCard): boolean {
+  if (selfShardCost(d.effects) >= s.players[q].crown.length) return false;
+  if (s.combat!.defender !== null) return true;
+  // No champion is in the way: only effects that don't need a clash.
+  return d.effects.some((e) => (e.op === 'mend' && s.players[q].crown.length < SHARDS)
+    || (e.op === 'defeatGuardAtMost' && s.players[rival(q)].field.some((c) => guard(s, c) <= e.n)));
 }
 
 export function responseOptions(s: GameState, q: PlayerIndex): ChoiceOption[] {
@@ -788,10 +853,10 @@ export function responseOptions(s: GameState, q: PlayerIndex): ChoiceOption[] {
       out.push({ key: `s:${sc.sid}`, label: `Spring ${d.name} (${schemeCost(s, q, d)} Command)` });
     }
   }
-  if (cbt.defender !== null) {
+  if (cbt.defender !== null || SWIFT_ANYTIME) {
     pl.hand.forEach((id, i) => {
       const d = CARDS[id];
-      if (isSpellCard(d) && d.swift && d.cost <= pl.command) out.push({ key: `h:${i}`, label: `Cast ${d.name} (${d.cost} Command, Swift)` });
+      if (isSpellCard(d) && d.swift && d.cost <= pl.command && swiftUseful(s, q, d)) out.push({ key: `h:${i}`, label: `Cast ${d.name} (${d.cost} Command, Swift)` });
     });
   }
   return out;
@@ -889,7 +954,7 @@ function resolveClash(s: GameState, att: ChampionInPlay) {
   dDies = dGone;
   const attAlive = s.players[att.owner].field.includes(att);
   if (dGone && attAlive) queueEffects(s, triggers(att, 'defeats'), { controller: att.owner, source: att.stack[att.stack.length - 1], self: att.uid });
-  if (dGone && attAlive && cbt.target === 'crown') {
+  if (dGone && attAlive && cbt.target === 'crown' && breaksThrough(att, am, dg)) {
     notes.push('Breakthrough: 1 shard breaks.');
     log(s, 'clash', `Breakthrough: ${report.attacker} beat its blocker and survived, so 1 shard breaks.`, att.owner);
     s.queue.push({ kind: 'breakShard', player: q, reason: 'breakthrough' });
@@ -1065,6 +1130,7 @@ export function apply(prev: GameState, player: PlayerIndex, action: Action): App
       s.stats.ascends[player]++;
       log(s, 'ascend', `${P(player)} ASCENDS ${next.name} to ${stars(next.star)} for ${paid} Command (Might ${next.might}, Guard ${next.guard}). It turns sideways.`, player);
       queueEffects(s, next.ascend, { controller: player, source: next.id, self: c.uid });
+      sovereignOnce(s, player, 'babygriffin', [{ op: 'shield', target: 'self' }], c.uid);
       break;
     }
     case 'equip': {
@@ -1072,6 +1138,7 @@ export function apply(prev: GameState, player: PlayerIndex, action: Action): App
       const r = relic(id);
       const cost = relicCost(s, r, player);
       pl.command -= cost;
+      if (pl.sovereign === 'clockknight') useSovereign(s, player, 'relic');
       const c = findChampion(s, action.uid)!;
       c.relic = id;
       log(s, 'play', `${P(player)} attaches ${r.name} to ${champName(c)} (${cost} Command).`, player, id);
@@ -1109,6 +1176,11 @@ export function apply(prev: GameState, player: PlayerIndex, action: Action): App
       const a = findChampion(s, action.uid)!;
       const t = action.target === 'crown' ? null : findChampion(s, action.target)!;
       a.exhausted = true;
+      if (dragonBonus(s, player)) {
+        a.mods.might += 1;
+        useSovereign(s, player, 'attack');
+        log(s, 'effect', `Mini Dragon: ${champName(a)} gets +1 Might this turn.`, player);
+      }
       s.combat = { attacker: a.uid, attackerOwner: player, target: action.target, defender: null, stage: 'declared',
         targetWasExhausted: !!t?.exhausted, defenderEffects: [] };
       log(s, 'attack', `${champName(a)} (Might ${might(s, a)}) attacks ${t ? `${champName(t)} (Guard ${guard(s, t)})` : `${P(rival(player))}'s Crown`}.`, player);
@@ -1127,7 +1199,7 @@ export function apply(prev: GameState, player: PlayerIndex, action: Action): App
     case 'choose': {
       if (pend?.kind !== 'choose') break;
       s.pending = null;
-      if (action.key === null) log(s, 'effect', `${CARDS[pend.item.source].name}: ${P(player)} chooses not to use that part.`, player);
+      if (action.key === null) log(s, 'effect', `${sourceName(pend.item.source)}: ${P(player)} chooses not to use that part.`, player);
       else resolveEffect(s, pend.item, action.key);
       break;
     }
@@ -1149,6 +1221,7 @@ export function apply(prev: GameState, player: PlayerIndex, action: Action): App
         const d = spell(sc.card);
         pl.schemes.splice(pl.schemes.indexOf(sc), 1);
         pl.command -= schemeCost(s, player, d);
+        if (pl.sovereign === 'shadowcat') useSovereign(s, player, 'scheme');
         pl.fallen.push(sc.card);
         s.stats.schemes[player]++;
         log(s, 'scheme', `${P(player)} springs ${d.name}! ${d.text}`, player, sc.card);
@@ -1223,7 +1296,7 @@ export function predictClash(s: GameState, att: ChampionInPlay, def: ChampionInP
   def.blocking = !!opts.blocking;
   let dm = might(s, def);
   def.blocking = wasBlocking;
-  const am = might(s, att), ag = guard(s, att) - (opts.blocking && top(def).block?.some((e) => e.op === 'scorch') ? 2 : 0), dg = guard(s, def);
+  const am = might(s, att) + (!s.combat ? dragonBonus(s, att.owner) : 0), ag = guard(s, att) - (opts.blocking && top(def).block?.some((e) => e.op === 'scorch') ? 2 : 0), dg = guard(s, def) + (opts.blocking ? sovereignBlockGuard(s, def) : 0);
   const ambush = !opts.blocking && hasKeyword(att, 'Ambush') && def.exhausted;
   let defenderFalls = am > 0 && am >= dg && !def.shield;
   let attackerFalls = dm > 0 && dm >= ag && !att.shield;

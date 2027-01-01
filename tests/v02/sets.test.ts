@@ -11,6 +11,7 @@ function ok(s: GameState, p: PlayerIndex, a: Action): GameState {
 }
 function board(decks: [string, string] = ['vault', 'brood']): GameState {
   let s = newGame({ seed: 42, decks, first: 0 });
+  for (const pl of s.players) pl.sovereign = undefined; // Sovereign powers have their own tests
   s = ok(s, 0, { type: 'mulligan', redraw: false });
   s = ok(s, 1, { type: 'mulligan', redraw: false });
   s = ok(s, 0, { type: 'endTurn' });
@@ -142,7 +143,7 @@ describe('Crown Power mechanics', () => {
     s.players[0].crown = ['firebolt', 'firebolt'];
     const t = ok(s, 0, { type: 'cast', handIndex: 0 });
     expect(t.players[0].crown).toHaveLength(1);
-    expect(t.players[0].command).toBe(8 - 0 + 3);
+    expect(t.players[0].command).toBe(8 - 0 + 2); // Blood Price: trial 3 -> 2
   });
   it('Evolution: Ascension Rite ascends a ★ champion for free without using the turn\'s Ascend', () => {
     const s = board(['banner', 'ember']);

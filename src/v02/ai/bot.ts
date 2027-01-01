@@ -5,7 +5,7 @@ import { CARDS, champion, isChampionCard, isSpellCard, spell } from '../content/
 import type { ChampionCard, Card } from '../content/cards';
 import {
   actor, apply, ascendBlockReason, behind, canAttack, hasTrait, zonesFor, canBlock, findChampion, guard, handPlayability, hasKeyword, legalActions,
-  might, nextAscension, predictClash, rival, top,
+  breaksThrough, might, nextAscension, predictClash, rival, top,
 } from '../rules/engine';
 import type { Action, ChampionInPlay, GameState, PlayerIndex } from '../rules/types';
 
@@ -185,7 +185,9 @@ function chooseBlock(s: GameState, q: PlayerIndex, options: number[]): number | 
     if (!r.defenderFalls && r.attackerFalls) sc = 100 + val(a);
     else if (!r.defenderFalls) sc = 50;
     else if (r.attackerFalls) sc = val(a) - val(b) + (left <= d + 1 ? 30 : 0) + 1;
-    else sc = left <= d ? 80 : left <= d + 1 ? 8 - val(b) / 2 : -100;
+    // The blocker falls and the attacker lives. If that still breaks a shard it only buys time; if the Crown is safe, a cheap body is worth spending.
+    else if (breaksThrough(a, r.am, r.dg)) sc = left <= d ? 80 : left <= d + 1 ? 8 - val(b) / 2 : -100;
+    else sc = left <= d ? 80 : d * 5 + (left <= d + 1 ? 6 : 0) - val(b);
     if (!best || sc > best.sc) best = { uid, sc };
   }
   return best && best.sc > 0 ? best.uid : null;
@@ -219,9 +221,32 @@ function chooseResponse(s: GameState, p: PlayerIndex, keys: string[]): string | 
       if (e.op === 'buff' && e.target === 'defender' && r.defenderFalls && might(s, a) < guard(s, d) + e.guard) return key;
       if (e.op === 'buff' && e.target === 'attacker' && r.defenderFalls && might(s, a) + e.might < guard(s, d)) return key;
       if (e.op === 'scorch' && e.target === 'attacker' && !r.attackerFalls && might(s, d) >= guard(s, a) - e.n && might(s, d) > 0) return key;
+    } else if (!d) {
+      const e = spell(pl.hand[Number(key.slice(2))]).effects[0];
+      if (e.op === 'mend' && left <= 3) return key;
+      if (e.op === 'defeatGuardAtMost' && (guard(s, a) <= e.n && !a.shield || s.players[rival(p)].field.filter((c) => guard(s, c) <= e.n).length >= 2)) return key;
     } else if (d && r) {
       const id = pl.hand[Number(key.slice(2))];
       const e = spell(id).effects[0];
+      // Swift beyond plain buffs (TRIAL 2027-01).
+      if (e.op === 'scorch') {
+        const mine = defending ? d : a, foe = defending ? a : d;
+        const falls = defending ? r.attackerFalls : r.defenderFalls;
+        if (!falls && !foe.shield && might(s, mine) > 0 && might(s, mine) >= guard(s, foe) - e.n) return key;
+        continue;
+      }
+      if (e.op === 'shield') { if (!(defending ? d : a).shield && (defending ? r.defenderFalls : r.attackerFalls)) return key; continue; }
+      if (e.op === 'defeatGuardAtMost') {
+        const hit = s.players[rival(p)].field.filter((c) => guard(s, c) <= e.n && !c.shield);
+        if (hit.length >= 2 || hit.some((c) => c.uid === (defending ? a : d).uid && !(defending ? r.attackerFalls : r.defenderFalls))) return key;
+        continue;
+      }
+      if (e.op === 'selfShard') {
+        const up = spell(id).effects.find((x) => x.op === 'buffAll');
+        const falls = defending ? r.attackerFalls : r.defenderFalls;
+        if (up?.op === 'buffAll' && !falls && left > 2 && might(s, defending ? d : a) + up.might >= guard(s, defending ? a : d)) return key;
+        continue;
+      }
       if (e.op !== 'buff') continue;
       if (defending) {
         if (e.guard && r.defenderFalls && might(s, a) < guard(s, d) + e.guard) return key;
@@ -249,6 +274,10 @@ function chooseOption(s: GameState, p: PlayerIndex): string | null {
       return `u:${pool.sort((a, b) => val(b) - val(a))[0].uid}`;
     }
     case 'shield': case 'gateBlock':
+      if (op === 'shield' && s.combat) {
+        const inClash = champs.find((c) => c.uid === s.combat!.attacker || c.uid === s.combat!.defender);
+        if (inClash) return `u:${inClash.uid}`;
+      }
       if (op === 'gateBlock') {
         const a = findChampion(s, s.combat!.attacker)!;
         const ranked = champs.map((b) => ({ b, r: predictClash(s, a, b, { blocking: true }) }))
@@ -262,6 +291,13 @@ function chooseOption(s: GameState, p: PlayerIndex): string | null {
     }
     case 'readyOther': case 'ascendNow':
       return `u:${champs.sort((a, b) => val(b) - val(a))[0].uid}`;
+    case 'scry': {
+      // Keep what can be played soon; move a spare expensive card early on, or a cheap one late.
+      const pl = s.players[p];
+      const d = CARDS[pl.deck[pl.deck.length - 1]] as { cost: number; kind: string };
+      const bodies = pl.hand.filter((x) => CARDS[x].kind === 'champion').length;
+      return d.cost > pl.commandMax + 3 || (d.kind !== 'champion' && bodies === 0) || (pl.commandMax >= 6 && d.cost <= 1) ? pend.options[0].key : null;
+    }
     case 'tuck': {
       const pl = s.players[p];
       return pend.options.map((o) => ({ key: o.key, w: cardWorth(CARDS[pl.hand[Number(o.key.slice(2))]]) })).sort((a, b) => a.w - b.w)[0].key;
