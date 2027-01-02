@@ -7,11 +7,11 @@ import { useProgress } from '../../progress/stats';
 import { SetPreview } from '../collect/SetPreview';
 import { Sigil } from '../Regalia';
 import React, { useMemo, useState } from 'react';
-import { ALL_LINES, ORIGIN_COLORS } from '../../content/cards';
+import { CARDS, isChampionCard, ALL_LINES, ORIGIN_COLORS } from '../../content/cards';
 import type { ChampionLine } from '../../content/cards';
 import { TRAIT_ICONS, portraitImage } from '../cardart';
-import { CardShelf } from '../CardReader';
-import { GLOSSARY, artUrl } from '../cardview';
+import { CardReader } from '../CardReader';
+import { CardFace, GLOSSARY, artUrl } from '../cardview';
 import { RulesModal } from '../Match';
 import { Wallet } from '../collect/Shop';
 import './codex.css';
@@ -160,19 +160,48 @@ function ChampionGrid({ onPick, filters, setFilters }: {
   );
 }
 
+const formIds = (l: ChampionLine) => { const lid = l.lineId ?? l.canonId; return l.forms.map((f) => (f.star === 1 ? lid : `${lid}-${f.star}`)); };
+
+function ChampionForms({ line, other }: { line: ChampionLine; other?: ChampionLine }) {
+  const [star, setStar] = useState<number>();
+  const [swapped, swap] = useState(false);
+  function forms(l: ChampionLine) {
+    return formIds(l).map(id => CARDS[id]).filter(isChampionCard);
+  }
+  const cards = forms(line);
+  const counterparts = other ? forms(other) : [];
+  const shown = swapped ? counterparts : cards;
+  const current = shown.find(c => c.star === star);
+  const alternate = (swapped ? cards : counterparts).find(c => c.star === star);
+  return <div className="cx-cards">
+    {cards.map(c => <button key={c.id} type="button" className="shelf-card"
+      aria-label={`Inspect ${c.name}, Set ${c.set ?? 1}, ${c.star} star, Might ${c.might}, Guard ${c.guard}`}
+      onClick={() => { swap(false); setStar(c.star); }}>
+      <CardFace id={c.id}/>
+      <span className="cx-rank" aria-hidden="true">
+        <b>{'★'.repeat(c.star)}</b>
+        <span>M {c.might}</span><span>G {c.guard}</span>
+      </span>
+    </button>)}
+    {current && <CardReader id={current.id} closeLabel="Back to Codex" onClose={() => setStar(undefined)}
+      browse={{ index: shown.indexOf(current), length: shown.length, label: 'Set ' + (current.set ?? 1), select: i => setStar(shown[i].star) }}
+      compare={alternate && <button className="cx-swap" onClick={() => swap(!swapped)}>See Set {alternate.set ?? 1} · {'★'.repeat(alternate.star)}</button>}/>}
+  </div>;
+}
+
 function ChampionPage({ id, ...routes }: Routes & { id: string }) {
   const c = CHAMPIONS.find((x) => x.id === id)!;
   const record = useMastery()(id);
   const [replay, play] = useState<string>();
-  const ids = (l: ChampionLine) => { const lid = l.lineId ?? l.canonId; return l.forms.map((f) => (f.star === 1 ? lid : `${lid}-${f.star}`)); };
+
   return (
     <div className="cx-page">
       <header className="cx-head" style={{ ['--oc' as string]: ORIGIN_COLORS[c.s1.origins[0]] ?? '#c9a24a' }}>
         <span className="cx-portrait big" style={{ backgroundImage: `url(${portraitImage(c.id + '-3') ?? artUrl(c.id, 3)})` }} />
         <div>
           <h3>{c.s1.name}</h3><div className="cx-title">{c.s1.title}</div>
-          <VoicePreview ids={ids(c.s1)}/>
-          <EntrancePreview id={ids(c.s1)[0]}/>
+          <VoicePreview ids={formIds(c.s1)}/>
+          <EntrancePreview id={formIds(c.s1)[0]}/>
           <div className="cx-tags">
             <span>Tier {ROMAN[c.s1.tier]}</span>
             {c.s1.origins.map((o) => <span key={o} className="origin">{nice(o)}</span>)}
@@ -190,10 +219,10 @@ function ChampionPage({ id, ...routes }: Routes & { id: string }) {
       <MasteryRoutes id={id} {...routes}/>
       <section>
       <div className="section-h">The Shattered Crown · Set 1</div>
-      <div className="cx-cards"><CardShelf ids={ids(c.s1)} label="Set 1" size="md"/></div>
+      <ChampionForms line={c.s1} other={c.s2}/>
       {c.s2 && <>
         <div className="section-h">Beneath the Arena · Set 2 preview <small className="cx-note">{c.s2.title}</small></div>
-        <div className="cx-cards"><CardShelf ids={ids(c.s2)} label="Set 2" size="md"/></div>
+        <ChampionForms line={c.s2} other={c.s1}/>
       </>}
       </section>
       <article>
@@ -203,7 +232,7 @@ function ChampionPage({ id, ...routes }: Routes & { id: string }) {
       <Seasons id={id}/>
       <div className="aw-replays">
         {[c.s1,c.s2].map((line,i) => line && <button type="button" className="aw-play" key={i}
-          onClick={() => play(ids(line)[2])}>★ Watch Set {i + 1} Awakening</button>)}
+          onClick={() => play(formIds(line)[2])}>★ Watch Set {i + 1} Awakening</button>)}
       </div>
       {replay && <AscendFx m={{ cardId:replay, key:1, star:3, mine:true }} fast={false} onDone={() => play(undefined)}/>}
       </article>

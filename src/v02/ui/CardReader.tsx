@@ -22,6 +22,7 @@ export function KeywordHelp({ id }: { id: string }) {
 type ReaderProps = {
   id: string;
   artwork?: React.ReactNode;
+  compare?: React.ReactNode;
   live?: { might: number; guard: number };
   browse?: { index: number; length: number; label: string; select: (i: number) => void };
   onClose: () => void;
@@ -30,7 +31,7 @@ type ReaderProps = {
 };
 
 /** Keep navigation outside the play controls. Browsing never executes a hand action. */
-export function CardReader({ id, artwork, live, browse, onClose, closeLabel, children }: ReaderProps) {
+export function CardReader({ id, artwork, compare, live, browse, onClose, closeLabel, children }: ReaderProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const layout = useRef<HTMLDivElement>(null);
   const swipe = useRef<{ x: number; y: number } | null>(null);
@@ -94,6 +95,7 @@ export function CardReader({ id, artwork, live, browse, onClose, closeLabel, chi
           <div ref={body} tabIndex={0} className="reader-body" aria-live="polite">
             <small>Set {c.set ?? 1} · {kind} {unit && '★'.repeat(c.star)}</small>
             <h2>{c.name}</h2>
+            {compare}
             <VoicePreview ids={[id]}/>
             {unit && c.family === 'champion' && <p className="reader-title">{c.title}</p>}
             <div className="reader-stats">

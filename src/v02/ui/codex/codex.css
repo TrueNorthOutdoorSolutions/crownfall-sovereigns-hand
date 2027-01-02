@@ -65,3 +65,13 @@
 @media (max-width: 940px), (orientation: portrait) {
   .codex .cx-cards { justify-content: center }
 }
+
+.cx-rank { display:none }
+.reader .cx-swap { margin:4px 10px 4px 0; padding:8px 12px; color:#ffdf9b; border-color:#d9b67988; font-size:16px }
+@media(max-width:700px) {
+  .codex .cx-cards { flex-wrap:nowrap; gap:6px }
+  .codex .cx-cards .cardface { zoom:.45; zoom:min(.95,calc((100vw - 48px) / 600px)) }
+  .cx-rank { display:grid; grid-template-columns:1fr 1fr; gap:3px; margin-top:5px; font:600 14px var(--ui); color:#ffc195 }
+  .cx-rank b { grid-column:1/-1; color:#ffda91; letter-spacing:2px }
+  .cx-rank span:last-child { color:#98dcff }
+}
