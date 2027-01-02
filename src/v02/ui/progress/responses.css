@@ -1,0 +1,29 @@
+.puzzle-series { display:flex; gap:10px; justify-content:center; margin:10px auto 0 }
+.puzzle-series .chip[aria-pressed=true] { background:#174a4e; color:#ffe2a1; border-color:#e1ba76 }
+.quests .puzzle-steps { margin:8px 0 }
+.response-layout { display:grid; grid-template-columns:1fr 1fr 1.1fr; gap:14px; font:17px/1.3 var(--ui); max-height:550px; overflow:auto }
+.response-layout>div { border-radius:10px; border:1px solid #50808a; padding:18px; background:linear-gradient(130deg,#133544,#061526) }
+.response-layout .response-board { border-color:#b99663 }
+.response-layout :is(h3,h4) { font-size:24px; margin:6px 0 }
+.response-layout small { color:#a0e6dc; font-size:15px }
+.response-unit,.response-tools { display:flex; gap:10px; align-items:center; margin:10px 0 }
+.response-unit img { width:64px; height:64px; object-fit:cover; border:1px solid #e2b970; border-radius:8px }
+.response-unit em { color:#ffb896; margin-left:8px; font-size:15px }
+.response-layout b { color:#ffdf99 }
+.response-cards>div { padding:10px 0; border-top:1px solid #51838b }
+.response-cards b { display:block; margin:4px 0 }
+.response-actions ol { padding-left:22px; color:#d4e5e9; font-size:16px }
+.response-actions .btn,.response-move { width:100%; margin:6px 0; white-space:normal }
+.response-move { padding:12px; font:600 17px var(--ui); color:#ffebc4; border:1px solid #8e896a; border-radius:6px; background:#0c2031; cursor:pointer }
+.response-move:hover,.response-move:focus-visible { border-color:#ffdc8c; background:#194756 }
+.response-tools { flex-wrap:wrap; gap:5px }
+.response-tools .chip { padding:7px 10px; font-size:15px }
+@media(max-width:1100px),(orientation:portrait) {
+  .response-layout { grid-template-columns:1fr; max-height:none; overflow:visible; font-size:16px }
+  .response-layout>div { padding:12px }
+  .response-unit img { width:52px; height:52px }
+  .response-lab .puzzle-steps button { padding:8px 4px; min-width:36px }
+}
+.response-cards strong { display:block; margin-top:5px; color:#ffc495; font-size:15px }
+.response-cards [data-available=true] strong { color:#90f1cc }
+.response-cards [data-available=true] { border-left:2px solid #70ccae; padding-left:12px; background:linear-gradient(90deg,#20544a88,transparent) }

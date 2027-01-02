@@ -140,7 +140,7 @@ function referenceFace(i) {
     <li><b>Block</b> (Crown only): one ready champion, turned sideways (Bulwark: stays up).</li>
     <li><b>Respond</b>: defender 1 Scheme/Swift, then attacker 1 Swift.</li>
     <li><b>Clash</b>: Might ≥ Guard defeats. Both at once.</li>
-    <li><b>Unblocked</b>: break 1 shard (★★★: 2). <b>Breakthrough</b>: beat the blocker and survive, break 1.</li></ol>
+    <li><b>Unblocked</b>: break 1 shard (★★★: 2). <b>Blocked</b>: no shards break, even if the blocker falls.</li></ol>
     <div class="refh">ASCEND</div><p>On field since your turn began · pay ↑ · place on top · <b>turn it sideways</b> · resolve Ascend:</p><div class="foot"><span>REFERENCE</span><span></span><span>v${RULES_VERSION}</span></div></div>`;
   return `<div class="card ref"><div class="refh">KEYWORDS</div><dl>
     <dt>Shield</dt><dd>Next time it would be defeated, remove the token instead.</dd>

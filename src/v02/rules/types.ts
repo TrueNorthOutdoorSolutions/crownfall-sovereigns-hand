@@ -19,6 +19,8 @@ export interface ChampionInPlay {
   readiedTurn: number;
   /** Attached Relic card id. */
   relic?: string | null;
+  /** Owner of the Relic when it was taken from the rival (Rogue); otherwise the champion's owner. */
+  relicOwner?: PlayerIndex;
   /** Summoned token: it vanishes when defeated instead of going to the Fallen pile. */
   token?: boolean;
 }
@@ -37,6 +39,10 @@ export interface PlayerState {
   command: number;
   commandMax: number;
   ascendedOnTurn: number;
+  /** How many times this player has Ascended on ascendedOnTurn (2 allowed with the Crown of the First Realm). */
+  ascendsOnTurn?: number;
+  /** Tactics this player has cast this turn (Channelers trigger for the first two only). */
+  tacticsCast?: { turn: number; n: number };
   mulliganed: boolean;
   /** The Edict this player owns that is currently in play. */
   edictCard?: string | null;
@@ -81,9 +87,11 @@ export type Pending =
 
 export type LogKind = 'turn' | 'play' | 'ascend' | 'attack' | 'clash' | 'shard' | 'scheme' | 'effect' | 'info' | 'win';
 
-export interface LogEntry { n: number; turn: number; player: PlayerIndex | null; kind: LogKind; text: string }
+/** `card`: the card a play/spring/proclaim entry is about (drives the on-screen card spotlight). */
+export interface LogEntry { n: number; turn: number; player: PlayerIndex | null; kind: LogKind; text: string; card?: string }
 
 export interface ClashReport {
+  blocked: boolean;
   n: number;
   attacker: string;
   defender: string;
@@ -130,7 +138,7 @@ export type Action =
   | { type: 'equip'; handIndex: number; uid: number }
   | { type: 'playEdict'; handIndex: number }
   | { type: 'cycle'; handIndex: number }
-  | { type: 'ascend'; uid: number }
+  | { type: 'ascend'; uid: number; card?: string }
   | { type: 'toBattle' }
   | { type: 'attack'; uid: number; target: 'crown' | number }
   | { type: 'endBattle' }

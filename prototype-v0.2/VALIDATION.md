@@ -33,7 +33,7 @@ node prototype-v0.2/tools/build-print.mjs   # print kit + PDFs
 | Attacks / blocks / Schemes sprung / Shardfalls per game | 14.8 / 3.9 / 2.8 / 0.6 | — |
 
 **Variants tested** (full numbers in `sim-results.json`):
-- Without Breakthrough, the stall rule fires in 16.1% of games instead of 11.5%. Breakthrough stays.
+- Without Breakthrough, the stall rule fires in 16.1% of games instead of 11.5%. Breakthrough stays (re-checked 2026-12-16 in the digital engine: removing it raised round-10 and deck-out endings in all 15 starter pairings, by 2 to 8 points).
 - Without the second player's extra card, the first player wins 57.8%. Without the second player's extra Command, 58.1%. Both compensations stay.
 - Tier V and evolution variants are covered in DESIGN_ANSWERS.md.
 
@@ -81,3 +81,6 @@ node prototype-v0.2/tools/build-print.mjs   # print kit + PDFs
 - **Mutation test.** Deliberately breaking three Set 2 card texts (Kael's Arrival, Iron Plate's Guard, Crystal Mite's Loot) made the validator fail on exactly those three cards (four checks). Restoring them returned it to zero failures.
 - **Gameplay tests: 52 for V0.2 (69 including the unchanged V0.1 suite).** `tests/v02/sets.test.ts` (15 new): Relics attach, add stats and follow the champion to the Fallen pile; one per champion; Emblems and the Crown of the First Realm add Origins; the Sovereign Crown adds a Champion Zone; free attach on Arrival; Edicts apply to both players and replace each other; tokens vanish; Monster Loot; the Clockwork Hydra splits; the Spider Queen summons each turn; Void can't break your last shard; Ascension Rite; Prodigy's Path; seeded coin flips; Crests. It also plays full AI games for all 16 deck pairings.
 - **Balance run** (`npm run sim:v02`, 1,000 games per pairing, 6,000 total, `validation/engine-sim.json`): Banner 51.0 vs Ember 49.0; Vault 54.5 vs Brood 45.5. Cross-set the spread is wider (Ember beats Brood 59.5%). Overall: Ember 55.1, Vault 49.3, Banner 48.3, Brood 47.3. First player 47–51% in every pairing. 0 conservation failures. The full table is in `SETS.md`.
+
+- **2026-10-16 Monster check** (`npx tsx scripts/v02-sim.ts 1000`, all six starters, 15,000 games). Before: Banner 47.9, Ember 52.4, Iron 49.9, Veil 52.1, Vault 46.3, Brood 51.4. Trial +1 Guard on all four Monsters: Brood 57.1 (too strong, reverted). Adopted (owner: "a tad tougher"): **Crystal Mite 1/2 → 1/3** only: Banner 47.2, Ember 52.0, Iron 49.7, Veil 52.0, Vault 46.1, Brood 53.1. Card art patched (Guard shield from Lady Volt 048). Vault Delvers is now the lowest deck.
+- **2026-10-16 Vault Delvers tune** (deck list only, no card changes). Tried: 2nd Crown Hex: War for Unbinding Charm (Vault 47.7); 2nd Knuckle for Titan Rho (46.6); both (48.1, adopted); both + Colossus Edge for Iron Plate (45.7). Result: Banner 47.0, Ember 51.3, Iron 49.2, Veil 51.4, Vault 48.1, Brood 52.9 (spread 5.9 points, was 7.0). Banner left alone (paper-tested deck).

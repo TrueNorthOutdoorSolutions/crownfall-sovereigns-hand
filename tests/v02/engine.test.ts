@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { apply, cardsInZones, guard, legalActions, might, newGame } from '../../src/v02/rules/engine';
+import { matchDelta, summarizeMatch } from '../../src/v02/progress/stats';
 import { chooseAction, playOut } from '../../src/v02/ai/bot';
 import type { Action, ChampionInPlay, GameState, PlayerIndex } from '../../src/v02/rules/types';
 
@@ -159,7 +160,42 @@ describe('combat', () => {
     t = ok(t, 1, { type: 'block', uid: fen });
     while (t.pending?.kind === 'shardfall') t = ok(t, 1, { type: 'shardfall', use: false });
     expect(find(t, fen)).toBeUndefined();
+    expect(find(t, k3)).toBeDefined();
+    expect(t.lastClash?.blocked).toBe(true);
     expect(t.players[1].crown.length).toBe(4);
+    expect(t.stats.shardsBroken).toEqual([1, 0]);
+  });
+  it('Breakthrough can break the final shard (attacker saved by its Shield)', () => {
+    const s = board();
+    const k = put(s, 0, ['kael', 'kael-2'], { shield: true });
+    const f = put(s, 1, ['fen', 'fen-2']);
+    s.players[1].crown = ['bloodscent'];
+    let t = ok(s, 0, { type: 'toBattle' });
+    t = ok(t, 0, { type: 'attack', uid: k, target: 'crown' });
+    t = ok(t, 1, { type: 'block', uid: f });
+    expect(t.lastClash).toMatchObject({ blocked: true, attackerDefeated: false, defenderDefeated: true });
+    expect(t.phase).toBe('over');
+    expect(t.winner).toBe(0);
+    expect(t.stats.shardsBroken).toEqual([1, 0]);
+  });
+  it.each([false])('a blocker that takes the attacker down with it protects the final shard (attacker Shield = %s)', (shield) => {
+    const s = board();
+    const k = put(s, 0, ['kael', 'kael-2'], { shield });
+    const f = put(s, 1, ['fen', 'fen-2']);
+    s.players[1].crown = ['bloodscent'];
+    let t = ok(s, 0, { type: 'toBattle' });
+    t = ok(t, 0, { type: 'attack', uid: k, target: 'crown' });
+    t = ok(t, 1, { type: 'block', uid: f });
+    expect(t.lastClash).toMatchObject({ blocked: true, attackerDefeated: !shield, defenderDefeated: true });
+    expect(t.winner).toBeNull();
+    expect(t.pending).toBeNull();
+    expect(t.players[1].crown).toEqual(['bloodscent']);
+    expect(t.stats.shardsBroken).toEqual([0, 0]);
+    const summary = summarizeMatch(t, {}, { me: 1, won: false, deckId: 'ember', mode: 'ai' });
+    expect(summary.shardsLost).toBe(0);
+    expect(summary.shardsLeft).toBe(1);
+    const attacker = summarizeMatch(t, {}, { me: 0, won: false, deckId: 'banner', mode: 'ai' });
+    expect(matchDelta(attacker).sum?.shards_broken ?? 0).toBe(0);
   });
   it('a Shield stops one defeat', () => {
     const s = board();
@@ -231,7 +267,7 @@ describe('Ascension', () => {
     const g = put(s, 1, ['grizz']);
     const t = ok(s, 0, { type: 'ascend', uid: so });
     expect(guard(t, find(t, g)!)).toBe(2);
-    expect(might(t, find(t, so)!)).toBe(10);
+    expect(might(t, find(t, so)!)).toBe(12);
   });
 });
 
@@ -305,12 +341,14 @@ describe('turn limits and victory', () => {
     s.active = 0;
     const t = ok(s, 0, { type: 'endTurn' });
     expect(t.players[1].crown.length).toBe(4);
+    expect(t.stats.shardsBroken).toEqual([0, 0]);
   });
   it('an empty deck breaks a shard instead of drawing', () => {
     const s = board();
     s.players[1].deck = [];
     const t = ok(s, 0, { type: 'endTurn' });
     expect(t.players[1].crown.length).toBe(4);
+    expect(t.stats.shardsBroken).toEqual([0, 0]);
   });
   it('hand limit 8: discard down at end of turn', () => {
     const s = board();
@@ -324,12 +362,13 @@ describe('turn limits and victory', () => {
   });
   it('the game ends the moment the last shard breaks', () => {
     const s = board();
-    s.players[1].crown = ['firebolt'];
+    s.players[1].crown = ['bloodscent']; // Last-shard loss takes priority over Shardfall.
     const a = put(s, 0, ['rowan']);
     let t = ok(s, 0, { type: 'toBattle' });
     t = ok(t, 0, { type: 'attack', uid: a, target: 'crown' });
     expect(t.phase).toBe('over');
     expect(t.winner).toBe(0);
+    expect(t.endReason).toContain('last Crown Shard');
     expect(legalActions(t)).toEqual([]);
   });
 });

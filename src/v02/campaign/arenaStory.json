@@ -1,0 +1,1206 @@
+{
+  "source": "TrueNorthOutdoorSolutions/crownfall-arena-of-ascension",
+  "revision": "0f938e1f019d5db3dceac17c953867b26d521e53",
+  "scenes": [
+    {
+      "key": "00.01",
+      "title": "Opening cinematic: The Crown Fell",
+      "kind": "cinematic",
+      "priority": "critical",
+      "items": [
+        {
+          "line": {
+            "id": "ACT01.ENC00.SC01.L001",
+            "speaker": "narrator",
+            "name": "Narrator",
+            "branch": null,
+            "text": "Long ago, the Crown fell.",
+            "announcerLine": null
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC00.SC01.L002",
+            "speaker": "narrator",
+            "name": "Narrator",
+            "branch": null,
+            "text": "Its pieces scattered across every realm.",
+            "announcerLine": null
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC00.SC01.L003",
+            "speaker": "narrator",
+            "name": "Narrator",
+            "branch": null,
+            "text": "Where it came to rest, a kingdom floats above the clouds, and at its heart stands the Arena.",
+            "announcerLine": null
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC00.SC01.L004",
+            "speaker": "narrator",
+            "name": "Narrator",
+            "branch": null,
+            "text": "Again and again, the realms send their Sovereigns to claim it. Again and again, champions answer.",
+            "announcerLine": null
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC00.SC01.L005",
+            "speaker": "announcer",
+            "name": "The Announcer",
+            "branch": null,
+            "text": "The Arena of Ascension opens.",
+            "announcerLine": "match.welcome.01"
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC00.SC01.L006",
+            "speaker": "narrator",
+            "name": "Narrator",
+            "branch": null,
+            "text": "And now, a new Sovereign has come.",
+            "announcerLine": null
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC00.SC01.L007",
+            "speaker": "announcer",
+            "name": "The Announcer",
+            "branch": null,
+            "text": "Welcome, Sovereign. Watch, learn, and rise.",
+            "announcerLine": "tutorial.first_match.01"
+          }
+        },
+        {
+          "onscreen": "Act I · The Broken Oath"
+        }
+      ]
+    },
+    {
+      "key": "00.02",
+      "title": "Act I finale: What the Ground Remembered",
+      "kind": "cinematic",
+      "priority": "critical",
+      "items": [
+        {
+          "line": {
+            "id": "ACT01.ENC00.SC02.L001",
+            "speaker": "narrator",
+            "name": "Narrator",
+            "branch": null,
+            "text": "The Golem fell. The courtyard was quiet for the first time since you came.",
+            "announcerLine": null
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC00.SC02.L002",
+            "speaker": "kael",
+            "name": "Kael",
+            "branch": null,
+            "text": "We did it. You did it, Sovereign.",
+            "announcerLine": null
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC00.SC02.L003",
+            "speaker": "elara",
+            "name": "Elara",
+            "branch": null,
+            "text": "Everyone stand still and let me look at you. All of you.",
+            "announcerLine": null
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC00.SC02.L004",
+            "speaker": "rowan",
+            "name": "Rowan",
+            "branch": null,
+            "text": "The wind is very quiet. I think it is impressed.",
+            "announcerLine": null
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC00.SC02.L005",
+            "speaker": "aurelia",
+            "name": "Aurelia",
+            "branch": "aurelia",
+            "text": "You stood with me, Sovereign. I will not forget it. Neither will the Realm.",
+            "announcerLine": null
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC00.SC02.L006",
+            "speaker": "varr",
+            "name": "General Varr",
+            "branch": "aurelia",
+            "text": "My oath still stands, Commander. I will hold it from where you cannot see me.",
+            "announcerLine": null
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC00.SC02.L007",
+            "speaker": "aurelia",
+            "name": "Aurelia",
+            "branch": "aurelia",
+            "text": "Then hold it well, General. We will meet again.",
+            "announcerLine": null
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC00.SC02.L008",
+            "speaker": "varr",
+            "name": "General Varr",
+            "branch": "varr",
+            "text": "You kept my oath whole, Sovereign. Few would have understood it.",
+            "announcerLine": null
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC00.SC02.L009",
+            "speaker": "aurelia",
+            "name": "Aurelia",
+            "branch": "varr",
+            "text": "You chose well for him. Now I keep my word and go home. For now.",
+            "announcerLine": null
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC00.SC02.L010",
+            "speaker": "varr",
+            "name": "General Varr",
+            "branch": "varr",
+            "text": "Go carefully, Commander. The line will be waiting.",
+            "announcerLine": null
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC00.SC02.L011",
+            "speaker": "hexie",
+            "name": "Hexie",
+            "branch": null,
+            "text": "Nobody turned anybody into a toad today. I think that is a record.",
+            "announcerLine": null
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC00.SC02.L012",
+            "speaker": "bolt",
+            "name": "Bolt",
+            "branch": null,
+            "text": "Door secured. Next door: unknown. Unit B-07 will follow.",
+            "announcerLine": null
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC00.SC02.L013",
+            "speaker": "narrator",
+            "name": "Narrator",
+            "branch": null,
+            "text": "Above them, the Arena waited. It always waits.",
+            "announcerLine": null
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC00.SC02.L014",
+            "speaker": "announcer",
+            "name": "The Announcer",
+            "branch": null,
+            "text": "The Crown turns its gaze again.",
+            "announcerLine": "stage.begin.03"
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC00.SC02.L015",
+            "speaker": "narrator",
+            "name": "Narrator",
+            "branch": null,
+            "text": "Far away, the forests of the Greenwall had sent something small toward the Crownfall.",
+            "announcerLine": null
+          }
+        },
+        {
+          "onscreen": "Act I complete · Act II · The Greenwall Awakens is now open"
+        }
+      ]
+    },
+    {
+      "key": "01.01",
+      "title": "Arrival in the courtyard",
+      "kind": "briefing",
+      "priority": "critical",
+      "items": [
+        {
+          "line": {
+            "id": "ACT01.ENC01.SC01.L001",
+            "speaker": "narrator",
+            "name": "Narrator",
+            "branch": null,
+            "text": "The royal courtyard of the floating kingdom, at the foot of the Arena. The stones are cracked, and the cracks are glowing.",
+            "announcerLine": null
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC01.SC01.L002",
+            "speaker": "kael",
+            "name": "Kael",
+            "branch": null,
+            "text": "A Sovereign! At last. I mean, greetings, Sovereign. I am Kael.",
+            "announcerLine": null
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC01.SC01.L003",
+            "speaker": "kael",
+            "name": "Kael",
+            "branch": null,
+            "text": "Everyone here wants the Crown. I only want to be worthy of it. Let me fight for you.",
+            "announcerLine": null
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC01.SC01.L004",
+            "speaker": "rowan",
+            "name": "Rowan",
+            "branch": null,
+            "text": "Somebody has been practising that.",
+            "announcerLine": null
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC01.SC01.L005",
+            "speaker": "rowan",
+            "name": "Rowan",
+            "branch": null,
+            "text": "Rowan. Give me a bow and something worth shooting, and we shall get along just fine.",
+            "announcerLine": null
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC01.SC01.L006",
+            "speaker": "kael",
+            "name": "Kael",
+            "branch": null,
+            "text": "The cracks. Something is coming up through them.",
+            "announcerLine": null
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC01.SC01.L007",
+            "speaker": "rowan",
+            "name": "Rowan",
+            "branch": null,
+            "text": "Crystal Mites. Small, sharp, and rather unpleasant. Shall we, Sovereign?",
+            "announcerLine": null
+          }
+        }
+      ]
+    },
+    {
+      "key": "01.03",
+      "title": "The fight begins",
+      "kind": "battle",
+      "priority": "ambient",
+      "items": [
+        {
+          "line": {
+            "id": "ACT01.ENC01.SC03.L001",
+            "speaker": "kael",
+            "name": "Kael",
+            "branch": null,
+            "text": "I will be worthy.",
+            "announcerLine": null
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC01.SC03.L002",
+            "speaker": "rowan",
+            "name": "Rowan",
+            "branch": null,
+            "text": "The wind is kind today.",
+            "announcerLine": null
+          }
+        }
+      ]
+    },
+    {
+      "key": "01.04",
+      "title": "Victory",
+      "kind": "victory",
+      "priority": "important",
+      "items": [
+        {
+          "line": {
+            "id": "ACT01.ENC01.SC04.L001",
+            "speaker": "kael",
+            "name": "Kael",
+            "branch": null,
+            "text": "One step closer.",
+            "announcerLine": null
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC01.SC04.L002",
+            "speaker": "rowan",
+            "name": "Rowan",
+            "branch": null,
+            "text": "Clean shots.",
+            "announcerLine": null
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC01.SC04.L003",
+            "speaker": "kael",
+            "name": "Kael",
+            "branch": null,
+            "text": "There are more beneath these stones. I can feel it.",
+            "announcerLine": null
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC01.SC04.L004",
+            "speaker": "rowan",
+            "name": "Rowan",
+            "branch": null,
+            "text": "There usually are.",
+            "announcerLine": null
+          }
+        },
+        {
+          "onscreen": "Kael and Rowan join your company"
+        }
+      ]
+    },
+    {
+      "key": "01.05",
+      "title": "Defeat",
+      "kind": "defeat",
+      "priority": "important",
+      "items": [
+        {
+          "line": {
+            "id": "ACT01.ENC01.SC05.L001",
+            "speaker": "kael",
+            "name": "Kael",
+            "branch": null,
+            "text": "Not yet. We are not finished.",
+            "announcerLine": null
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC01.SC05.L002",
+            "speaker": "rowan",
+            "name": "Rowan",
+            "branch": null,
+            "text": "Well, that was unfortunate. Once more?",
+            "announcerLine": null
+          }
+        }
+      ]
+    },
+    {
+      "key": "02.01",
+      "title": "The shards walk",
+      "kind": "briefing",
+      "priority": "critical",
+      "items": [
+        {
+          "line": {
+            "id": "ACT01.ENC02.SC01.L001",
+            "speaker": "narrator",
+            "name": "Narrator",
+            "branch": null,
+            "text": "Crystal broke from the courtyard floor and stood up on legs of its own.",
+            "announcerLine": null
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC02.SC01.L002",
+            "speaker": "kael",
+            "name": "Kael",
+            "branch": null,
+            "text": "Shardlings. Rowan, are they pieces of the Crown?",
+            "announcerLine": null
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC02.SC01.L003",
+            "speaker": "rowan",
+            "name": "Rowan",
+            "branch": null,
+            "text": "They are pieces of something. I have never asked them what.",
+            "announcerLine": null
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC02.SC01.L004",
+            "speaker": "kael",
+            "name": "Kael",
+            "branch": null,
+            "text": "More are coming. We hold our ground, whatever rises next.",
+            "announcerLine": null
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC02.SC01.L005",
+            "speaker": "rowan",
+            "name": "Rowan",
+            "branch": null,
+            "text": "And keep what they drop. Shardlings pay their way.",
+            "announcerLine": null
+          }
+        }
+      ]
+    },
+    {
+      "key": "02.03",
+      "title": "A round lost",
+      "kind": "battle",
+      "priority": "important",
+      "items": [
+        {
+          "line": {
+            "id": "ACT01.ENC02.SC03.L001",
+            "speaker": "rowan",
+            "name": "Rowan",
+            "branch": null,
+            "text": "One bad round, Kael. Steady yourself. We are not beaten yet.",
+            "announcerLine": null
+          }
+        }
+      ]
+    },
+    {
+      "key": "02.04",
+      "title": "A round won",
+      "kind": "battle",
+      "priority": "important",
+      "items": [
+        {
+          "line": {
+            "id": "ACT01.ENC02.SC04.L001",
+            "speaker": "kael",
+            "name": "Kael",
+            "branch": null,
+            "text": "Did you hear that, Rowan? They almost sang as they shattered.",
+            "announcerLine": null
+          }
+        }
+      ]
+    },
+    {
+      "key": "02.05",
+      "title": "Victory",
+      "kind": "victory",
+      "priority": "important",
+      "items": [
+        {
+          "line": {
+            "id": "ACT01.ENC02.SC05.L001",
+            "speaker": "rowan",
+            "name": "Rowan",
+            "branch": null,
+            "text": "Clean work. The courtyard is a little less sharp.",
+            "announcerLine": null
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC02.SC05.L002",
+            "speaker": "kael",
+            "name": "Kael",
+            "branch": null,
+            "text": "This one is still warm. As if it remembers being something else.",
+            "announcerLine": null
+          }
+        }
+      ]
+    },
+    {
+      "key": "02.06",
+      "title": "Defeat",
+      "kind": "defeat",
+      "priority": "important",
+      "items": [
+        {
+          "line": {
+            "id": "ACT01.ENC02.SC06.L001",
+            "speaker": "kael",
+            "name": "Kael",
+            "branch": null,
+            "text": "I thought I was ready. Next time, I will be.",
+            "announcerLine": null
+          }
+        }
+      ]
+    },
+    {
+      "key": "10.01",
+      "title": "Two oaths",
+      "kind": "briefing",
+      "priority": "critical",
+      "items": [
+        {
+          "line": {
+            "id": "ACT01.ENC10.SC01.L001",
+            "speaker": "narrator",
+            "name": "Narrator",
+            "branch": null,
+            "text": "The General found the Commander at last, at the top of the Arena stair.",
+            "announcerLine": null
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC10.SC01.L002",
+            "speaker": "varr",
+            "name": "General Varr",
+            "branch": null,
+            "text": "Commander. I have come to take you home.",
+            "announcerLine": null
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC10.SC01.L003",
+            "speaker": "aurelia",
+            "name": "Aurelia",
+            "branch": null,
+            "text": "I know, General. And I am not going.",
+            "announcerLine": null
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC10.SC01.L004",
+            "speaker": "varr",
+            "name": "General Varr",
+            "branch": null,
+            "text": "I swore to bring you home alive. I have never broken an oath.",
+            "announcerLine": null
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC10.SC01.L005",
+            "speaker": "aurelia",
+            "name": "Aurelia",
+            "branch": null,
+            "text": "And I swore to stand before the Crown myself. Not send a general in my place. Not wait at home to hear who won.",
+            "announcerLine": null
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC10.SC01.L006",
+            "speaker": "varr",
+            "name": "General Varr",
+            "branch": null,
+            "text": "If you fall here, my oath falls with you.",
+            "announcerLine": null
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC10.SC01.L007",
+            "speaker": "aurelia",
+            "name": "Aurelia",
+            "branch": null,
+            "text": "If I leave, mine does. One of us must bend, old friend. The Sovereign's banner will decide whose.",
+            "announcerLine": null
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC10.SC01.L008",
+            "speaker": "elara",
+            "name": "Elara",
+            "branch": null,
+            "text": "Neither of them is wrong, Sovereign. That is what makes it hard.",
+            "announcerLine": null
+          }
+        }
+      ]
+    },
+    {
+      "key": "10.02",
+      "title": "The choice",
+      "kind": "choice",
+      "priority": "critical",
+      "items": [
+        {
+          "choice": "act1-oath",
+          "option": "aurelia",
+          "label": "Stand with Aurelia"
+        },
+        {
+          "choice": "act1-oath",
+          "option": "varr",
+          "label": "Honor Varr's Oath"
+        }
+      ]
+    },
+    {
+      "key": "10.03",
+      "title": "Aurelia's road",
+      "kind": "cinematic",
+      "priority": "critical",
+      "items": [
+        {
+          "line": {
+            "id": "ACT01.ENC10.SC03.L001",
+            "speaker": "aurelia",
+            "name": "Aurelia",
+            "branch": "aurelia",
+            "text": "Thank you, Sovereign. Then I go on.",
+            "announcerLine": null
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC10.SC03.L002",
+            "speaker": "varr",
+            "name": "General Varr",
+            "branch": "aurelia",
+            "text": "Then my oath bends, Commander. It does not break.",
+            "announcerLine": null
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC10.SC03.L003",
+            "speaker": "varr",
+            "name": "General Varr",
+            "branch": "aurelia",
+            "text": "I will hold the Realm's road behind you. If you need the line, it will be there.",
+            "announcerLine": null
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC10.SC03.L004",
+            "speaker": "aurelia",
+            "name": "Aurelia",
+            "branch": "aurelia",
+            "text": "I know, Varr. It always has been.",
+            "announcerLine": null
+          }
+        }
+      ]
+    },
+    {
+      "key": "10.04",
+      "title": "Varr's oath",
+      "kind": "cinematic",
+      "priority": "critical",
+      "items": [
+        {
+          "line": {
+            "id": "ACT01.ENC10.SC04.L001",
+            "speaker": "varr",
+            "name": "General Varr",
+            "branch": "varr",
+            "text": "Thank you, Sovereign. I will fight for your banner, and keep my oath while I do.",
+            "announcerLine": null
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC10.SC04.L002",
+            "speaker": "aurelia",
+            "name": "Aurelia",
+            "branch": "varr",
+            "text": "Then I will go home, General. Not because I am sent. Because I gave you my word as well, long ago.",
+            "announcerLine": null
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC10.SC04.L003",
+            "speaker": "aurelia",
+            "name": "Aurelia",
+            "branch": "varr",
+            "text": "But if the Crownfall needs me, I will come back. Do not hold that line against me.",
+            "announcerLine": null
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC10.SC04.L004",
+            "speaker": "varr",
+            "name": "General Varr",
+            "branch": "varr",
+            "text": "I would never, Commander.",
+            "announcerLine": null
+          }
+        }
+      ]
+    },
+    {
+      "key": "10.05",
+      "title": "Encounter introduction",
+      "kind": "intro",
+      "priority": "important",
+      "items": [
+        {
+          "onscreen": "The Broken Oath · Win 2 of 3 rounds"
+        }
+      ]
+    },
+    {
+      "key": "10.06",
+      "title": "The fight begins",
+      "kind": "battle",
+      "priority": "important",
+      "items": [
+        {
+          "line": {
+            "id": "ACT01.ENC10.SC06.L001",
+            "speaker": "aurelia",
+            "name": "Aurelia",
+            "branch": "aurelia",
+            "text": "Rally to me!",
+            "announcerLine": null
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC10.SC06.L002",
+            "speaker": "varr",
+            "name": "General Varr",
+            "branch": "varr",
+            "text": "Form up!",
+            "announcerLine": null
+          }
+        }
+      ]
+    },
+    {
+      "key": "10.07",
+      "title": "Victory",
+      "kind": "victory",
+      "priority": "important",
+      "items": [
+        {
+          "line": {
+            "id": "ACT01.ENC10.SC07.L001",
+            "speaker": "aurelia",
+            "name": "Aurelia",
+            "branch": "aurelia",
+            "text": "For the realm. And for the Sovereign who stood with me.",
+            "announcerLine": null
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC10.SC07.L002",
+            "speaker": "varr",
+            "name": "General Varr",
+            "branch": "varr",
+            "text": "Line held.",
+            "announcerLine": null
+          }
+        },
+        {
+          "onscreen": "Aurelia joins your company (with: Stand with Aurelia)"
+        },
+        {
+          "onscreen": "General Varr joins your company (with: Honor Varr's Oath)"
+        }
+      ]
+    },
+    {
+      "key": "10.08",
+      "title": "Defeat",
+      "kind": "defeat",
+      "priority": "important",
+      "items": [
+        {
+          "line": {
+            "id": "ACT01.ENC10.SC08.L001",
+            "speaker": "elara",
+            "name": "Elara",
+            "branch": null,
+            "text": "The choice is made, Sovereign. Now we only have to win.",
+            "announcerLine": null
+          }
+        }
+      ]
+    },
+    {
+      "key": "12.01",
+      "title": "The ground shakes",
+      "kind": "briefing",
+      "priority": "important",
+      "items": [
+        {
+          "line": {
+            "id": "ACT01.ENC12.SC01.L001",
+            "speaker": "narrator",
+            "name": "Narrator",
+            "branch": null,
+            "text": "The humming became a tremor, and the tremor became a voice that was not a voice. The courtyard floor began to rise.",
+            "announcerLine": null
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC12.SC01.L002",
+            "speaker": "elara",
+            "name": "Elara",
+            "branch": null,
+            "text": "Everyone off the stones. Now!",
+            "announcerLine": null
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC12.SC01.L003",
+            "speaker": "kael",
+            "name": "Kael",
+            "branch": null,
+            "text": "Sovereign, it is coming up from underneath!",
+            "announcerLine": null
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC12.SC01.L004",
+            "speaker": "varr",
+            "name": "General Varr",
+            "branch": "aurelia",
+            "text": "I said the line would be there, Commander. It is here.",
+            "announcerLine": null
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC12.SC01.L005",
+            "speaker": "aurelia",
+            "name": "Aurelia",
+            "branch": "aurelia",
+            "text": "Varr! You came.",
+            "announcerLine": null
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC12.SC01.L006",
+            "speaker": "varr",
+            "name": "General Varr",
+            "branch": "aurelia",
+            "text": "For this fight only, Sovereign. My oath still waits outside these walls.",
+            "announcerLine": null
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC12.SC01.L007",
+            "speaker": "aurelia",
+            "name": "Aurelia",
+            "branch": "varr",
+            "text": "I promised I would come back if the Crownfall needed me. It needs me.",
+            "announcerLine": null
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC12.SC01.L008",
+            "speaker": "varr",
+            "name": "General Varr",
+            "branch": "varr",
+            "text": "Commander. You are a welcome sight.",
+            "announcerLine": null
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC12.SC01.L009",
+            "speaker": "aurelia",
+            "name": "Aurelia",
+            "branch": "varr",
+            "text": "For this fight only, Sovereign. Then I keep my word and go.",
+            "announcerLine": null
+          }
+        }
+      ]
+    },
+    {
+      "key": "12.02",
+      "title": "Encounter introduction",
+      "kind": "intro",
+      "priority": "important",
+      "items": [
+        {
+          "onscreen": "The Ground Remembers Its Weight · Phase 1: the Crystal Mites · Phase 2: the Crystal Golem"
+        },
+        {
+          "onscreen": "Your guest fights beside you for this encounter only"
+        }
+      ]
+    },
+    {
+      "key": "12.03",
+      "title": "Phase 1: the Mites",
+      "kind": "battle",
+      "priority": "important",
+      "items": [
+        {
+          "line": {
+            "id": "ACT01.ENC12.SC03.L001",
+            "speaker": "rowan",
+            "name": "Rowan",
+            "branch": null,
+            "text": "Mites first. Whatever is under them is bigger.",
+            "announcerLine": null
+          }
+        }
+      ]
+    },
+    {
+      "key": "12.04",
+      "title": "Phase 2: the Golem rises",
+      "kind": "battle",
+      "priority": "important",
+      "items": [
+        {
+          "line": {
+            "id": "ACT01.ENC12.SC04.L001",
+            "speaker": "announcer",
+            "name": "The Announcer",
+            "branch": null,
+            "text": "Something stirs beneath the Arena.",
+            "announcerLine": "boss.approach.01"
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC12.SC04.L002",
+            "speaker": "announcer",
+            "name": "The Announcer",
+            "branch": null,
+            "text": "The Crystal Golem. The ground remembers its weight.",
+            "announcerLine": "boss.golem.arrival.01"
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC12.SC04.L003",
+            "speaker": "elara",
+            "name": "Elara",
+            "branch": null,
+            "text": "It stuns everything near it. Do not crowd it.",
+            "announcerLine": null
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC12.SC04.L004",
+            "speaker": "varr",
+            "name": "General Varr",
+            "branch": "aurelia",
+            "text": "Hold the line!",
+            "announcerLine": null
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC12.SC04.L006",
+            "speaker": "aurelia",
+            "name": "Aurelia",
+            "branch": "aurelia",
+            "text": "Together, General. One more time.",
+            "announcerLine": null
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC12.SC04.L005",
+            "speaker": "aurelia",
+            "name": "Aurelia",
+            "branch": "varr",
+            "text": "Rally to me!",
+            "announcerLine": null
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC12.SC04.L007",
+            "speaker": "varr",
+            "name": "General Varr",
+            "branch": "varr",
+            "text": "You heard the Commander. Form up!",
+            "announcerLine": null
+          }
+        }
+      ]
+    },
+    {
+      "key": "12.05",
+      "title": "The Golem staggers",
+      "kind": "battle",
+      "priority": "important",
+      "items": [
+        {
+          "line": {
+            "id": "ACT01.ENC12.SC05.L001",
+            "speaker": "kael",
+            "name": "Kael",
+            "branch": null,
+            "text": "It is cracking! Keep going!",
+            "announcerLine": null
+          }
+        }
+      ]
+    },
+    {
+      "key": "12.06",
+      "title": "Victory",
+      "kind": "victory",
+      "priority": "important",
+      "items": [
+        {
+          "line": {
+            "id": "ACT01.ENC12.SC06.L001",
+            "speaker": "announcer",
+            "name": "The Announcer",
+            "branch": null,
+            "text": "The guardian falls.",
+            "announcerLine": "boss.defeated.01"
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC12.SC06.L002",
+            "speaker": "rowan",
+            "name": "Rowan",
+            "branch": null,
+            "text": "It just stopped. Like it remembered it was only stone.",
+            "announcerLine": null
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC12.SC06.L003",
+            "speaker": "kael",
+            "name": "Kael",
+            "branch": null,
+            "text": "We beat a guardian of the Crown.",
+            "announcerLine": null
+          }
+        }
+      ]
+    },
+    {
+      "key": "12.07",
+      "title": "Chronicle: the one who refused",
+      "kind": "chronicle",
+      "priority": "critical",
+      "items": [
+        {
+          "line": {
+            "id": "ACT01.ENC12.SC07.L001",
+            "speaker": "narrator",
+            "name": "Narrator",
+            "branch": null,
+            "text": "When the dust settled, a page of the Chronicle turned, as if it had been waiting.",
+            "announcerLine": null
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC12.SC07.L002",
+            "speaker": "narrator",
+            "name": "Narrator",
+            "branch": null,
+            "text": "Once, someone won the Crownfall. They refused the Crown. Nobody has explained why.",
+            "announcerLine": null
+          }
+        }
+      ]
+    },
+    {
+      "key": "12.08",
+      "title": "Defeat",
+      "kind": "defeat",
+      "priority": "important",
+      "items": [
+        {
+          "line": {
+            "id": "ACT01.ENC12.SC08.L001",
+            "speaker": "announcer",
+            "name": "The Announcer",
+            "branch": null,
+            "text": "The guardian keeps its treasure.",
+            "announcerLine": "boss.undefeated.02"
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC12.SC08.L002",
+            "speaker": "elara",
+            "name": "Elara",
+            "branch": null,
+            "text": "Fall back and breathe. Stone does not tire, but it does crack.",
+            "announcerLine": null
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC12.SC08.L003",
+            "speaker": "varr",
+            "name": "General Varr",
+            "branch": "aurelia",
+            "text": "The line does not break.",
+            "announcerLine": null
+          }
+        },
+        {
+          "line": {
+            "id": "ACT01.ENC12.SC08.L004",
+            "speaker": "aurelia",
+            "name": "Aurelia",
+            "branch": "varr",
+            "text": "I came back for this fight. I will not leave it unfinished.",
+            "announcerLine": null
+          }
+        }
+      ]
+    }
+  ]
+}

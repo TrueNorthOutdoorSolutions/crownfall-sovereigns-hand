@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>General Varr • Crownfall</title>
+<link rel="stylesheet" href="stage.css">
+<style>
+ body { margin:0; min-height:100dvh; display:grid; place-content:center; background:#070b13 }
+ .varr-stage { width:min(100vw,100dvh); cursor:zoom-in }
+ .varr-stage[data-close] { cursor:zoom-out }
+ button { border:0; padding:0 }
+</style>
+<button class="varr-stage" aria-label="General Varr close-up" aria-pressed="false">
+  <img src="varr.webp" alt="General Varr standing on a glowing stone hex">
+</button>
+<script>
+ document.querySelector('button').onclick = function () {
+   this.setAttribute('aria-pressed', this.toggleAttribute('data-close'));
+ };
+</script>
+</html>

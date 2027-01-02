@@ -1,0 +1,103 @@
+.vault {
+  position:absolute; inset:0; overflow:auto; padding:36px 18px 0;
+  display:flex; flex-direction:column; align-items:center; gap:24px;
+  text-align:center; color:#f8e9ca; font:18px var(--ui);
+  background:linear-gradient(#02111ee8,#05152188 45%,#020d18f5),url('/v02/shop/bg.webp') center/cover;
+}
+.vault > * { flex:none }
+.vault header { text-shadow:0 3px 12px #000 }
+.vault header svg { width:56px; display:block; margin:0 auto 10px }
+.vault small { display:flex; align-items:center; justify-content:center; gap:16px; color:#99ece3; text-transform:uppercase; font-weight:600; letter-spacing:.22em }
+.vault small::before,.vault small::after { content:''; width:70px; height:1px; background:linear-gradient(90deg,transparent,#ecc77b) }
+.vault small::after { transform:rotate(180deg) }
+.vault h1,.pull-dialog h2 { color:#ffdf9f; font:600 44px/1.2 var(--display); margin:8px auto }
+.vault p { margin:6px auto; color:#d2e6ee }
+.vault nav,.vault footer { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:12px }
+.vault footer { position:sticky; bottom:0; z-index:4; padding:16px; background:#061524ed; border-top:1px solid #be975666; width:100% }
+.haul footer { margin-top:auto }
+.vault button,.pull-dialog button { background:#0a2134; color:#f8e8c1; border:1px solid #807759; border-radius:5px; padding:12px 26px; font:600 19px var(--ui) }
+.vault button:is(.sealed,.flip) { padding:0; border:none; background:none }
+.vault button:disabled { opacity:.48; cursor:default }
+.vault button.gold,.pull-dialog button { background:linear-gradient(#fff0b5,#e1aa56); color:#291808; border-color:#ffda89; min-width:192px; box-shadow:0 0 0 3px #32200e,0 0 0 4px #98733c }
+.vault button[aria-pressed=true] { background:#14404a; border-color:#81efe2 }
+.vault button:focus-visible,.haul-grid .clickable:focus-visible { outline:3px solid #a4fff1; outline-offset:4px }
+.vault button:hover:enabled { filter:brightness(1.12) }
+.vault button.flip:hover:enabled { filter:none }
+.vault .packart img { object-position:top }
+.vault .packart::before { background:none }
+.vault .packart .pa-sub { bottom:7px; font-size:13px; background:#090c14; padding:6px }
+.haul-grid { display:flex; justify-content:center; width:min(100%,1320px); flex-wrap:wrap; gap:20px }
+.pull-dialog { position:fixed; inset:0; width:100%; height:100%; max-width:none; max-height:none; border:none; margin:0; padding:10px; background:radial-gradient(ellipse,#bf883271,#031422ed 70%); text-align:center }
+.pull-dialog[open] { display:flex; flex-direction:column; gap:18px; align-items:center; justify-content:center; cursor:pointer }
+.pull-dialog::backdrop { background:#000a }
+.pull-dialog .foilcard { box-shadow:0 0 45px #ffda8299; animation:pull-arrive .34s ease-out }
+@keyframes pull-arrive { from { opacity:0; scale:.88 } }
+.pull-dialog h2 { font-size:clamp(19px,4vw,42px) }
+.pull-dialog .foilcard,.reader-face .foilcard { width:min(360px,72vw,43dvh)!important; height:auto!important; aspect-ratio:1/1.395 }
+@media(max-width:620px) {
+  .reader-face .foilcard { width:min(200px,67vw)!important }
+}
+@media(min-width:941px) and (min-height:551px) and (orientation:landscape) {
+  .stage:has(.haul) .pg-toast { left:calc(100% - 258px); width:465px }
+}
+@media(max-width:940px),(max-height:550px),(orientation:portrait) {
+  .stage .vault { justify-content:safe center; gap:18px; padding:20px 8px 0 }
+  .vault h1 { font-size:clamp(22px,6vw,35px) }
+  .vault small,.vault p { font-size:14px }
+  .vault button,.pull-dialog button { padding:10px 14px; font-size:16px }
+  .vault button.gold { min-width:120px }
+  .vault footer { padding:10px 4px }
+  .stage .vault .reveal-row,.haul-grid { gap:10px; width:100% }
+  .stage .vault .flip { zoom:1 }
+  .stage .vault .flip .foilcard,.haul-grid .foilcard { width:clamp(88px,28vw,152px)!important; height:auto!important; aspect-ratio:1/1.395 }
+  .stage .vault .sealed { zoom:.89 }
+  .stage:has(.haul) .pg-toast { top:6px; padding:6px; gap:8px }
+  .stage:has(.haul) .pg-toast b { font-size:15px }
+  .stage:has(.haul) .pg-toast small { font-size:10px }
+  .stage .haul:has(+ .pg-toast) { padding-top:106px; justify-content:flex-start }
+}
+@media(prefers-reduced-motion:reduce) { .pull-dialog .foilcard { animation:none } }
+.reduce-motion .pull-dialog .foilcard { animation:none }
+
+@media(min-width:660px) and (max-height:550px) {
+  .stage .vault { gap:10px; padding:8px 6px 0 }
+  .stage .vault header svg,.stage .vault header small::before,.stage .vault header small::after { display:none }
+  .stage .vault header { display:flex; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap }
+  .stage .vault h1 { font-size:19px; margin:0 }
+  .stage .vault header small { letter-spacing:.06em; font-size:12px }
+  .stage .vault header p { margin:0 }
+  .stage .vault .sealed { zoom:.5 }
+  .stage .vault footer,.stage .vault nav { padding:4px; gap:10px }
+  .stage .vault button:not(.flip,.sealed) { padding:8px 12px; font-size:15px }
+  .stage .vault .reveal-row,.stage .haul-grid { display:grid; grid-template-columns:repeat(5,auto); justify-content:center }
+  .stage .vault .flip .foilcard,.stage .haul-grid .foilcard { width:min(16vw,22dvh)!important }
+  .stage .haul:has(+ .pg-toast) { padding-top:84px }
+  .stage .haul:has(+ .pg-toast) .foilcard { width:min(16vw,19dvh)!important }
+  .stage:has(.haul) .pg-toast { width:450px }
+}
+
+
+.haul footer nav { flex-wrap:wrap }
+@media(max-width:620px) {
+  .stage .vault footer,.stage .vault footer nav { gap:8px }
+  .stage .vault footer button { min-width:0; padding:11px 9px; font-size:15px }
+  .stage .vault footer .gold { min-width:0 }
+  .stage .haul footer nav { flex-basis:100% }
+  .stage .vault small::before,.stage .vault small::after { width:38px }
+  .stage .vault .sealed { zoom:.76 }
+}
+@media(max-width:365px) {
+  .stage .vault footer button { font-size:14px; padding-inline:6px }
+}
+
+.pull-tile { position:relative }
+.new-print { position:absolute; top:27%; left:0; pointer-events:none; z-index:2;
+  background:linear-gradient(110deg,#074448,#0a6962); color:#edfff4; border:1px solid #ecc883;
+  border-left:0; padding:4px 11px 4px 7px; border-radius:0 12px 12px 0; box-shadow:0 2px 8px #020a14aa;
+  font:700 12px var(--ui); text-transform:uppercase; letter-spacing:.09em }
+.hall-collection .receipt-note { color:#a6e7df; font:500 16px/1.4 var(--ui); margin:10px 0 }
+@media(max-width:550px) {
+  .vault .new-print { font-size:10px; padding:2px 6px }
+  .stage .haul header nav { gap:6px }
+  .stage .haul header nav button { font-size:14px; padding:8px }
+}

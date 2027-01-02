@@ -40,7 +40,7 @@ Text box, line by line:
 3. **Attack: Scorch 1** the defender.
 Flavour: “BIGGER GRAHH!”
 Crown 2: none
-Might | Guard: 7 | 7
+Might | Guard: 8 | 8
 Footer: 044/248 · U · Northern Summit Studios · Art: Jerian Latawiec
 Art brief: War-paint and a pauldron made from a mountain troll's skull.
 
@@ -59,7 +59,7 @@ Text box, line by line:
 3. **Attack: Scorch 2** the defender.
 Flavour: “Nap time.”
 Crown 2: crown icon + 2 at the right end of the first text-box line (ability line).
-Might | Guard: 11 | 10
+Might | Guard: 12 | 11
 Footer: 045/248 · U · Northern Summit Studios · Art: Jerian Latawiec
 Art brief: A primal bear-titan whose roar shakes the arena floor.
 

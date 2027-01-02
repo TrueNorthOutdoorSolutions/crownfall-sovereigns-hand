@@ -58,7 +58,7 @@ Text box, line by line:
 3. **Ascend: Scorch 2** each rival champion.
 Flavour: “Cleansed.”
 Crown 2: crown icon + 2 at the right end of the first text-box line (keyword line).
-Might | Guard: 10 | 9
+Might | Guard: 12 | 9
 Footer: 042/248 · U · Northern Summit Studios · Art: Jerian Latawiec
 Art brief: Sun-forged armour, blazing wings and a trail of dawnfire.
 

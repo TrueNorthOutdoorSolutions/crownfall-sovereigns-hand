@@ -1,0 +1,36 @@
+.recap nav:has(.hl-tab) { scroll-padding-left:125px }
+.recap .hl-tab { position:sticky; left:0; z-index:1; box-shadow:0 0 10px #031220 }
+.highlights { display:flex; flex-direction:column; min-height:0; height:58dvh; padding:0 20px; background:#051421ac; overflow:auto; overscroll-behavior:contain; font-size:16px }
+.hl-ending,.hl-title,.hl-key,.hl-rail { display:flex; align-items:center; gap:12px; flex:none }
+.hl-ending,.hl-title { justify-content:space-between }
+.hl-ending { padding:14px 18px; border-left:3px solid #e6c37d; background:linear-gradient(115deg,#24434b,#112537); color:#dcecee }
+.hl-ending strong { font:600 22px var(--display); color:#ffe1a1 }
+.hl-key { padding:12px 0 6px; color:#ebdab7 }
+.hl-key span:first-child { margin-left:auto; color:#8be1d0 }
+.hl-key span:last-child { color:#ffb28b }
+.hl-rail { position:relative; gap:6px; overflow:auto; padding:4px 0 9px; scrollbar-width:thin }
+.hl-start { display:grid; gap:4px; min-width:55px; text-align:center; color:#ccdbdd }
+.hl-rail button { flex:1 0 58px; padding:4px 0; color:#c9e0eb; font-size:15px }
+.hl-rail button[aria-pressed=true] { background:#194555; border-color:#e4bb71; color:#ffdf99 }
+.hl-rail button span { display:flex; align-items:flex-end; justify-content:center; height:58px; gap:5px; margin-bottom:4px }
+.hl-rail i { width:16px; background:linear-gradient(#95e7d4,#367f81); color:#a4f0df; line-height:1; font-style:normal; border-radius:2px }
+.hl-rail i::before { content:''; display:block; margin-top:-18px }
+.hl-rail i:nth-child(2) { background:linear-gradient(#ffc299,#b36148); color:#ffd2b2 }
+.hl-list { overflow:auto; min-height:140px; flex:1; scrollbar-width:thin }
+.hl-title { padding:8px 0; color:#ffe0a2 }
+.highlights button { font-size:16px }
+.hl-event.hl-event { width:100%; display:grid; align-items:center; grid-template-columns:160px 1fr auto; text-align:left; white-space:normal; font-weight:400; gap:12px; margin-bottom:6px; padding:10px 14px; line-height:1.4 }
+.hl-event small { display:block; color:#9ee8dc }
+.hl-event strong,.hl-event b { color:#ffe1a2 }
+@media(max-width:700px),(max-height:600px) {
+  .highlights { padding:0 9px; font-size:14px; height:66dvh }
+  .hl-ending { padding:8px 10px; gap:6px }
+  .hl-ending strong { font-size:16px }
+  .highlights button { padding:8px; font-size:14px }
+  .hl-key { gap:6px; font-size:13px }
+  .hl-event.hl-event { grid-template-columns:1fr auto; gap:4px }
+  .hl-event span:nth-child(2) { grid-row:2; grid-column:1/-1 }
+  .hl-event small { display:inline; margin-right:8px }
+  .hl-rail button { padding:2px }
+  .hl-list { flex:none; overflow:visible }
+}

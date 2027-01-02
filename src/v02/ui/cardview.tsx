@@ -1,12 +1,23 @@
+import { PrintedImage } from './PrintedImage';
+import {inCourt} from './courtRoster';
 import React from 'react';
+import { useSettings } from '../settings';
+import './miniatures.css';
+import { VarrFigure } from './VarrFigure';
 import { CARDS, DECKS, ORIGIN_COLORS, isChampionCard, isEdictCard, isRelicCard } from '../content/cards';
 import type { Card, ChampionCard } from '../content/cards';
 import { guard, hasKeyword, might, top } from '../rules/engine';
 import type { ChampionInPlay, GameState } from '../rules/types';
+import { cardImage, portraitImage, TRAIT_ICONS } from './cardart';
+import { cardText } from './text';
 
 export const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V'];
 export const TIER_NAMES = ['', 'Common', 'Uncommon', 'Elite', 'Epic', 'Mythic'];
-export const artUrl = (canonId: string, star: number) => `${import.meta.env.BASE_URL}v02/art/${canonId}/star_${star}.webp`;
+export const artUrl = (canonId: string, star: number) =>
+  portraitImage(canonId + (star === 1 ? '' : '-' + star)) ??
+  (CARDS[canonId] && isChampionCard(CARDS[canonId])
+    ? `${import.meta.env.BASE_URL}v02/art/${canonId}/star_${star}.webp`
+    : `${import.meta.env.BASE_URL}v02/arena-1440.webp`);
 export const traitUrl = (t: string) => `${import.meta.env.BASE_URL}v02/traits/${t}.webp`;
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 
@@ -40,8 +51,21 @@ function deckStyle(c: Card): React.CSSProperties {
 }
 
 /** A full card face, used in hand, inspector and choices. */
-export function CardFace({ id, size = 'md', live }: { id: string; size?: 'sm' | 'md' | 'lg'; live?: { might: number; guard: number } }) {
+export function CardFace({ id, size = 'md', live, img }: { id: string; size?: 'sm' | 'md' | 'lg'; live?: { might: number; guard: number }; img?: string }) {
   const c = CARDS[id];
+  const src = img ?? cardImage(id);
+  if (src) {
+    // Approved printed card art. Live Might/Guard changes in a match show as badges over the printed stats.
+    const champ = isChampionCard(c) ? c : null;
+    const m = champ && live ? live.might : undefined, g = champ && live ? live.guard : undefined;
+    return (
+      <div className={`cardface cardimg ${size}`} style={deckStyle(c)}>
+        <PrintedImage id={id} src={src} live={live} alt={cardText(c)} />
+        {champ && m !== undefined && m !== champ.might && <span className={`ci-live m ${m > champ.might ? 'up' : 'down'}`}>⚔ {m}</span>}
+        {champ && g !== undefined && g !== champ.guard && <span className={`ci-live g ${g > champ.guard ? 'up' : 'down'}`}>⛨ {g}</span>}
+      </div>
+    );
+  }
   if (isRelicCard(c)) {
     const stat = [c.might ? `+${c.might} Might` : '', c.guard ? `+${c.guard} Guard` : ''].filter(Boolean).join(' · ');
     return (
@@ -95,7 +119,7 @@ function ChampionFace({ c, size, live }: { c: ChampionCard; size: 'sm' | 'md' | 
         {asc && <span className="cf-ascband">{'★'.repeat(c.star)} Ascension</span>}
       </div>
       <div className="cf-tribe">
-        {[...c.line.origins, ...c.line.classes].map((t) => <img key={t} src={traitUrl(t)} alt="" title={cap(t)} onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />)}
+        {[...c.line.origins, ...c.line.classes].filter(t => TRAIT_ICONS.has(t)).map((t) => <img key={t} src={traitUrl(t)} alt="" title={cap(t)} onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />)}
         <span>Tier {ROMAN[c.line.tier]} · {c.line.origins.map(cap).join(' · ')} · {c.line.classes.map(cap).join(' · ')}</span>
       </div>
       <div className="cf-text">
@@ -112,12 +136,52 @@ function ChampionFace({ c, size, live }: { c: ChampionCard; size: 'sm' | 'md' | 
 }
 
 /** A champion on the battlefield. */
-export function ChampionToken({ s, c, selected, targetable, dim, onClick, onHover, flash }: {
+function useFigure(f:ChampionCard) {
+  const enabled = useSettings().miniatures && f.family === 'champion';
+  const live = enabled && inCourt(f.canonId);
+  const [pose, setPose] = React.useState<{ id:string; src:string }>();
+  React.useEffect(() => {
+    if (!enabled || live) return;
+    let current = true;
+    import('./miniatures').then(m => m.miniature(f.canonId,f.star)).then(src => {
+      if (current) setPose({ id:f.id, src });
+    }).catch(() => { /* Keep the card on unpaired hosts and devices without WebGL. */ });
+    return () => { current = false; };
+  },[enabled,live,f.id,f.canonId,f.star]);
+  if (live) return 'court';
+  return enabled && pose?.id === f.id ? pose.src : undefined;
+}
+
+export function ChampionToken({ s, c, selected, targetable, dim, onClick, onHover, flash, motion }: {
+  motion?: 'Attack' | 'Defend' | 'Move';
   s: GameState; c: ChampionInPlay; selected?: boolean; targetable?: boolean; dim?: boolean; flash?: boolean;
   onClick?: () => void; onHover?: (on: boolean) => void;
 }) {
   const f = top(c);
   const m = might(s, c), g = guard(s, c);
+  const printed = cardImage(f.id);
+  const figure = useFigure(f);
+  if (printed || figure) {
+    // The printed card itself sits in the Champion Zone. Live Might/Guard sit over the printed shields
+    // (green up, red down) so changes in a fight stay readable; Shield, Relic and sideways status overlay it.
+    return (
+      <button type="button" className={`token printed ${figure ? 'miniature' : ''} s${f.star} ${c.exhausted ? 'exhausted' : ''} ${selected ? 'selected' : ''} ${targetable ? 'targetable' : ''} ${dim ? 'dim' : ''} ${flash ? 'flash' : ''} ${c.shield ? 'shielded' : ''}`}
+        data-court={figure === 'court' ? 'varr' : undefined}
+        style={deckStyle(f)} onClick={onClick} onMouseEnter={() => onHover?.(true)} onMouseLeave={() => onHover?.(false)}
+        aria-label={`${f.name} ${f.star} star, Might ${m}, Guard ${g}${c.relic ? `, holding ${CARDS[c.relic].name}` : ''}${c.exhausted ? ', sideways' : ''}${c.shield ? ', shielded' : ''}`}>
+        {figure ? <>
+          {figure==='court' && inCourt(f.canonId) ? <VarrFigure key={f.id} id={f.canonId} star={f.star} facing={f.canonId==='varr' || f.canonId==='kael' ? .075 : undefined} action={motion ?? (selected ? 'Move' : 'Ready')}/> :
+            <img className="mini-pose" src={figure} alt="" draggable={false}/>}
+          <span className="mini-rank">{'★'.repeat(f.star)}</span>
+          <span className="mini-name">{f.name}</span>
+        </> : printed && <PrintedImage className="tk-card" id={f.id} src={printed} />}
+        {c.shield && <span className="tk-shield tk-shield-printed" title="Shield: the next time it would be defeated, the Shield breaks instead">Shield</span>}
+        {c.relic && <div className="tk-relic tk-relic-printed" title={`Relic: ${CARDS[c.relic].name}`}>⚜ {CARDS[c.relic].name}</div>}
+        <span className={`tk-live m ${m > f.might ? 'up' : m < f.might ? 'down' : ''}`}>{m}</span>
+        <span className={`tk-live g ${g > f.guard ? 'up' : g < f.guard ? 'down' : ''}`}>{g}</span>
+      </button>
+    );
+  }
   return (
     <button type="button" className={`token s${f.star} ${c.exhausted ? 'exhausted' : ''} ${selected ? 'selected' : ''} ${targetable ? 'targetable' : ''} ${dim ? 'dim' : ''} ${flash ? 'flash' : ''} ${c.shield ? 'shielded' : ''}`}
       style={deckStyle(f)} onClick={onClick} onMouseEnter={() => onHover?.(true)} onMouseLeave={() => onHover?.(false)}

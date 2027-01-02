@@ -1,0 +1,40 @@
+/* Self-contained entrance. Size the square from the host, keep the boots on the hex. */
+.varr-stage {
+  display:block; position:relative; overflow:hidden; isolation:isolate;
+  aspect-ratio:1; background:#121720 url(court.webp) center/cover;
+}
+.varr-stage::before {
+  content:""; position:absolute; inset:0;
+  background:radial-gradient(ellipse 18% 3% at 52% 82%,#070505f5,transparent),
+    radial-gradient(ellipse 24% 5% at 46% 84%,#070505da,transparent);
+}
+.varr-stage > img {
+  position:absolute; top:5%; left:47%; transform:translateX(-50%);
+  height:80%; width:auto; max-width:none; pointer-events:none;
+}
+.varr-stage[data-close] > img { height:206%; left:43%; top:1% }
+.varr-stage[data-close]::before { background:#07112188 }
+.varr-stage::after {
+  content:""; position:absolute; inset:0; opacity:0; pointer-events:none;
+  background:radial-gradient(ellipse 36% 12% at 50% 83%,#fff7c5,#ffac52aa 44%,transparent),
+    linear-gradient(115deg,transparent 36%,#ffe8ab88 53%,transparent 67%);
+  mix-blend-mode:screen;
+}
+@media (prefers-reduced-motion:no-preference) {
+  html:not(.reduce-motion) .varr-stage:not([data-close])::after { animation:varr-dawn 1.65s ease-out both }
+  html:not(.reduce-motion) .varr-stage > img { animation:varr-arrive 1.3s ease-out both }
+}
+@keyframes varr-dawn {
+  0%,22% { opacity:0; transform:translateX(-50%) }
+  40% { opacity:1; transform:translateX(0) }
+  100% { opacity:0; transform:translateX(30%) }
+}
+@keyframes varr-arrive {
+  0%,29% { opacity:0 }
+  50% { opacity:1; filter:brightness(1.65) }
+  100% { filter:none }
+}
+.match .slot .token.miniature[data-court="varr"] {
+  background:#121720 url(court.webp) center/cover;
+}
+.miniature[data-court="varr"] .mini-pose { left:-3%; height:75% }

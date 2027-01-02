@@ -14,6 +14,10 @@ export const STALL_ROUND = 10;
 export const HAND_LIMIT = 8;
 export const ZONES = 4;
 export const SCHEME_ZONES = 3;
+/** Sentinel (owner-approved 2026-10-12): the Crown ward from all sources together is at most −2 Might. */
+export const WARD_CAP = 2;
+/** Channeler (owner-approved 2026-10-12): "Whenever you cast a Tactic" triggers only for your first two Tactics each turn. */
+export const CHANNEL_CAP = 2;
 
 // ── randomness (seeded, stored in state) ───────────────────────────────────────
 function nextRandom(s: GameState): number {
@@ -36,25 +40,50 @@ export const rival = (p: PlayerIndex): PlayerIndex => (p === 0 ? 1 : 0);
 export const round = (s: GameState) => Math.floor(s.turn / 2) + 1;
 export const top = (c: ChampionInPlay): ChampionCard => champion(c.stack[c.stack.length - 1]);
 export const relicOf = (c: ChampionInPlay): RelicCard | null => (c.relic ? relic(c.relic) : null);
+/** The player who owns the Relic on this champion: its controller, unless the Relic was taken from the rival. */
+export const relicHome = (c: ChampionInPlay): PlayerIndex => c.relicOwner ?? c.owner;
 export const hasKeyword = (c: ChampionInPlay, k: Keyword) => top(c).keywords.includes(k) || !!relicOf(c)?.keywords?.includes(k);
 /** Origins of a champion in play: its own plus an Emblem's. */
 export const ALL_ORIGINS = ['kingdom', 'gearbound', 'astral', 'verdant', 'hollow', 'umbral', 'elemental', 'wildkin', 'voltborn', 'riftborn', 'dawnforged', 'hexbound', 'titanborn', 'wyrmblood', 'crownless'];
 export const originsOf = (c: ChampionInPlay): string[] => relicOf(c)?.allOrigins ? ALL_ORIGINS
   : [...top(c).line.origins, ...(relicOf(c)?.origin ? [relicOf(c)!.origin!] : [])];
 const staticsOf = (c: ChampionInPlay): Statics[] => [top(c).statics, relicOf(c)?.statics].filter((x): x is Statics => !!x);
-type TriggerKey = 'attack' | 'block' | 'attacked' | 'defeats' | 'defeated' | 'rise';
+type TriggerKey = 'attack' | 'block' | 'attacked' | 'defeats' | 'defeated' | 'rise' | 'cast';
 /** A champion's trigger effects, including its Relic's. */
 const triggers = (c: ChampionInPlay, key: TriggerKey): Effect[] => [...((top(c) as ChampionForm)[key] ?? []), ...((relicOf(c) as Record<string, Effect[] | undefined> | null)?.[key] ?? [])];
+/** Channeler: queue every 'cast' trigger on the caster's champions (and their Relics), for the first two Tactics
+ *  this player casts each turn (CHANNEL_CAP). Swift Tactics cast on the rival's turn count toward that turn. */
+function castTriggers(s: GameState, p: PlayerIndex) {
+  const pl = s.players[p];
+  const n = pl.tacticsCast?.turn === s.turn ? pl.tacticsCast.n + 1 : 1;
+  pl.tacticsCast = { turn: s.turn, n };
+  const sources = pl.field.filter((c) => triggers(c, 'cast').length);
+  if (!sources.length) return;
+  if (n > CHANNEL_CAP) {
+    log(s, 'effect', `Channelers trigger only for the first ${CHANNEL_CAP} Tactics each turn, so this one triggers nothing.`, p);
+    return;
+  }
+  for (const c of sources) queueEffects(s, triggers(c, 'cast'), { controller: p, source: c.stack[c.stack.length - 1], self: c.uid });
+}
 export const edictRule = (s: GameState): EdictRule => (s.edict ? edict(s.edict.card).rule : {});
+/** How many times this player may Ascend this turn: 1, or 2 while one of their champions holds the Crown of the First Realm. */
+export const ascendsAllowed = (s: GameState, p: PlayerIndex) => 1 + (s.players[p].field.some((c) => relicOf(c)?.extraAscend) ? 1 : 0);
 /** Champion Zones available: 4, or 5 with the Sovereign Crown. */
 export const zonesFor = (s: GameState, p: PlayerIndex) => ZONES + (s.players[p].extraZones ?? 0) + (s.players[p].field.some((c) => relicOf(c)?.extraZone) ? 1 : 0);
 /** A champion in play matches a trait: an Origin, a Class, 'token', or 'ascended' (★★ or ★★★). */
 export const hasTrait = (c: ChampionInPlay, trait: string) => trait === 'token' ? !!c.token : trait === 'ascended' ? c.stack.length > 1
+  // 'prey' = what a Hunter hunts: a Monster, a Guardian or a ★★/★★★ champion. 'flight' = a champion with Flight.
+  : trait === 'prey' ? c.stack.length > 1 || top(c).family === 'monster' || top(c).family === 'guardian'
+  : trait === 'flight' ? hasKeyword(c, 'Flight')
   : trait === 'monster' ? top(c).family === 'monster' || top(c).family === 'guardian' : trait === 'relic' ? !!c.relic
   : originsOf(c).includes(trait) || top(c).line.classes.includes(trait);
 /** Effects that break your own shards can't be used if they would break your last one. */
 export const selfShardCost = (effects: Effect[]) => effects.reduce((n, e) => n + (e.op === 'selfShard' ? e.n : 0), 0);
-export const relicCost = (s: GameState, r: RelicCard) => Math.max(0, r.cost - (edictRule(s).relicDiscount ?? 0));
+export const relicCost = (s: GameState, r: RelicCard, p?: PlayerIndex) => Math.max(0, r.cost - (edictRule(s).relicDiscount ?? 0)
+  - (p === undefined ? 0 : s.players[p].field.reduce((n, c) => n + staticsOf(c).reduce((m, st) => m + (st.relicDiscount ?? 0), 0), 0)));
+/** Seer: how much cheaper this player's Schemes are to spring. */
+export const schemeDiscount = (s: GameState, p: PlayerIndex) => s.players[p].field.reduce((n, c) => n + staticsOf(c).reduce((m, st) => m + (st.schemeDiscount ?? 0), 0), 0);
+export const schemeCost = (s: GameState, p: PlayerIndex, d: SpellCard) => Math.max(0, d.cost - schemeDiscount(s, p));
 export const ascendCost = (s: GameState, next: ChampionCard) => Math.max(0, next.cost - (edictRule(s).ascendDiscount ?? 0) - (next.star === 3 ? edictRule(s).star3Discount ?? 0 : 0));
 export const stars = (n: number) => '★'.repeat(n);
 export const champName = (c: ChampionInPlay) => `${top(c).name} ${stars(top(c).star)}`;
@@ -70,6 +99,19 @@ export function might(s: GameState, c: ChampionInPlay): number {
     if (st.mightIfBehind && behind(s, c.owner)) m += st.mightIfBehind;
     if (st.mightWhileBlocking && c.blocking) m += st.mightWhileBlocking;
     if (st.mightIfRelic && c.relic) m += st.mightIfRelic;
+    if (st.huntMight && s.combat) {
+      const foeUid = s.combat.attacker === c.uid ? s.combat.defender ?? (s.combat.target === 'crown' ? null : s.combat.target)
+        : s.combat.defender === c.uid ? s.combat.attacker : null;
+      const foe = foeUid === null ? null : findChampion(s, foeUid);
+      if (foe && (top(foe).family === 'monster' || top(foe).family === 'guardian' || foe.stack.length > 1)) m += st.huntMight;
+    }
+    if (st.duelMight && s.combat && s.combat.attacker === c.uid && s.combat.target !== 'crown') m += st.duelMight;
+  }
+  // Sentinel: champions attacking a Crown guarded by a Sentinel are weaker; all wards together are at most −WARD_CAP.
+  if (s.combat && s.combat.attacker === c.uid && s.combat.target === 'crown') {
+    let ward = 0;
+    for (const a of s.players[rival(c.owner)].field) for (const st of staticsOf(a)) ward += st.crownWard ?? 0;
+    m -= Math.min(WARD_CAP, ward);
   }
   const mine = originsOf(c);
   for (const a of s.players[c.owner].field) {
@@ -77,6 +119,7 @@ export function might(s: GameState, c: ChampionInPlay): number {
     for (const st of staticsOf(a)) {
       m += st.auraMight ?? 0;
       if (st.originAura && hasTrait(c, st.originAura.origin)) m += st.originAura.might ?? 0;
+      if (st.tokenAura && c.token) m += st.tokenAura.might ?? 0;
     }
   }
   return Math.max(0, m);
@@ -90,6 +133,7 @@ export function guard(s: GameState, c: ChampionInPlay): number {
     for (const st of staticsOf(a)) {
       g += st.auraGuard ?? 0;
       if (st.originAura && hasTrait(c, st.originAura.origin)) g += st.originAura.guard ?? 0;
+      if (st.tokenAura && c.token) g += st.tokenAura.guard ?? 0;
     }
   }
   return Math.max(0, g);
@@ -107,8 +151,8 @@ export function attackBlockReason(s: GameState, c: ChampionInPlay): string | nul
   return null;
 }
 
-function log(s: GameState, kind: LogKind, text: string, player: PlayerIndex | null = s.active) {
-  s.log.push({ n: s.log.length + 1, turn: s.turn, player, kind, text });
+function log(s: GameState, kind: LogKind, text: string, player: PlayerIndex | null = s.active, card?: string) {
+  s.log.push({ n: s.log.length + 1, turn: s.turn, player, kind, text, ...(card ? { card } : {}) });
 }
 const P = (p: PlayerIndex) => `P${p + 1}`;
 
@@ -231,7 +275,7 @@ function breakShard(s: GameState, player: PlayerIndex, reason: 'attack' | 'break
   log(s, 'shard', `${P(player)}'s Crown Shard breaks (${why}). ${pl.crown.length} left. It returns to their hand: ${CARDS[c].name}.`, player);
   if (!pl.crown.length) {
     gameOver(s, rival(player), reason === 'stall' || reason === 'deckout' || reason === 'sacrifice'
-      ? `${P(player)}'s last shard broke to ${why}.` : `${P(rival(player))} broke all five of ${P(player)}'s Crown Shards.`);
+      ? `${P(player)}'s last shard broke to ${why}.` : `${P(rival(player))} broke ${P(player)}'s last Crown Shard.`);
     return;
   }
   const rule = edictRule(s);
@@ -283,8 +327,21 @@ function choiceOptions(s: GameState, item: EffectItem): ChoiceOption[] | null {
       return me.fallen.map((id, i) => ({ id, i })).filter(({ id }) => CARDS[id].kind === 'champion')
         .map(({ id, i }) => ({ key: `f:${i}`, label: `${CARDS[id].name} ★ (from your Fallen pile)` }));
     case 'unequip': return [...me.field, ...them.field].filter((c) => c.relic).map(champOpt);
+    case 'breakRelic': return them.field.filter((c) => c.relic).map(champOpt);
+    case 'defeatOne': return them.field.filter((c) => guard(s, c) <= e.n).map(champOpt);
+    case 'stealRelic': {
+      // The taker's own Relic (if any) returns to its owner's hand, so a Rogue never goes blank (audit 2026-10-12).
+      const taker = item.self !== undefined ? findChampion(s, item.self) : null;
+      if (!taker) return [];
+      return them.field.filter((c) => c.relic).map(champOpt);
+    }
+    case 'seizeRelic': {
+      const att = s.combat ? findChampion(s, s.combat.attacker) : null;
+      if (!att?.relic || att.owner === item.controller) return [];
+      return me.field.map(champOpt);
+    }
     case 'ascendNow':
-      return me.field.filter((c) => nextAscension(s, c) && top(c).star <= (e.maxStar ?? 2)).map(champOpt);
+      return me.field.filter((c) => nextAscension(s, c) && top(c).star <= (e.maxStar ?? 2) && top(c).star >= (e.minStar ?? 1)).map(champOpt);
     case 'tuck':
       return me.hand.map((id, i) => ({ key: `h:${i}`, label: `${CARDS[id].name} (to the bottom of your deck)` }));
     case 'deployFree':
@@ -320,14 +377,28 @@ const PROMPTS: Partial<Record<Effect['op'], string>> = {
   gateBlock: 'Choose a champion to ready and block the attack.',
 };
 
+/** "If you can't, …": queue an effect's fallback when it had nothing to break or take (audit 2026-10-12). */
+function fallback(s: GameState, item: EffectItem): boolean {
+  const alt = 'orElse' in item.effect ? item.effect.orElse : undefined;
+  if (!alt?.length) return false;
+  log(s, 'effect', `${CARDS[item.source].name}: nothing to ${item.effect.op === 'breakScheme' || item.effect.op === 'breakRelic' ? 'break' : 'take'}, so the fallback happens instead.`, item.controller);
+  queueEffects(s, alt, { controller: item.controller, source: item.source, self: item.self, ctx: item.ctx }, true);
+  return true;
+}
+
 function runEffect(s: GameState, item: EffectItem) {
   const cond = item.effect.when;
   if (cond === 'behind' && !behind(s, item.controller)) return;
   if (cond === 'ahead' && !(s.players[item.controller].crown.length > s.players[rival(item.controller)].crown.length)) return;
+  if (cond === 'vsChampion' && !(s.combat && s.combat.target !== 'crown' && s.combat.attacker === item.self)) return;
   const options = choiceOptions(s, item);
   if (options !== null) {
     const optional = 'optional' in item.effect ? !!item.effect.optional : false;
-    if (!options.length) { log(s, 'effect', `${CARDS[item.source].name}: no legal target, so that part does nothing.`, item.controller); return; }
+    if (!options.length) {
+      if (fallback(s, item)) return;
+      log(s, 'effect', `${CARDS[item.source].name}: no legal target, so that part does nothing.`, item.controller);
+      return;
+    }
     if (options.length === 1 && !optional) { resolveEffect(s, item, options[0].key); return; }
     s.pending = { kind: 'choose', player: item.controller, prompt: `${CARDS[item.source].name}: ${PROMPTS[item.effect.op] ?? 'Choose.'}`, options, optional, item };
     return;
@@ -349,14 +420,15 @@ function resolveEffect(s: GameState, item: EffectItem, key: string | null) {
     case 'scorch': {
       const t = e.target === 'chooseRival' ? byKey(key) : ctxChamp(e.target);
       if (!t) return;
+      if (relicOf(t)?.scorchProof) { log(s, 'effect', `${src}: ${champName(t)} holds ${relicOf(t)!.name}, so Scorch has no effect on it.`, p); return; }
       t.mods.guard -= e.n;
       log(s, 'effect', `${src}: ${champName(t)} gets −${e.n} Guard this turn (Scorch ${e.n}).`, p);
       return;
     }
     case 'scorchAll': {
-      const field = s.players[rival(p)].field;
+      const field = s.players[rival(p)].field.filter((c) => (!e.trait || hasTrait(c, e.trait)) && !relicOf(c)?.scorchProof);
       for (const c of field) c.mods.guard -= e.n;
-      if (field.length) log(s, 'effect', `${src}: every rival champion gets −${e.n} Guard this turn (Scorch ${e.n}).`, p);
+      if (field.length) log(s, 'effect', `${src}: ${e.trait ? `${field.length} rival champion(s) (${e.trait})` : 'every rival champion'} get −${e.n} Guard this turn (Scorch ${e.n}).`, p);
       return;
     }
     case 'shield': {
@@ -453,6 +525,11 @@ function resolveEffect(s: GameState, item: EffectItem, key: string | null) {
       }
       if (made) log(s, 'effect', `${src}: ${P(p)} summons ${made} ${CARDS[e.token].name} token${made > 1 ? 's' : ''}.`, p);
       else log(s, 'effect', `${src}: no free Champion Zone, so nothing is summoned.`, p);
+      if (e.block && made && s.combat && s.combat.defender === null && s.combat.attackerOwner !== p) {
+        const blocker = me.field[me.field.length - made];
+        const att = findChampion(s, s.combat.attacker);
+        if (att) setBlocker(s, blocker); // "It blocks that attack" (even a Flight attacker)
+      }
       return;
     }
     case 'buffRivals': {
@@ -463,9 +540,10 @@ function resolveEffect(s: GameState, item: EffectItem, key: string | null) {
     case 'unequip': {
       const t = byKey(key);
       if (!t || !t.relic) return;
-      s.players[t.owner].hand.push(t.relic);
+      s.players[relicHome(t)].hand.push(t.relic);
       log(s, 'effect', `${src}: ${CARDS[t.relic].name} returns from ${champName(t)} to its owner's hand.`, p);
       t.relic = null;
+      t.relicOwner = undefined;
       return;
     }
     case 'returnFallen': {
@@ -518,7 +596,7 @@ function resolveEffect(s: GameState, item: EffectItem, key: string | null) {
       return;
     }
     case 'defeatGuardAtMost': {
-      const victims = s.players[rival(p)].field.filter((c) => guard(s, c) <= e.n);
+      const victims = s.players[rival(p)].field.filter((c) => guard(s, c) <= e.n && (!e.trait || hasTrait(c, e.trait)));
       if (!victims.length) log(s, 'effect', `${src}: no rival champion has Guard ${e.n} or less.`, p);
       for (const c of victims) tryDefeat(s, c, `${src}`);
       return;
@@ -543,6 +621,74 @@ function resolveEffect(s: GameState, item: EffectItem, key: string | null) {
       setBlocker(s, b);
       return;
     }
+    case 'breakRelic': {
+      const t = byKey(key);
+      if (!t || !t.relic) { fallback(s, item); return; }
+      log(s, 'effect', `${src}: ${CARDS[t.relic].name} on ${champName(t)} breaks and goes to its owner's Fallen pile.`, p);
+      s.players[relicHome(t)].fallen.push(t.relic);
+      t.relic = null;
+      t.relicOwner = undefined;
+      return;
+    }
+    case 'stealRelic': case 'seizeRelic': {
+      // stealRelic: from the chosen rival champion to this champion. seizeRelic (Scheme): from the attacker to the chosen champion.
+      const from = e.op === 'stealRelic' ? byKey(key) : (s.combat ? findChampion(s, s.combat.attacker) : null);
+      const taker = e.op === 'stealRelic' ? (item.self !== undefined ? findChampion(s, item.self) : null) : byKey(key);
+      if (!from || !from.relic || !taker || taker.owner !== p) { fallback(s, item); return; }
+      if (taker.relic) {
+        // The taker's old Relic returns to its owner's hand first (glossary: "Take a Relic and attach it").
+        s.players[relicHome(taker)].hand.push(taker.relic);
+        log(s, 'effect', `${src}: ${CARDS[taker.relic].name} returns from ${champName(taker)} to its owner's hand.`, p);
+      }
+      const id = from.relic, home = relicHome(from);
+      from.relic = null;
+      from.relicOwner = undefined;
+      taker.relic = id;
+      taker.relicOwner = home === taker.owner ? undefined : home;
+      log(s, 'effect', `${src}: takes ${CARDS[id].name} from ${champName(from)} and attaches it to ${champName(taker)}. It still belongs to ${P(home)}.`, p);
+      return;
+    }
+    case 'defeatOne': {
+      const t = byKey(key);
+      if (!t || guard(s, t) > e.n) return;
+      log(s, 'effect', `${src}: ${champName(t)} (Guard ${guard(s, t)}) is defeated.`, p);
+      tryDefeat(s, t, `${src}`);
+      return;
+    }
+    case 'breakAllRelics': {
+      for (const t of s.players[rival(p)].field) {
+        if (!t.relic) continue;
+        log(s, 'effect', `${src}: ${CARDS[t.relic].name} on ${champName(t)} breaks.`, p);
+        s.players[relicHome(t)].fallen.push(t.relic);
+        t.relic = null;
+        t.relicOwner = undefined;
+      }
+      return;
+    }
+    case 'breakAllSchemes': {
+      const them = s.players[rival(p)];
+      if (!them.schemes.length) return;
+      log(s, 'effect', `${src}: all ${them.schemes.length} of ${P(rival(p))}'s face-down Schemes break.`, p);
+      for (const sc of them.schemes.splice(0)) them.fallen.push(sc.card);
+      return;
+    }
+    case 'breakScheme': {
+      const them = s.players[rival(p)];
+      if (!them.schemes.length) { fallback(s, item); return; }
+      const [sc] = them.schemes.splice(Math.floor(nextRandom(s) * them.schemes.length), 1);
+      them.fallen.push(sc.card);
+      log(s, 'effect', `${src}: one of ${P(rival(p))}'s face-down Schemes breaks (${CARDS[sc.card].name}).`, p);
+      return;
+    }
+    case 'rivalDiscard': {
+      const them = s.players[rival(p)];
+      for (let k = 0; k < e.n && them.hand.length; k++) {
+        const [id] = them.hand.splice(Math.floor(nextRandom(s) * them.hand.length), 1);
+        them.fallen.push(id);
+        log(s, 'effect', `${src}: ${P(rival(p))} discards ${CARDS[id].name} at random.`, p);
+      }
+      return;
+    }
     case 'cancelAttack':
       if (s.combat) {
         const a = findChampion(s, s.combat.attacker);
@@ -561,7 +707,7 @@ function placeChampion(s: GameState, p: PlayerIndex, index: number, free: boolea
   const c: ChampionInPlay = { uid: s.nextUid++, owner: p, stack: [id], exhausted: false, arrivedTurn: s.turn, ascendedTurn: -1,
     shield: false, mods: { might: 0, guard: 0 }, blocking: false, noAttack: false, readiedTurn: -1, relic: null, token: false };
   pl.field.push(c);
-  log(s, 'play', `${P(p)} deploys ${def.name} ★ (Might ${def.might}, Guard ${def.guard})${from === 'fallen' ? ' from the Fallen pile' : ''}${free ? ' for free' : ` for ${def.cost} Command`}.`, p);
+  log(s, 'play', `${P(p)} deploys ${def.name} ★ (Might ${def.might}, Guard ${def.guard})${from === 'fallen' ? ' from the Fallen pile' : ''}${free ? ' for free' : ` for ${def.cost} Command`}.`, p, id);
   queueEffects(s, def.arrive, { controller: p, source: id, self: c.uid });
 }
 
@@ -582,8 +728,11 @@ function tryDefeat(s: GameState, c: ChampionInPlay, why: string): boolean {
     log(s, 'effect', `${champName(c)} is defeated (${why}) and goes to the Fallen pile${c.stack.length > 1 ? ' with its whole stack' : ''}.`, c.owner);
   }
   if (c.relic) {
-    if (rule.relicReturn) { pl.hand.push(c.relic); log(s, 'effect', `Relic Tide: ${CARDS[c.relic].name} returns to its owner's hand.`, c.owner); }
-    else pl.fallen.push(c.relic);
+    const home = s.players[relicHome(c)];
+    if (rule.relicReturn || relic(c.relic).returnsToHand) {
+      home.hand.push(c.relic);
+      log(s, 'effect', `${rule.relicReturn ? 'Relic Tide' : CARDS[c.relic].name}: ${CARDS[c.relic].name} returns to its owner's hand.`, c.owner);
+    } else home.fallen.push(c.relic);
   }
   queueEffects(s, triggers(c, 'defeated'), { controller: c.owner, source: c.stack[c.stack.length - 1] });
   if (rule.monsterDraw && (top(c).family === 'monster' || top(c).family === 'guardian')) {
@@ -627,14 +776,16 @@ export function responseOptions(s: GameState, q: PlayerIndex): ChoiceOption[] {
   if (defending) {
     for (const sc of pl.schemes) {
       const d = spell(sc.card);
-      if (sc.setTurn >= s.turn || d.cost > pl.command) continue;
+      const haste = pl.field.some((c) => staticsOf(c).some((st) => st.schemeHaste));
+      if ((sc.setTurn >= s.turn && !haste) || schemeCost(s, q, d) > pl.command) continue;
       const ok = d.when === 'rivalAttacks' || (d.when === 'crownAttacked' && cbt.target === 'crown')
         || (d.when === 'crownUnblocked' && cbt.target === 'crown' && cbt.defender === null)
         || (d.when === 'clash' && cbt.defender !== null);
       if (!ok) continue;
       if (d.effects.some((e) => e.op === 'shield') && !pl.field.some((c) => !c.shield)) continue;
       if (d.effects.some((e) => e.op === 'gateBlock') && !pl.field.some((b) => canBlock(b, att))) continue;
-      out.push({ key: `s:${sc.sid}`, label: `Spring ${d.name} (${d.cost} Command)` });
+      if (d.effects.some((e) => e.op === 'summon' && e.block) && pl.field.length >= zonesFor(s, q)) continue;
+      out.push({ key: `s:${sc.sid}`, label: `Spring ${d.name} (${schemeCost(s, q, d)} Command)` });
     }
   }
   if (cbt.defender !== null) {
@@ -694,13 +845,20 @@ function stepCombat(s: GameState) {
   }
 }
 
+/** Unblocked damage, including the Blade bonus and the Heart cap. Shared with combat previews. */
+export function unblockedShards(s: GameState, att: ChampionInPlay): number {
+  const defenders = s.players[rival(att.owner)].field;
+  return Math.min(top(att).crown + (relicOf(att)?.extraCrown ?? 0), ...defenders.map(c => relicOf(c)?.crownCap ?? Infinity));
+}
+
 function resolveClash(s: GameState, att: ChampionInPlay) {
   const cbt = s.combat!;
   const q = rival(cbt.attackerOwner);
   const def = cbt.defender !== null ? findChampion(s, cbt.defender) : null;
   if (!def) {
+    // No defender left: an attack on the Crown is unblocked (this includes a blocker removed before the clash).
     if (cbt.target === 'crown') {
-      const n = top(att).crown;
+      const n = unblockedShards(s, att);
       log(s, 'clash', `${champName(att)} is unblocked and strikes ${P(q)}'s Crown: ${n} shard${n > 1 ? 's' : ''} break${n > 1 ? '' : 's'}.`, att.owner);
       for (let k = 0; k < n; k++) s.queue.push({ kind: 'breakShard', player: q, reason: 'attack' });
     }
@@ -711,7 +869,7 @@ function resolveClash(s: GameState, att: ChampionInPlay) {
   let dDies = am > 0 && am >= dg;
   let aDies = dm > 0 && dm >= ag;
   const notes: string[] = [];
-  const report: ClashReport = { n: s.log.length + 1, attacker: champName(att), defender: champName(def), attackerMight: am, attackerGuard: ag,
+  const report: ClashReport = { blocked: cbt.target === 'crown', n: s.log.length + 1, attacker: champName(att), defender: champName(def), attackerMight: am, attackerGuard: ag,
     defenderMight: dm, defenderGuard: dg, attackerDefeated: false, defenderDefeated: false, notes };
   log(s, 'clash', `Clash: ${champName(att)} Might ${am} vs ${champName(def)} Guard ${dg} → ${dDies ? `${champName(def)} falls` : `${champName(def)} holds`}; `
     + `${champName(def)} Might ${dm} vs ${champName(att)} Guard ${ag} → ${aDies ? `${champName(att)} falls` : `${champName(att)} holds`}.`, att.owner);
@@ -735,7 +893,7 @@ function resolveClash(s: GameState, att: ChampionInPlay) {
     notes.push('Breakthrough: 1 shard breaks.');
     log(s, 'clash', `Breakthrough: ${report.attacker} beat its blocker and survived, so 1 shard breaks.`, att.owner);
     s.queue.push({ kind: 'breakShard', player: q, reason: 'breakthrough' });
-  }
+  } else if (cbt.target === 'crown') log(s, 'clash', `${report.defender} blocked the attack. The Crown is safe.`, q);
   s.lastClash = report;
 }
 
@@ -745,11 +903,23 @@ export function actor(s: GameState): PlayerIndex | null {
   return s.pending ? s.pending.player : s.active;
 }
 
-export function nextAscension(s: GameState, c: ChampionInPlay): ChampionCard | null {
+/** Every form this champion could Ascend into: any card in the Ascension Pile with the same NAME and the next star,
+ *  from any set (owner rule 2026-10-11). Its own line comes first, so that stays the default. */
+export function ascensionOptions(s: GameState, c: ChampionInPlay): ChampionCard[] {
   const f = top(c);
-  if (f.star >= 3) return null;
-  const id = `${f.lineId}-${f.star + 1}`;
-  return s.players[c.owner].ascension.includes(id) ? champion(id) : null;
+  if (f.star >= 3 || f.family !== 'champion') return [];
+  const seen = new Set<string>();
+  const out: ChampionCard[] = [];
+  for (const id of s.players[c.owner].ascension) {
+    const n = CARDS[id];
+    if (seen.has(id) || !isChampionCard(n) || n.kind !== 'ascension' || n.name !== f.name || n.star !== f.star + 1) continue;
+    seen.add(id);
+    out.push(n);
+  }
+  return out.sort((a, b) => Number(b.lineId === f.lineId) - Number(a.lineId === f.lineId));
+}
+export function nextAscension(s: GameState, c: ChampionInPlay): ChampionCard | null {
+  return ascensionOptions(s, c)[0] ?? null;
 }
 
 /** Why this champion can't Ascend right now, or null when it can. */
@@ -759,7 +929,7 @@ export function ascendBlockReason(s: GameState, c: ChampionInPlay): string | nul
   if (!next) return top(c).star >= 3 ? 'Already ★★★.' : `No ${stars(top(c).star + 1)} form for ${top(c).name} in your Ascension Pile.`;
   if (s.active !== c.owner) return "Only on your own turn.";
   if (s.phase !== 'main' && s.phase !== 'after') return 'Ascend during your Main step or after battle.';
-  if (pl.ascendedOnTurn === s.turn) return 'You already Ascended this turn.';
+  if (pl.ascendedOnTurn === s.turn && (pl.ascendsOnTurn ?? 1) >= ascendsAllowed(s, c.owner)) return ascendsAllowed(s, c.owner) > 1 ? 'You already Ascended twice this turn.' : 'You already Ascended this turn.';
   if (c.arrivedTurn >= s.turn) return 'It must have been on the field when your turn began.';
   if (pl.command < ascendCost(s, next)) return `Needs ${ascendCost(s, next)} Command (you have ${pl.command}).`;
   return null;
@@ -778,7 +948,7 @@ export function handPlayability(s: GameState, p: PlayerIndex): { action: 'deploy
       return { action: 'deploy', reason: `Deploy for ${d.cost} Command.` };
     }
     if (isRelicCard(d)) {
-      const cost = relicCost(s, d);
+      const cost = relicCost(s, d, p);
       if (pl.command < cost) return { action: null, reason: `Needs ${cost} Command (you have ${pl.command}).` };
       if (!pl.field.some((c) => !c.relic)) return { action: null, reason: 'You need a champion without a Relic to attach it to.' };
       return { action: 'equip', reason: `Attach to one of your champions for ${cost} Command.` };
@@ -821,7 +991,11 @@ export function legalActions(s: GameState): Action[] {
     if (edictRule(s).cycle && pl.cycledOnTurn !== s.turn && pl.command >= 1) pl.hand.forEach((_, handIndex) => out.push({ type: 'cycle', handIndex }));
     out.push({ type: 'toBattle' });
   }
-  if (s.phase === 'main' || s.phase === 'after') for (const c of pl.field) if (!ascendBlockReason(s, c)) out.push({ type: 'ascend', uid: c.uid });
+  if (s.phase === 'main' || s.phase === 'after') for (const c of pl.field) if (!ascendBlockReason(s, c)) {
+    out.push({ type: 'ascend', uid: c.uid });
+    // Another version of the same champion (another set) is chosen by naming the card.
+    for (const o of ascensionOptions(s, c).slice(1)) if (pl.command >= ascendCost(s, o)) out.push({ type: 'ascend', uid: c.uid, card: o.id });
+  }
   if (s.phase === 'battle') {
     for (const c of pl.field) {
       if (!canAttack(s, c)) continue;
@@ -866,8 +1040,9 @@ export function apply(prev: GameState, player: PlayerIndex, action: Action): App
       const d = spell(id);
       pl.command -= d.cost;
       pl.fallen.push(id);
-      log(s, 'play', `${P(player)} casts ${d.name} (${d.cost} Command).`, player);
+      log(s, 'play', `${P(player)} casts ${d.name} (${d.cost} Command).`, player, id);
       queueEffects(s, d.effects, { controller: player, source: id });
+      castTriggers(s, player);
       break;
     }
     case 'setScheme': {
@@ -878,13 +1053,14 @@ export function apply(prev: GameState, player: PlayerIndex, action: Action): App
     }
     case 'ascend': {
       const c = findChampion(s, action.uid)!;
-      const next = nextAscension(s, c)!;
+      const next = (action.card ? ascensionOptions(s, c).find((o) => o.id === action.card) : null) ?? nextAscension(s, c)!;
       const paid = ascendCost(s, next);
       pl.command -= paid;
       pl.ascension.splice(pl.ascension.indexOf(next.id), 1);
       c.stack.push(next.id);
       c.ascendedTurn = s.turn;
       c.exhausted = true;
+      pl.ascendsOnTurn = pl.ascendedOnTurn === s.turn ? (pl.ascendsOnTurn ?? 1) + 1 : 1;
       pl.ascendedOnTurn = s.turn;
       s.stats.ascends[player]++;
       log(s, 'ascend', `${P(player)} ASCENDS ${next.name} to ${stars(next.star)} for ${paid} Command (Might ${next.might}, Guard ${next.guard}). It turns sideways.`, player);
@@ -894,11 +1070,11 @@ export function apply(prev: GameState, player: PlayerIndex, action: Action): App
     case 'equip': {
       const [id] = pl.hand.splice(action.handIndex, 1);
       const r = relic(id);
-      const cost = relicCost(s, r);
+      const cost = relicCost(s, r, player);
       pl.command -= cost;
       const c = findChampion(s, action.uid)!;
       c.relic = id;
-      log(s, 'play', `${P(player)} attaches ${r.name} to ${champName(c)} (${cost} Command).`, player);
+      log(s, 'play', `${P(player)} attaches ${r.name} to ${champName(c)} (${cost} Command).`, player, id);
       break;
     }
     case 'playEdict': {
@@ -913,7 +1089,7 @@ export function apply(prev: GameState, player: PlayerIndex, action: Action): App
       }
       s.edict = { card: id, owner: player };
       pl.edictCard = id;
-      log(s, 'scheme', `${P(player)} proclaims an Edict: ${d.name}! ${d.text}`, player);
+      log(s, 'scheme', `${P(player)} proclaims an Edict: ${d.name}! ${d.text}`, player, id);
       break;
     }
     case 'cycle': {
@@ -972,10 +1148,10 @@ export function apply(prev: GameState, player: PlayerIndex, action: Action): App
         const sc = pl.schemes.find((x) => x.sid === sid)!;
         const d = spell(sc.card);
         pl.schemes.splice(pl.schemes.indexOf(sc), 1);
-        pl.command -= d.cost;
+        pl.command -= schemeCost(s, player, d);
         pl.fallen.push(sc.card);
         s.stats.schemes[player]++;
-        log(s, 'scheme', `${P(player)} springs ${d.name}! ${d.text}`, player);
+        log(s, 'scheme', `${P(player)} springs ${d.name}! ${d.text}`, player, sc.card);
         queueEffects(s, d.effects, { controller: player, source: sc.card, ctx }, true);
       } else {
         const i = Number(action.key.slice(2));
@@ -983,8 +1159,9 @@ export function apply(prev: GameState, player: PlayerIndex, action: Action): App
         const d = spell(id);
         pl.command -= d.cost;
         pl.fallen.push(id);
-        log(s, 'scheme', `${P(player)} casts ${d.name} (Swift).`, player);
+        log(s, 'scheme', `${P(player)} casts ${d.name} (Swift).`, player, id);
         queueEffects(s, d.effects, { controller: player, source: id, ctx }, true);
+        castTriggers(s, player);
       }
       break;
     }
@@ -1002,7 +1179,7 @@ export function apply(prev: GameState, player: PlayerIndex, action: Action): App
       } else {
         pl.hand.splice(i, 1);
         pl.fallen.push(pend.card);
-        log(s, 'scheme', `Shardfall! ${P(player)} casts ${d.name} for free.`, player);
+        log(s, 'scheme', `Shardfall! ${P(player)} casts ${d.name} for free.`, player, pend.card);
         queueEffects(s, d.effects, { controller: player, source: pend.card }, true);
       }
       break;
@@ -1055,8 +1232,10 @@ export function predictClash(s: GameState, att: ChampionInPlay, def: ChampionInP
   return { am, ag, dm, dg, defenderFalls, attackerFalls, ambush };
 }
 
-export const cardsInZones = (pl: PlayerState) =>
+export const cardsInZones = (pl: PlayerState, index?: number, all?: PlayerState[]) =>
   pl.deck.length + pl.hand.length + pl.crown.length + pl.fallen.length + pl.ascension.length + pl.schemes.length
-  + pl.field.reduce((n, c) => n + (c.token ? 0 : c.stack.length) + (c.relic ? 1 : 0), 0) + (pl.edictCard ? 1 : 0);
+  + pl.field.reduce((n, c) => n + (c.token ? 0 : c.stack.length) + (c.relic && (index === undefined || relicHome(c) === index) ? 1 : 0), 0)
+  + (index === undefined || !all ? 0 : all.reduce((n, other, j) => n + (j === index ? 0 : other.field.filter((c) => c.relic && relicHome(c) === index).length), 0))
+  + (pl.edictCard ? 1 : 0);
 
 export type { SpellCard };
